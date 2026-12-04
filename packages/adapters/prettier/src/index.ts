@@ -4,10 +4,6 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { FormatterAdapter, FormatOptions, FormatResult } from "@ucf/core";
 
-const LANGUAGE_IDS = [
-  "html", "css", "scss", "javascript", "typescript", "svg", "json", "twig", "blade",
-] as const;
-
 type PrettierApi = {
   format(source: string, options: Record<string, unknown>): Promise<string>;
   resolveConfig?(filePath: string, options?: Record<string, unknown>): Promise<Record<string, unknown> | null>;
@@ -34,7 +30,8 @@ function pluginFor(file: string): string | undefined {
  */
 export class PrettierAdapter implements FormatterAdapter {
   readonly name = "prettier";
-  readonly languages = LANGUAGE_IDS;
+  /** Empty means language support is delegated to Prettier parser discovery. */
+  readonly languages: readonly string[] = [];
   /** Empty means file support is discovered from the installed Prettier parsers. */
   readonly extensions: readonly string[] = [];
 
