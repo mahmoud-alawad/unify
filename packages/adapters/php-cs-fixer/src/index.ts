@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
-import { delimiter, join, resolve } from "node:path";
+import { resolve } from "node:path";
 import type { FormatterAdapter, FormatOptions, FormatResult } from "@ucf/core";
 
 /**
