@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PhpCsFixerAdapter } from "../dist/index.js";
 
+const testPosix = process.platform === "win32" ? test.skip : test;
+
 async function fixture(t) {
   const cwd = await mkdtemp(join(tmpdir(), "ucf-php-cs-fixer-"));
   const bin = join(cwd, "vendor", "bin");
@@ -32,7 +34,7 @@ process.exit(0);
   return { cwd, log, executable, adapter: new PhpCsFixerAdapter() };
 }
 
-test("advertises PHP support and checks availability from Composer vendor/bin", async (t) => {
+testPosix("advertises PHP support and checks availability from Composer vendor/bin", async (t) => {
   const f = await fixture(t);
   assert.equal(f.adapter.name, "php-cs-fixer");
   assert.deepEqual(f.adapter.languages, ["php"]);
@@ -81,8 +83,8 @@ test("reports formatter failures against the corresponding file", async (t) => {
 
 test("does not invoke a shell when paths contain shell metacharacters", async (t) => {
   const f = await fixture(t);
-  const marker = join(f.cwd, "should-not-exist");
-  const file = join(f.cwd, `semi;touch ${marker}.php`);
+  const marker = join(f.cwd, "should-not-exist.php");
+  const file = join(f.cwd, `semi;touch ${marker}`);
   const result = await f.adapter.format([file], { cwd: f.cwd, mode: "write", write: true });
   assert.equal(result.success, true);
   await assert.rejects(access(marker));
