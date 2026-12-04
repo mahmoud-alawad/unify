@@ -115,10 +115,11 @@ export class PrettierAdapter implements FormatterAdapter {
         const plugins = pluginName ? [await this.loadPlugin(pluginName, options.cwd)] : [];
         const source = await readFile(file, "utf8");
         const config = await prettier.resolveConfig?.(file, { editorconfig: true }) ?? {};
+        const configuredPlugins = Array.isArray(config.plugins) ? config.plugins : [];
         const output = await prettier.format(source, {
           ...config,
           filepath: file,
-          plugins,
+          plugins: [...configuredPlugins, ...plugins],
         });
 
         if (output === source) {
