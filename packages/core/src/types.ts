@@ -24,7 +24,7 @@ export interface FormatterAdapter {
   readonly name: string;
   /** Language identifiers handled by this adapter. */
   readonly languages: readonly string[];
-  /** File extensions handled by this adapter, including the leading dot. */
+  /** File extensions handled by this adapter. An empty array means the adapter discovers support dynamically. */
   readonly extensions: readonly string[];
 
   isAvailable(cwd: string): Promise<boolean>;
