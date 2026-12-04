@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { extname, resolve } from "node:path";
+import { stat } from "node:fs/promises";
 import { FormatterRegistry, scanFiles } from "@ucf/core";
+import { PrettierAdapter } from "@ucf/adapter-prettier";
 
 const VERSION = "0.1.0";
 
@@ -13,30 +15,44 @@ Usage:
 Commands:
   init              Create a starter .ucfrc.json
   list              List registered formatter adapters
-  scan [path]       Detect files in a workspace
+  scan [path]       Detect supported files in a workspace
+  format [path]     Format supported files in a workspace
+  check [path]      Check whether supported files are formatted
   doctor            Check runtime prerequisites
   --version         Print version
   --help            Show this help
 `);
 }
 
+async function collectTargetFiles(target: string, adapter: PrettierAdapter): Promise<string[]> {
+  const absolute = resolve(target);
+  const info = await stat(absolute);
+  if (info.isFile()) {
+    const extension = absolute.toLowerCase().endsWith(".blade.php")
+      ? ".blade.php"
+      : extname(absolute).toLowerCase();
+    return adapter.extensions.includes(extension) ? [absolute] : [];
+  }
+  return scanFiles({ cwd: absolute, extensions: adapter.extensions });
+}
+
 async function main(): Promise<void> {
   const [command = "--help", target = "."] = process.argv.slice(2);
-
-  if (command === "--help" || command === "help") {
-    printHelp();
-    return;
-  }
+  if (command === "--help" || command === "help") return printHelp();
   if (command === "--version" || command === "-v") {
     console.log(VERSION);
     return;
   }
 
   const registry = new FormatterRegistry();
+  const prettier = new PrettierAdapter();
+  registry.register(prettier);
 
   if (command === "list") {
-    console.log("No formatter adapters are bundled yet.");
-    console.log("Adapters will be registered in a future release.");
+    for (const adapter of registry.list()) {
+      console.log(`${adapter.name}  ${adapter.extensions.join(" ")}`);
+      console.log(`  Languages: ${adapter.languages.join(", ")}`);
+    }
     return;
   }
 
@@ -44,7 +60,10 @@ async function main(): Promise<void> {
     console.log("UCF runtime");
     console.log(`  Node.js: ${process.version}`);
     console.log(`  Platform: ${process.platform} ${process.arch}`);
-    console.log("  Formatter adapters: not installed");
+    console.log(`  Prettier: ${await prettier.isAvailable(process.cwd()) ? "available" : "not found"}`);
+    console.log("  Twig plugin: optional (prettier-plugin-twig-melody)");
+    console.log("  Blade plugin: optional (prettier-plugin-blade)");
+    if (!(await prettier.isAvailable(process.cwd()))) process.exitCode = 1;
     return;
   }
 
@@ -64,11 +83,17 @@ async function main(): Promise<void> {
       JSON.stringify(
         {
           languages: {
+            html: { formatter: "prettier" },
+            css: { formatter: "prettier" },
+            scss: { formatter: "prettier" },
             javascript: { formatter: "prettier" },
             typescript: { formatter: "prettier" },
-            php: { formatter: "php-cs-fixer" },
+            svg: { formatter: "prettier" },
+            json: { formatter: "prettier" },
+            twig: { formatter: "prettier" },
+            blade: { formatter: "prettier" }
           },
-          ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"],
+          ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"]
         },
         null,
         2,
@@ -79,13 +104,40 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (command === "scan") {
-    const cwd = resolve(target);
-    const files = await scanFiles({ cwd });
-    console.log(`Found ${files.length} files in ${cwd}`);
-    for (const file of files) {
-      console.log(`  ${extname(file).slice(1) || "[no extension]"}  ${file}`);
+  if (command === "scan" || command === "format" || command === "check") {
+    const absolute = resolve(target);
+    const files = await collectTargetFiles(target, prettier);
+    if (command === "scan") {
+      console.log(`Found ${files.length} supported files in ${absolute}`);
+      for (const file of files) {
+        const extension = file.toLowerCase().endsWith(".blade.php") ? "blade.php" : extname(file).slice(1);
+        console.log(`  ${extension}  ${file}`);
+      }
+      return;
     }
+
+    if (!(await prettier.isAvailable(process.cwd()))) {
+      console.error('Prettier is not installed. Run "pnpm add -D prettier" in your project.');
+      process.exitCode = 1;
+      return;
+    }
+
+    const result = command === "format"
+      ? await prettier.format(files, { cwd: process.cwd(), mode: "write", write: true })
+      : await prettier.check(files, { cwd: process.cwd(), mode: "check" });
+
+    if (command === "format") {
+      console.log(`Formatted ${result.formattedFiles.length} file(s); ${result.unchangedFiles.length} unchanged.`);
+    } else if (result.success) {
+      console.log(`All ${result.unchangedFiles.length} file(s) are formatted.`);
+    } else {
+      console.error(`Needs formatting: ${result.formattedFiles.length} file(s).`);
+    }
+
+    for (const error of result.errors) {
+      console.error(`${error.file ? error.file + ": " : ""}${error.message}`);
+    }
+    if (!result.success) process.exitCode = 1;
     return;
   }
 
