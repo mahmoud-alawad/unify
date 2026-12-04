@@ -1,0 +1,145 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import type { FormatterAdapter, FormatOptions, FormatResult } from "@ucf/core";
+
+const SUPPORTED_EXTENSIONS = [
+  ".html", ".htm", ".css", ".scss", ".js", ".jsx", ".mjs", ".cjs",
+  ".ts", ".tsx", ".mts", ".cts", ".svg", ".json", ".jsonc",
+  ".twig", ".blade.php",
+] as const;
+
+const LANGUAGE_IDS = [
+  "html", "css", "scss", "javascript", "typescript", "svg", "json", "twig", "blade",
+] as const;
+
+type PrettierApi = {
+  format(source: string, options: Record<string, unknown>): Promise<string>;
+  resolveConfig?(filePath: string, options?: Record<string, unknown>): Promise<Record<string, unknown> | null>;
+};
+
+function extensionOf(file: string): string {
+  const lower = file.toLowerCase();
+  if (lower.endsWith(".blade.php")) return ".blade.php";
+  return lower.slice(lower.lastIndexOf("."));
+}
+
+function pluginFor(file: string): string | undefined {
+  const extension = extensionOf(file);
+  if (extension === ".twig") return "prettier-plugin-twig-melody";
+  if (extension === ".blade.php") return "prettier-plugin-blade";
+  return undefined;
+}
+
+/**
+ * Uses the project's own Prettier installation and configuration.
+ * Twig and Blade are supported through their optional community plugins.
+ */
+export class PrettierAdapter implements FormatterAdapter {
+  readonly name = "prettier";
+  readonly languages = LANGUAGE_IDS;
+  readonly extensions = SUPPORTED_EXTENSIONS;
+
+  private resolveFromProject(cwd: string) {
+    return createRequire(resolve(cwd, "package.json"));
+  }
+
+  async isAvailable(cwd: string): Promise<boolean> {
+    try {
+      this.resolveFromProject(cwd).resolve("prettier");
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private async loadPrettier(cwd: string): Promise<PrettierApi> {
+    const requireFromProject = this.resolveFromProject(cwd);
+    let entry: string;
+    try {
+      entry = requireFromProject.resolve("prettier");
+    } catch {
+      throw new Error('Prettier is not installed in this project. Install it with "pnpm add -D prettier" (or your package manager).');
+    }
+    const loaded = await import(pathToFileURL(entry).href) as { default?: PrettierApi } & PrettierApi;
+    return loaded.default ?? loaded;
+  }
+
+  private async loadPlugin(name: string, cwd: string): Promise<unknown> {
+    const requireFromProject = this.resolveFromProject(cwd);
+    try {
+      const entry = requireFromProject.resolve(name);
+      const loaded = await import(pathToFileURL(entry).href) as { default?: unknown };
+      return loaded.default ?? loaded;
+    } catch {
+      throw new Error(`The file requires the optional plugin "${name}". Install it with your package manager, for example: pnpm add -D ${name}`);
+    }
+  }
+
+  async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> {
+    return this.run(files, options, true);
+  }
+
+  async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> {
+    return this.run(files, options, false);
+  }
+
+  private async run(
+    files: readonly string[],
+    options: FormatOptions,
+    write: boolean,
+  ): Promise<FormatResult> {
+    const result: FormatResult = {
+      success: true,
+      formattedFiles: [],
+      unchangedFiles: [],
+      errors: [],
+    };
+
+    let prettier: PrettierApi;
+    try {
+      prettier = await this.loadPrettier(options.cwd);
+    } catch (error) {
+      return {
+        ...result,
+        success: false,
+        errors: [{ message: error instanceof Error ? error.message : String(error) }],
+      };
+    }
+
+    for (const file of files) {
+      try {
+        const pluginName = pluginFor(file);
+        const plugins = pluginName ? [await this.loadPlugin(pluginName, options.cwd)] : [];
+        const source = await readFile(file, "utf8");
+        const config = await prettier.resolveConfig?.(file, { editorconfig: true }) ?? {};
+        const output = await prettier.format(source, {
+          ...config,
+          filepath: file,
+          plugins,
+        });
+
+        if (output === source) {
+          result.unchangedFiles.push(file);
+        } else if (write) {
+          await writeFile(file, output, "utf8");
+          result.formattedFiles.push(file);
+        } else {
+          result.formattedFiles.push(file);
+          result.success = false;
+        }
+      } catch (error) {
+        result.success = false;
+        result.errors.push({
+          file,
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    return result;
+  }
+}
+
+export const prettierSupportedExtensions = SUPPORTED_EXTENSIONS;
