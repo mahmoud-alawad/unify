@@ -62,7 +62,7 @@ Create `.ucfrc.json` in the project root:
 SVG, Twig, and Laravel Blade use optional Prettier plugins. The XML plugin handles SVG; the other two handle their respective template syntaxes:
 
 ```bash
-pnpm add -D @prettier/plugin-xml prettier-plugin-twig-melody @shufo/prettier-plugin-blade
+pnpm add -D @prettier/plugin-xml @zackad/prettier-plugin-twig @shufo/prettier-plugin-blade
 ```
 
 Install only the plugin(s) used by your project. UCF never installs formatter tools or plugins automatically. The adapter uses the project's local Prettier installation and its Prettier configuration.
