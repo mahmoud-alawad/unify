@@ -28,12 +28,14 @@ async function collectTargetFiles(target: string, adapter: PrettierAdapter): Pro
   const absolute = resolve(target);
   const info = await stat(absolute);
   if (info.isFile()) {
-    const extension = absolute.toLowerCase().endsWith(".blade.php")
-      ? ".blade.php"
-      : extname(absolute).toLowerCase();
-    return adapter.extensions.some((item) => item === extension) ? [absolute] : [];
+    return await adapter.supportsFile(absolute, process.cwd()) ? [absolute] : [];
   }
-  return scanFiles({ cwd: absolute, extensions: adapter.extensions });
+  const candidates = await scanFiles({ cwd: absolute });
+  const supported: string[] = [];
+  for (const file of candidates) {
+    if (await adapter.supportsFile(file, process.cwd())) supported.push(file);
+  }
+  return supported;
 }
 
 async function main(): Promise<void> {
@@ -50,8 +52,8 @@ async function main(): Promise<void> {
 
   if (command === "list") {
     for (const adapter of registry.list()) {
-      console.log(`${adapter.name}  ${adapter.extensions.join(" ")}`);
-      console.log(`  Languages: ${adapter.languages.join(", ")}`);
+      console.log(`${adapter.name}  (file types discovered from installed Prettier parsers)`);
+      console.log(`  Languages: automatic parser detection, including configured plugins`);
     }
     return;
   }
