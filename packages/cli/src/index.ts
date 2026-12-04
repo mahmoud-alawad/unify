@@ -61,6 +61,7 @@ async function main(): Promise<void> {
     console.log(`  Node.js: ${process.version}`);
     console.log(`  Platform: ${process.platform} ${process.arch}`);
     console.log(`  Prettier: ${await prettier.isAvailable(process.cwd()) ? "available" : "not found"}`);
+    console.log("  SVG plugin: optional (@prettier/plugin-xml)");
     console.log("  Twig plugin: optional (prettier-plugin-twig-melody)");
     console.log("  Blade plugin: optional (@shufo/prettier-plugin-blade)");
     if (!(await prettier.isAvailable(process.cwd()))) process.exitCode = 1;
