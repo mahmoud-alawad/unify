@@ -15,6 +15,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ucf/core": "workspace:*"
+    "@ucf/core": "workspace:*",
+    "@ucf/adapter-prettier": "workspace:*"
   }
 }
