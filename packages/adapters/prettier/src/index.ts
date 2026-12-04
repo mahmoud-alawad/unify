@@ -27,6 +27,7 @@ function extensionOf(file: string): string {
 
 function pluginFor(file: string): string | undefined {
   const extension = extensionOf(file);
+  if (extension === ".svg") return "@prettier/plugin-xml";
   if (extension === ".twig") return "prettier-plugin-twig-melody";
   if (extension === ".blade.php") return "@shufo/prettier-plugin-blade";
   return undefined;
