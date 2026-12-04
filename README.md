@@ -1,6 +1,8 @@
-# Universal Code Formatter (UCF)
-
-**One formatter interface for every language and project.**
+ <div align="center">
+  <img src="./assets/ucf-logo.svg" alt="UCF — Universal Code Formatter" width="180" />
+  <h1>Universal Code Formatter</h1>
+  <p><strong>One formatter interface for every language and project.</strong></p>
+</div>
 
 UCF is a language-agnostic formatting orchestrator. It detects files, resolves a configured formatter adapter, and runs the underlying tool without reimplementing its formatting rules.
 
