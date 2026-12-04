@@ -1,0 +1,38 @@
+export type FormatterMode = "write" | "check";
+
+export interface FormatOptions {
+  mode: FormatterMode;
+  cwd: string;
+  write?: boolean;
+  configPath?: string;
+  signal?: AbortSignal;
+}
+
+export interface FormatResult {
+  success: boolean;
+  formattedFiles: string[];
+  unchangedFiles: string[];
+  errors: Array<{
+    file?: string;
+    message: string;
+    code?: string | number;
+  }>;
+}
+
+export interface FormatterAdapter {
+  /** Stable adapter identifier used in .ucfrc.json. */
+  readonly name: string;
+  /** Language identifiers handled by this adapter. */
+  readonly languages: readonly string[];
+  /** File extensions handled by this adapter, including the leading dot. */
+  readonly extensions: readonly string[];
+
+  isAvailable(cwd: string): Promise<boolean>;
+  format(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
+  check(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
+}
+
+export interface UcfConfig {
+  languages?: Record<string, { formatter: string }>;
+  ignore?: string[];
+}
