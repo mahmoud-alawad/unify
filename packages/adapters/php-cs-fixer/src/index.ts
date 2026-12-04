@@ -69,10 +69,10 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
         result.success = false;
         result.errors.push({
           file,
-          message: [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n") ||
-            (outcome.code === null
-              ? 'Could not start PHP-CS-Fixer. Install it with "composer require --dev friendsofphp/php-cs-fixer".'
-              : `PHP-CS-Fixer exited with code ${outcome.code}.`),
+          message: outcome.code === null
+            ? `Could not start PHP-CS-Fixer. Install it with "composer require --dev friendsofphp/php-cs-fixer". ${outcome.stderr.trim()}`
+            : [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n") ||
+              `PHP-CS-Fixer exited with code ${outcome.code}.`,
           code: outcome.code ?? undefined,
         });
         continue;
