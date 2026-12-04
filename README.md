@@ -16,7 +16,7 @@ UCF is a language-agnostic formatting orchestrator. It detects files, resolves a
 
 ## Status
 
-Early development. The initial foundation provides the core adapter contract, registry, file scanner, and CLI entry point. Formatter adapters and editor integrations will be added incrementally.
+Early development. The first bundled adapter integrates Prettier for HTML, CSS, SCSS, JavaScript, TypeScript, SVG, and JSON. Twig and Laravel Blade are supported through optional Prettier plugins.
 
 ## Quick start
 
@@ -26,13 +26,15 @@ Requirements: Node.js 20+ and pnpm 9+.
 pnpm install
 pnpm build
 pnpm --filter @ucf/cli dev -- --help
+pnpm add -D prettier
+pnpm --filter @ucf/cli dev -- format .
 ```
 
 ## Workspace layout
 
 - `packages/core` — language detection, scanning, adapter registry, and execution contracts.
 - `packages/cli` — command-line interface built on the core.
-- `packages/adapters/*` — integrations with external formatter tools (planned).
+- `packages/adapters/prettier` — Prettier integration.
 
 ## Configuration
 
@@ -41,12 +43,37 @@ Create `.ucfrc.json` in the project root:
 ```json
 {
   "languages": {
+    "html": { "formatter": "prettier" },
+    "css": { "formatter": "prettier" },
+    "scss": { "formatter": "prettier" },
     "javascript": { "formatter": "prettier" },
     "typescript": { "formatter": "prettier" },
-    "php": { "formatter": "php-cs-fixer" }
+    "svg": { "formatter": "prettier" },
+    "json": { "formatter": "prettier" },
+    "twig": { "formatter": "prettier" },
+    "blade": { "formatter": "prettier" }
   },
   "ignore": ["node_modules/**", "vendor/**", "dist/**"]
 }
+```
+
+### Template language plugins
+
+Twig and Laravel Blade need community plugins because Prettier does not parse these template syntaxes out of the box:
+
+```bash
+pnpm add -D prettier-plugin-twig-melody prettier-plugin-blade
+```
+
+Install only the plugin(s) used by your project. UCF never installs formatter tools or plugins automatically. The adapter uses the project's local Prettier installation and its Prettier configuration.
+
+## CLI
+
+```bash
+ucf list
+ucf scan .
+ucf format .
+ucf check .
 ```
 
 ## Design principles
