@@ -1,0 +1,22 @@
+{
+  "name": "universal-code-formatter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A universal formatting orchestrator for multi-language projects.",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "clean": "pnpm -r clean"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "typescript": "^5.7.3",
+    "tsx": "^4.19.3"
+  }
+}
