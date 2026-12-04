@@ -31,7 +31,7 @@ async function collectTargetFiles(target: string, adapter: PrettierAdapter): Pro
     const extension = absolute.toLowerCase().endsWith(".blade.php")
       ? ".blade.php"
       : extname(absolute).toLowerCase();
-    return adapter.extensions.includes(extension) ? [absolute] : [];
+    return adapter.extensions.some((item) => item === extension) ? [absolute] : [];
   }
   return scanFiles({ cwd: absolute, extensions: adapter.extensions });
 }
@@ -62,7 +62,7 @@ async function main(): Promise<void> {
     console.log(`  Platform: ${process.platform} ${process.arch}`);
     console.log(`  Prettier: ${await prettier.isAvailable(process.cwd()) ? "available" : "not found"}`);
     console.log("  Twig plugin: optional (prettier-plugin-twig-melody)");
-    console.log("  Blade plugin: optional (prettier-plugin-blade)");
+    console.log("  Blade plugin: optional (@shufo/prettier-plugin-blade)");
     if (!(await prettier.isAvailable(process.cwd()))) process.exitCode = 1;
     return;
   }
