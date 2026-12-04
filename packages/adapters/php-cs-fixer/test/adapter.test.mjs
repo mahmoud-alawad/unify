@@ -45,7 +45,7 @@ testPosix("advertises PHP support and checks availability from Composer vendor/b
   assert.equal(await f.adapter.isAvailable(f.cwd), true);
 });
 
-test("format invokes the executable separately for each file", async (t) => {
+testPosix("format invokes the executable separately for each file", async (t) => {
   const f = await fixture(t);
   const files = [join(f.cwd, "A.php"), join(f.cwd, "B.php")];
   const result = await f.adapter.format(files, { cwd: f.cwd, mode: "write", write: true });
@@ -58,7 +58,7 @@ test("format invokes the executable separately for each file", async (t) => {
   assert.deepEqual(calls[1], ["fix", files[1]]);
 });
 
-test("check uses dry-run and reports files needing formatting", async (t) => {
+testPosix("check uses dry-run and reports files needing formatting", async (t) => {
   const f = await fixture(t);
   const clean = join(f.cwd, "clean.php");
   const dirty = join(f.cwd, "dirty.php");
@@ -70,7 +70,7 @@ test("check uses dry-run and reports files needing formatting", async (t) => {
   assert.ok(calls.every((args) => args.includes("--dry-run") && args.includes("--diff")));
 });
 
-test("reports formatter failures against the corresponding file", async (t) => {
+testPosix("reports formatter failures against the corresponding file", async (t) => {
   const f = await fixture(t);
   const broken = join(f.cwd, "broken.php");
   const result = await f.adapter.format([broken], { cwd: f.cwd, mode: "write", write: true });
@@ -81,7 +81,7 @@ test("reports formatter failures against the corresponding file", async (t) => {
   assert.equal(result.errors[0].code, 2);
 });
 
-test("does not invoke a shell when paths contain shell metacharacters", async (t) => {
+testPosix("does not invoke a shell when paths contain shell metacharacters", async (t) => {
   const f = await fixture(t);
   const marker = join(f.cwd, "should-not-exist.php");
   const file = join(f.cwd, `semi;touch ${marker}`);
@@ -92,7 +92,7 @@ test("does not invoke a shell when paths contain shell metacharacters", async (t
   assert.equal(calls[0][1], resolve(file));
 });
 
-test("returns a successful empty result without starting the formatter", async (t) => {
+testPosix("returns a successful empty result without starting the formatter", async (t) => {
   const f = await fixture(t);
   const result = await f.adapter.check([], { cwd: f.cwd, mode: "check" });
   assert.deepEqual(result, { success: true, formattedFiles: [], unchangedFiles: [], errors: [] });
