@@ -4,12 +4,6 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { FormatterAdapter, FormatOptions, FormatResult } from "@ucf/core";
 
-const SUPPORTED_EXTENSIONS = [
-  ".html", ".htm", ".css", ".scss", ".js", ".jsx", ".mjs", ".cjs",
-  ".ts", ".tsx", ".mts", ".cts", ".svg", ".json", ".jsonc",
-  ".twig", ".blade.php",
-] as const;
-
 const LANGUAGE_IDS = [
   "html", "css", "scss", "javascript", "typescript", "svg", "json", "twig", "blade",
 ] as const;
@@ -17,6 +11,7 @@ const LANGUAGE_IDS = [
 type PrettierApi = {
   format(source: string, options: Record<string, unknown>): Promise<string>;
   resolveConfig?(filePath: string, options?: Record<string, unknown>): Promise<Record<string, unknown> | null>;
+  getFileInfo(filePath: string, options?: Record<string, unknown>): Promise<{ inferredParser: string | null; ignored: boolean }>;
 };
 
 function extensionOf(file: string): string {
@@ -40,7 +35,8 @@ function pluginFor(file: string): string | undefined {
 export class PrettierAdapter implements FormatterAdapter {
   readonly name = "prettier";
   readonly languages = LANGUAGE_IDS;
-  readonly extensions = SUPPORTED_EXTENSIONS;
+  /** Empty means file support is discovered from the installed Prettier parsers. */
+  readonly extensions: readonly string[] = [];
 
   private resolveFromProject(cwd: string) {
     return createRequire(resolve(cwd, "package.json"));
@@ -76,6 +72,19 @@ export class PrettierAdapter implements FormatterAdapter {
     } catch {
       throw new Error(`The file requires the optional plugin "${name}". Install it with your package manager, for example: pnpm add -D ${name}`);
     }
+  }
+
+  async supportsFile(file: string, cwd: string): Promise<boolean> {
+    const prettier = await this.loadPrettier(cwd);
+    const config = await prettier.resolveConfig?.(file, { editorconfig: true }) ?? {};
+    const pluginName = pluginFor(file);
+    const plugins = pluginName ? [await this.loadPlugin(pluginName, cwd)] : [];
+    const configuredPlugins = Array.isArray(config.plugins) ? config.plugins : [];
+    const info = await prettier.getFileInfo(file, {
+      resolveConfig: true,
+      plugins: [...configuredPlugins, ...plugins],
+    });
+    return !info.ignored && info.inferredParser !== null;
   }
 
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> {
@@ -144,4 +153,3 @@ export class PrettierAdapter implements FormatterAdapter {
   }
 }
 
-export const prettierSupportedExtensions = SUPPORTED_EXTENSIONS;
