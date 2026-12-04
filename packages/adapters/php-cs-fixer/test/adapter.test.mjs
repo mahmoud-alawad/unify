@@ -98,3 +98,17 @@ testPosix("returns a successful empty result without starting the formatter", as
   assert.deepEqual(result, { success: true, formattedFiles: [], unchangedFiles: [], errors: [] });
   await assert.rejects(access(f.log));
 });
+
+testPosix("returns an actionable error when the Composer binary is missing", async (t) => {
+  const f = await fixture(t);
+  await rm(f.executable, { force: true });
+  assert.equal(await f.adapter.isAvailable(f.cwd), false);
+  const result = await f.adapter.format([join(f.cwd, "Missing.php")], {
+    cwd: f.cwd,
+    mode: "write",
+    write: true,
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0].message, /Could not start PHP-CS-Fixer/);
+});
