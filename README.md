@@ -16,7 +16,7 @@ UCF is a language-agnostic formatting orchestrator. It detects files, resolves a
 
 ## Status
 
-Early development. The first bundled adapter delegates file and language detection to the installed Prettier parser registry, rather than maintaining a fixed extension allowlist. It therefore supports Prettier's built-in parsers and project-configured plugins. SVG, Twig, and Laravel Blade can be enabled with optional plugins.
+Early development. Bundled adapters currently include Prettier (dynamic parser discovery) and PHP-CS-Fixer (Composer-local PHP formatting). SVG, Twig, and Laravel Blade can be enabled with optional Prettier plugins.
 
 ## Quick start
 
@@ -35,6 +35,7 @@ pnpm --filter @ucf/cli dev -- format .
 - `packages/core` — language detection, scanning, adapter registry, and execution contracts.
 - `packages/cli` — command-line interface built on the core.
 - `packages/adapters/prettier` — Prettier integration with dynamic parser discovery (no hard-coded extension allowlist).
+- `packages/adapters/php-cs-fixer` — PHP-CS-Fixer integration using the project Composer binary.
 
 ## Configuration
 
@@ -51,7 +52,8 @@ Create `.ucfrc.json` in the project root:
     "svg": { "formatter": "prettier" },
     "json": { "formatter": "prettier" },
     "twig": { "formatter": "prettier" },
-    "blade": { "formatter": "prettier" }
+    "blade": { "formatter": "prettier" },
+    "php": { "formatter": "php-cs-fixer" }
   },
   "ignore": ["node_modules/**", "vendor/**", "dist/**"]
 }
@@ -65,7 +67,7 @@ SVG, Twig, and Laravel Blade use optional Prettier plugins. The XML plugin handl
 pnpm add -D @prettier/plugin-xml @zackad/prettier-plugin-twig @shufo/prettier-plugin-blade
 ```
 
-Install only the plugin(s) used by your project. UCF never installs formatter tools or plugins automatically. The adapter uses the project's local Prettier installation and its Prettier configuration.
+Install only the plugin(s) used by your project. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. UCF never installs formatter tools or plugins automatically. Each adapter uses the project's local formatter and native configuration.
 
 ## CLI
 
