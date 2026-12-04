@@ -16,7 +16,7 @@ UCF is a language-agnostic formatting orchestrator. It detects files, resolves a
 
 ## Status
 
-Early development. The first bundled adapter integrates Prettier for HTML, CSS, SCSS, JavaScript, TypeScript, SVG, and JSON. Twig and Laravel Blade are supported through optional Prettier plugins.
+Early development. The first bundled adapter delegates file and language detection to the installed Prettier parser registry, rather than maintaining a fixed extension allowlist. It therefore supports Prettier's built-in parsers and project-configured plugins. SVG, Twig, and Laravel Blade can be enabled with optional plugins.
 
 ## Quick start
 
@@ -34,7 +34,7 @@ pnpm --filter @ucf/cli dev -- format .
 
 - `packages/core` — language detection, scanning, adapter registry, and execution contracts.
 - `packages/cli` — command-line interface built on the core.
-- `packages/adapters/prettier` — Prettier integration.
+- `packages/adapters/prettier` — Prettier integration with dynamic parser discovery (no hard-coded extension allowlist).
 
 ## Configuration
 
