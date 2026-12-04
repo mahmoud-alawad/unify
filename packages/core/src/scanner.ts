@@ -53,8 +53,9 @@ export async function scanFiles(options: ScanOptions): Promise<string[]> {
       if (entry.isDirectory()) {
         await visit(absolute);
       } else if (entry.isFile()) {
-        const extension = extname(entry.name).toLowerCase();
-        if (!allowed || allowed.has(extension)) results.push(absolute);
+        const lowerName = entry.name.toLowerCase();
+        const extensionMatches = !allowed || [...allowed].some((extension) => lowerName.endsWith(extension));
+        if (extensionMatches) results.push(absolute);
       }
     }
   }
