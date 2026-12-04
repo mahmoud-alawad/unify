@@ -19,6 +19,9 @@
     "test": "node --test",
     "clean": "rm -rf dist"
   },
+  "dependencies": {
+    "@ucf/core": "workspace:*"
+  },
   "peerDependencies": {
     "prettier": ">=2.8"
   },
