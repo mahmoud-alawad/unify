@@ -22,7 +22,7 @@ export interface FormatResult {
 export interface FormatterAdapter {
   /** Stable adapter identifier used in .ucfrc.json. */
   readonly name: string;
-  /** Language identifiers handled by this adapter. */
+  /** Language identifiers handled by this adapter. An empty array means dynamic language detection. */
   readonly languages: readonly string[];
   /** File extensions handled by this adapter. An empty array means the adapter discovers support dynamically. */
   readonly extensions: readonly string[];
