@@ -26,9 +26,14 @@ Commands:
 }
 
 async function supports(adapter: FormatterAdapter, file: string, cwd: string): Promise<boolean> {
-  if (adapter.supportsFile) return adapter.supportsFile(file, cwd);
-  const extension = extname(file).toLowerCase();
-  return adapter.extensions.some((item) => item.toLowerCase() === extension);
+  try {
+    if (adapter.supportsFile) return await adapter.supportsFile(file, cwd);
+    const extension = extname(file).toLowerCase();
+    return adapter.extensions.some((item) => item.toLowerCase() === extension);
+  } catch {
+    // An unavailable adapter must not prevent other formatters from discovering files.
+    return false;
+  }
 }
 
 async function collectTargetFiles(target: string, adapters: readonly FormatterAdapter[], cwd: string): Promise<Map<FormatterAdapter, string[]>> {
