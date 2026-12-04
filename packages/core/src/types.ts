@@ -30,6 +30,8 @@ export interface FormatterAdapter {
   isAvailable(cwd: string): Promise<boolean>;
   format(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
   check(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
+  /** Optional dynamic file capability check. */
+  supportsFile?(file: string, cwd: string): Promise<boolean>;
 }
 
 export interface UcfConfig {
