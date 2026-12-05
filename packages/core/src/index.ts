@@ -1,3 +1,6 @@
 export * from "./types.js";
 export * from "./registry.js";
 export * from "./scanner.js";
+export * from "./config.js";
+export * from "./resolver.js";
+export * from "./runner.js";
