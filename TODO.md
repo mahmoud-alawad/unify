@@ -18,13 +18,15 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 
 ## 2. Stabilizzazione degli adapter esistenti
 
-- [ ] Uniformare gestione degli errori e risultati tra tutti gli adapter.
-- [ ] Aggiungere timeout e cancellazione dei processi esterni.
+- [x] Uniformare gestione degli errori e risultati tra tutti gli adapter.
+- [x] Aggiungere timeout e cancellazione dei processi esterni tramite il runner condiviso del Core.
 - [ ] Verificare exit code e output di Prettier, PHP-CS-Fixer, rustfmt, gofmt e Ruff.
-- [ ] Migliorare i messaggi quando un formatter o un plugin richiesto non è installato.
-- [ ] Aggiungere test d'integrazione con i formatter reali, oltre ai test con eseguibili mock.
+- [x] Migliorare i messaggi quando un formatter o un plugin richiesto non è installato.
+- [x] Aggiungere test automatizzati per gli adapter con eseguibili mock e per il runner dei processi (test con formatter reali ancora da eseguire).
 - [ ] Verificare il comportamento con file ignorati, file vuoti, percorsi con spazi e progetti multi-linguaggio.
 - [ ] Verificare la compatibilità cross-platform, in particolare Windows.
+
+**Stato della fase:** contratti e diagnostica uniformati; timeout/cancellazione centralizzati per i processi esterni; test automatizzati mock presenti per i cinque adapter e per il runner. Restano da eseguire i test in ambiente Node/pnpm, testare formatter reali e verificare Windows. La fase non è considerata validata finché queste verifiche non vengono eseguite.
 
 ## 3. Completamento della CLI
 
