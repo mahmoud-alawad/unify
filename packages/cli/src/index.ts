@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 import { extname, dirname, resolve } from "node:path";
 import { stat } from "node:fs/promises";
-import { FormatterRegistry, scanFiles, type FormatterAdapter, type FormatResult } from "@ucf/core";
+import {
+  FormatterRegistry, scanFiles, loadConfig, resolveFiles, runFormatters,
+  type FormatterAdapter, type FormatResult,
+} from "@ucf/core";
 import { PrettierAdapter } from "@ucf/adapter-prettier";
 import { PhpCsFixerAdapter } from "@ucf/adapter-php-cs-fixer";
 import { RustfmtAdapter } from "@ucf/adapter-rustfmt";
@@ -34,22 +37,8 @@ async function supports(adapter: FormatterAdapter, file: string, cwd: string): P
     const extension = extname(file).toLowerCase();
     return adapter.extensions.some((item) => item.toLowerCase() === extension);
   } catch {
-    // An unavailable adapter must not prevent other formatters from discovering files.
     return false;
   }
-}
-
-async function collectTargetFiles(target: string, adapters: readonly FormatterAdapter[], cwd: string): Promise<Map<FormatterAdapter, string[]>> {
-  const absolute = resolve(target);
-  const info = await stat(absolute);
-  const candidates = info.isFile() ? [absolute] : await scanFiles({ cwd: absolute });
-  const result = new Map<FormatterAdapter, string[]>();
-  for (const adapter of adapters) {
-    const matches: string[] = [];
-    for (const file of candidates) if (await supports(adapter, file, cwd)) matches.push(file);
-    if (matches.length) result.set(adapter, matches);
-  }
-  return result;
 }
 
 function reportResult(command: "format" | "check", result: FormatResult): void {
@@ -60,7 +49,9 @@ function reportResult(command: "format" | "check", result: FormatResult): void {
 }
 
 async function main(): Promise<void> {
-  const [command = "--help", target = "."] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const command = args[0] ?? "--help";
+  const target = args.find((item) => !item.startsWith("-") && item !== command) ?? ".";
   if (command === "--help" || command === "help") return printHelp();
   if (command === "--version" || command === "-v") { console.log(VERSION); return; }
 
@@ -70,11 +61,7 @@ async function main(): Promise<void> {
   const rustfmt = new RustfmtAdapter();
   const gofmt = new GofmtAdapter();
   const ruff = new RuffAdapter();
-  registry.register(prettier);
-  registry.register(phpCsFixer);
-  registry.register(rustfmt);
-  registry.register(gofmt);
-  registry.register(ruff);
+  for (const adapter of [prettier, phpCsFixer, rustfmt, gofmt, ruff]) registry.register(adapter);
   const adapters = registry.list();
 
   if (command === "list") {
@@ -100,8 +87,19 @@ async function main(): Promise<void> {
     const { writeFile, access } = await import("node:fs/promises");
     const path = resolve(".ucfrc.json");
     try { await access(path); console.error("A .ucfrc.json file already exists."); process.exitCode = 1; return; }
-    catch { /* Create the starter configuration. */ }
-    const config = { languages: { html: { formatter: "prettier" }, css: { formatter: "prettier" }, scss: { formatter: "prettier" }, javascript: { formatter: "prettier" }, typescript: { formatter: "prettier" }, svg: { formatter: "prettier" }, json: { formatter: "prettier" }, twig: { formatter: "prettier" }, blade: { formatter: "prettier" }, php: { formatter: "php-cs-fixer" }, rust: { formatter: "rustfmt" }, go: { formatter: "gofmt" }, python: { formatter: "ruff" } }, ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"] };
+    catch { /* Create starter configuration. */ }
+    const config = {
+      languages: {
+        html: { formatter: "prettier" }, css: { formatter: "prettier" },
+        scss: { formatter: "prettier" }, javascript: { formatter: "prettier" },
+        typescript: { formatter: "prettier" }, svg: { formatter: "prettier" },
+        json: { formatter: "prettier" }, twig: { formatter: "prettier" },
+        blade: { formatter: "prettier" }, php: { formatter: "php-cs-fixer" },
+        rust: { formatter: "rustfmt" }, go: { formatter: "gofmt" },
+        python: { formatter: "ruff" },
+      },
+      ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"],
+    };
     await writeFile(path, JSON.stringify(config, null, 2) + "\n", "utf8");
     console.log("Created .ucfrc.json");
     return;
@@ -111,25 +109,28 @@ async function main(): Promise<void> {
     const absolute = resolve(target);
     const info = await stat(absolute);
     const cwd = info.isDirectory() ? absolute : dirname(absolute);
-    const byAdapter = await collectTargetFiles(target, adapters, cwd);
+    const loaded = await loadConfig({ cwd });
+    const candidates = info.isDirectory()
+      ? await scanFiles({ cwd: absolute, ignore: loaded.config.ignore })
+      : await scanFiles({ cwd, ignore: loaded.config.ignore }).then((all) => all.includes(absolute) ? [absolute] : []);
+    const resolved = await resolveFiles(candidates, adapters, loaded.config, cwd);
+
     if (command === "scan") {
       let count = 0;
-      for (const [adapter, files] of byAdapter) for (const file of files) {
+      for (const [adapter, files] of resolved.byAdapter) for (const file of files) {
         count++;
         const extension = file.toLowerCase().endsWith(".blade.php") ? "blade.php" : extname(file).slice(1);
         console.log(`  ${extension} [${adapter.name}]  ${file}`);
       }
-      console.log(`Found ${count} supported file(s) in ${absolute}`);
+      for (const issue of resolved.issues) console.error(`${issue.file ? issue.file + ": " : ""}${issue.message}`);
+      console.log(`Found ${count} supported file(s); ${resolved.issues.length} issue(s) in ${absolute}`);
+      if (resolved.issues.length) process.exitCode = 1;
       return;
     }
-    let success = true;
-    for (const [adapter, files] of byAdapter) {
-      if (!(await adapter.isAvailable(cwd))) { console.error(`Formatter "${adapter.name}" is unavailable for ${files.length} file(s).`); success = false; continue; }
-      const result = command === "format" ? await adapter.format(files, { cwd, mode: "write", write: true }) : await adapter.check(files, { cwd, mode: "check" });
-      reportResult(command, result);
-      if (!result.success) success = false;
-    }
-    if (!success) process.exitCode = 1;
+
+    const result = await runFormatters(resolved.byAdapter, { cwd, mode: command === "format" ? "write" : "check" }, resolved.issues);
+    reportResult(command, result);
+    if (!result.success) process.exitCode = 1;
     return;
   }
   console.error(`Unknown command: ${command}`);
