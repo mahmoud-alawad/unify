@@ -55,7 +55,7 @@ export function runProcess(
       if (settled) return;
       settled = true;
       cleanup();
-      if (error) stderr = [stderr, error.message].filter(Boolean).join("\\n");
+      if (error) stderr = [stderr, error.message].filter(Boolean).join("\n");
       resolvePromise({ code, stdout, stderr, timedOut, aborted });
     };
     const terminate = (reason: "timeout" | "abort") => {
