@@ -8,7 +8,7 @@ export class RustfmtAdapter implements FormatterAdapter {
   readonly extensions = [".rs"] as const;
 
   async isAvailable(_cwd: string): Promise<boolean> {
-    const outcome = await this.execute(["--version"], process.cwd());
+    const outcome = await this.execute(["--version"], _cwd);
     return outcome.code === 0;
   }
 
