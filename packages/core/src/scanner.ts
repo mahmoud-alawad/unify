@@ -7,34 +7,58 @@ export interface ScanOptions {
   extensions?: readonly string[];
 }
 
-const DEFAULT_IGNORES = new Set([
-  ".git",
-  "node_modules",
-  "vendor",
-  "dist",
-  "build",
-  ".next",
-  "coverage",
-]);
+const DEFAULT_IGNORES = [
+  ".git/**",
+  "node_modules/**",
+  "vendor/**",
+  "dist/**",
+  "build/**",
+  ".next/**",
+  "coverage/**",
+];
+
+function globToRegExp(pattern: string): RegExp {
+  let source = "^";
+  for (let index = 0; index < pattern.length; index++) {
+    const char = pattern[index]!;
+    const next = pattern[index + 1];
+    if (char === "*" && next === "*") {
+      if (pattern[index + 2] === "/") {
+        source += "(?:.*/)?";
+        index += 2;
+      } else {
+        source += ".*";
+        index++;
+      }
+    } else if (char === "*") {
+      source += "[^/]*";
+    } else if (char === "?") {
+      source += "[^/]";
+    } else {
+      source += char.replace(/[|\\{}()[\]^$+?.]/g, "\\$&");
+    }
+  }
+  return new RegExp(source + "$");
+}
 
 function matchesIgnore(relativePath: string, patterns: readonly string[]): boolean {
-  const normalized = relativePath.replaceAll("\\", "/");
-  return patterns.some((pattern) => {
-    const value = pattern.replaceAll("\\", "/").replace(/^\/+|\/+$/g, "");
-    if (!value) return false;
-    if (value.endsWith("/**")) {
-      const prefix = value.slice(0, -3);
-      return normalized === prefix || normalized.startsWith(`${prefix}/`);
+  const normalized = relativePath.replaceAll("\\", "/").replace(/^\.\//, "");
+  return patterns.some((rawPattern) => {
+    let pattern = rawPattern.trim().replaceAll("\\", "/").replace(/^\.\//, "");
+    if (!pattern || pattern.startsWith("#")) return false;
+    pattern = pattern.replace(/^\/+/, "").replace(/\/$/, "");
+    if (!pattern) return false;
+
+    // A pattern without a slash applies to any path segment (gitignore-style).
+    if (!pattern.includes("/")) {
+      return normalized.split("/").some((segment) => globToRegExp(pattern).test(segment));
     }
-    if (value.includes("*")) {
-      const escaped = value.replace(/[.+^$()|[\]\\]/g, "\\$&").replaceAll("*", ".*");
-      return new RegExp(`^${escaped}$`).test(normalized);
-    }
-    return normalized === value || normalized.startsWith(`${value}/`);
+    const expression = globToRegExp(pattern);
+    return expression.test(normalized) || expression.test(normalized + "/");
   });
 }
 
-/** Recursively collect files, applying simple ignore patterns and extension filters. */
+/** Recursively collect files, applying gitignore-style glob patterns and extension filters. */
 export async function scanFiles(options: ScanOptions): Promise<string[]> {
   const root = resolve(options.cwd);
   const ignores = [...DEFAULT_IGNORES, ...(options.ignore ?? [])];
