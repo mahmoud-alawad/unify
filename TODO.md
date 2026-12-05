@@ -1,0 +1,81 @@
+# UCF — TODO / Roadmap
+
+Questo documento raccoglie i prossimi sette step di sviluppo del progetto Universal Code Formatter. Gli elementi sono organizzati per fasi e possono essere spuntati man mano che vengono completati.
+
+## 1. Core Engine — Config Loader, Resolver e Runner
+
+- [ ] Implementare il caricamento di `.ucfrc.json`.
+- [ ] Definire e validare lo schema della configurazione, con errori chiari e indicazione del campo non valido.
+- [ ] Implementare la risoluzione delle regole per linguaggio, formatter e progetto.
+- [ ] Definire precedenze e fallback tra configurazione del progetto, configurazione dei formatter e default UCF.
+- [ ] Implementare pattern di esclusione robusti (glob), rispettando ignore file e directory escluse.
+- [ ] Gestire priorità e conflitti quando più adapter dichiarano supporto per lo stesso file.
+- [ ] Implementare un Runner centrale per orchestrare gli adapter.
+- [ ] Aggiungere test unitari e di integrazione per config loader, resolver e runner.
+
+## 2. Stabilizzazione degli adapter esistenti
+
+- [ ] Uniformare gestione degli errori e risultati tra tutti gli adapter.
+- [ ] Aggiungere timeout e cancellazione dei processi esterni.
+- [ ] Verificare exit code e output di Prettier, PHP-CS-Fixer, rustfmt, gofmt e Ruff.
+- [ ] Migliorare i messaggi quando un formatter o un plugin richiesto non è installato.
+- [ ] Aggiungere test d'integrazione con i formatter reali, oltre ai test con eseguibili mock.
+- [ ] Verificare il comportamento con file ignorati, file vuoti, percorsi con spazi e progetti multi-linguaggio.
+- [ ] Verificare la compatibilità cross-platform, in particolare Windows.
+
+## 3. Completamento della CLI
+
+- [ ] Collegare tutti i comandi alla configurazione risolta dal Core.
+- [ ] Implementare `ucf check --diff` con diff leggibile.
+- [ ] Implementare output strutturato, ad esempio `--json`, per automazioni e integrazioni.
+- [ ] Implementare `ucf languages` usando le capacità dichiarate dagli adapter.
+- [ ] Implementare `ucf config` per ispezionare e validare la configurazione.
+- [ ] Progettare e implementare `ucf install`, mantenendo esplicito il consenso dell'utente prima di installare tool.
+- [ ] Migliorare `ucf doctor` con diagnostica per configurazione, adapter, versioni e dipendenze mancanti.
+- [ ] Valutare esecuzione parallela controllata e reporting del progresso.
+
+## 4. Espansione degli adapter
+
+- [ ] Definire una checklist di conformità e test condivisi per ogni nuovo adapter.
+- [ ] Valutare e aggiungere `clang-format` per C, C++ e altri linguaggi supportati.
+- [ ] Valutare adapter per Java.
+- [ ] Valutare adapter per Ruby.
+- [ ] Valutare adapter per SQL.
+- [ ] Valutare adapter per Kotlin.
+- [ ] Valutare ulteriori formatter in base alla domanda e alla qualità delle integrazioni.
+- [ ] Documentare per ogni adapter linguaggi, file supportati, installazione, configurazione e limiti.
+
+## 5. API JavaScript / TypeScript
+
+- [ ] Progettare un'API pubblica stabile per usare UCF da Node.js.
+- [ ] Esporre scanner, resolver, registry e runner tramite API coerenti.
+- [ ] Supportare configurazione programmatica e individuazione della root del progetto.
+- [ ] Definire contratti TypeScript pubblici e documentati.
+- [ ] Aggiungere test per l'uso come libreria, indipendentemente dalla CLI.
+
+## 6. Estensione Visual Studio Code
+
+- [ ] Creare un package separato per l'estensione VS Code, riutilizzando il Core UCF.
+- [ ] Implementare `DocumentFormattingEditProvider`.
+- [ ] Implementare Format on Save.
+- [ ] Supportare il range formatting quando l'adapter lo consente.
+- [ ] Aggiungere diagnostica per formatter mancanti o configurazione non valida.
+- [ ] Aggiungere status bar e indicazione del formatter selezionato.
+- [ ] Implementare auto-detection del progetto e dei linguaggi.
+- [ ] Evitare duplicazioni della logica di discovery e risoluzione già presente nel Core.
+
+## 7. Test, compatibilità e documentazione
+
+- [ ] Definire una matrice di test per sistemi operativi e versioni Node.js supportate.
+- [ ] Eseguire typecheck, build e test dell'intero monorepo.
+- [ ] Aggiungere test end-to-end dei comandi CLI su progetti di esempio multi-linguaggio.
+- [ ] Verificare installazione e utilizzo da workspace pnpm e da progetti esterni.
+- [ ] Verificare packaging e pubblicazione dei package, senza pubblicare release finché non approvato.
+- [ ] Documentare architettura, configurazione, adapter, troubleshooting e sviluppo di nuovi adapter.
+- [ ] Aggiornare README ed esempi in base al comportamento effettivamente implementato.
+
+---
+
+## Nota
+
+CI/CD, release automation e pubblicazione automatica sono intenzionalmente rimandati a una fase successiva, da affrontare solo quando le funzionalità principali e la suite di test saranno stabili.
