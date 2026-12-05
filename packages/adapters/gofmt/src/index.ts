@@ -41,7 +41,7 @@ export class GofmtAdapter implements FormatterAdapter {
         continue;
       }
       result.success = false;
-      const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\\n");
+      const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n");
       result.errors.push({ file, message: outcome.code === null
         ? `Could not start gofmt. Install the Go toolchain or make gofmt available on PATH. ${details}`
         : details || `gofmt exited with code ${outcome.code}.`, code: outcome.code ?? undefined });
