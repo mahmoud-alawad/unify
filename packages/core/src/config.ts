@@ -1,0 +1,102 @@
+import { access, readFile } from "node:fs/promises";
+import { dirname, isAbsolute, join, resolve } from "node:path";
+import type { UcfConfig } from "./types.js";
+
+export interface LoadedConfig {
+  config: UcfConfig;
+  path: string | null;
+}
+
+export class UcfConfigError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "UcfConfigError";
+  }
+}
+
+const CONFIG_NAMES = [".ucfrc.json"] as const;
+
+function validateConfig(value: unknown, filePath: string): UcfConfig {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new UcfConfigError(`Invalid UCF config at ${filePath}: expected a JSON object.`);
+  }
+
+  const input = value as Record<string, unknown>;
+  const unknownKeys = Object.keys(input).filter((key) => !["languages", "ignore"].includes(key));
+  if (unknownKeys.length) {
+    throw new UcfConfigError(`Invalid UCF config at ${filePath}: unknown top-level field(s): ${unknownKeys.join(", ")}.`);
+  }
+
+  const config: UcfConfig = {};
+  if (input.languages !== undefined) {
+    if (!input.languages || typeof input.languages !== "object" || Array.isArray(input.languages)) {
+      throw new UcfConfigError(`Invalid UCF config at ${filePath}: "languages" must be an object.`);
+    }
+    const languages: NonNullable<UcfConfig["languages"]> = {};
+    for (const [language, rawRule] of Object.entries(input.languages as Record<string, unknown>)) {
+      if (!/^[a-z][a-z0-9_-]*$/i.test(language)) {
+        throw new UcfConfigError(`Invalid UCF config at ${filePath}: invalid language key "${language}".`);
+      }
+      if (!rawRule || typeof rawRule !== "object" || Array.isArray(rawRule)) {
+        throw new UcfConfigError(`Invalid UCF config at ${filePath}: languages.${language} must be an object.`);
+      }
+      const rule = rawRule as Record<string, unknown>;
+      if (Object.keys(rule).some((key) => key !== "formatter")) {
+        throw new UcfConfigError(`Invalid UCF config at ${filePath}: languages.${language} only supports "formatter".`);
+      }
+      if (typeof rule.formatter !== "string" || !rule.formatter.trim()) {
+        throw new UcfConfigError(`Invalid UCF config at ${filePath}: languages.${language}.formatter must be a non-empty string.`);
+      }
+      languages[language.toLowerCase()] = { formatter: rule.formatter.trim() };
+    }
+    config.languages = languages;
+  }
+
+  if (input.ignore !== undefined) {
+    if (!Array.isArray(input.ignore) || input.ignore.some((item) => typeof item !== "string" || !item.trim())) {
+      throw new UcfConfigError(`Invalid UCF config at ${filePath}: "ignore" must be an array of non-empty strings.`);
+    }
+    config.ignore = input.ignore as string[];
+  }
+  return config;
+}
+
+async function exists(path: string): Promise<boolean> {
+  try { await access(path); return true; } catch { return false; }
+}
+
+/** Find the nearest .ucfrc.json by walking from cwd toward the filesystem root. */
+export async function findConfigFile(cwd: string): Promise<string | null> {
+  let directory = resolve(cwd);
+  while (true) {
+    for (const name of CONFIG_NAMES) {
+      const candidate = join(directory, name);
+      if (await exists(candidate)) return candidate;
+    }
+    const parent = dirname(directory);
+    if (parent === directory) return null;
+    directory = parent;
+  }
+}
+
+/** Load and validate UCF configuration. Missing configuration is a valid empty config. */
+export async function loadConfig(options: { cwd: string; configPath?: string }): Promise<LoadedConfig> {
+  const path = options.configPath
+    ? (isAbsolute(options.configPath) ? options.configPath : resolve(options.cwd, options.configPath))
+    : await findConfigFile(options.cwd);
+  if (!path) return { config: {}, path: null };
+
+  let source: string;
+  try {
+    source = await readFile(path, "utf8");
+  } catch (error) {
+    throw new UcfConfigError(`Cannot read UCF config at ${path}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(source);
+  } catch (error) {
+    throw new UcfConfigError(`Invalid JSON in UCF config at ${path}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+  return { config: validateConfig(parsed, path), path };
+}
