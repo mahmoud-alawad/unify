@@ -39,7 +39,7 @@ export class RustfmtAdapter implements FormatterAdapter {
       }
       if (outcome.code !== 0) {
         result.success = false;
-        const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\\n");
+        const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n");
         result.errors.push({ file, message: outcome.code === null
           ? `Could not start rustfmt. Install Rust with rustup or make rustfmt available on PATH. ${details}`
           : details || `rustfmt exited with code ${outcome.code}.`, code: outcome.code ?? undefined });
