@@ -4,3 +4,4 @@ export * from "./scanner.js";
 export * from "./config.js";
 export * from "./resolver.js";
 export * from "./runner.js";
+export * from "./process.js";
