@@ -7,7 +7,7 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 - [x] Implementare il caricamento di `.ucfrc.json`.
 - [x] Definire e validare lo schema della configurazione, con errori chiari e indicazione del campo non valido.
 - [x] Implementare la risoluzione delle regole per linguaggio, formatter e progetto.
-- [ ] Definire precedenze e fallback tra configurazione del progetto, configurazione dei formatter e default UCF.
+- [x] Definire precedenze e fallback: il formatter esplicito per linguaggio prevale; in assenza si usa il rilevamento delle capacità degli adapter; i conflitti non vengono risolti arbitrariamente.
 - [x] Implementare pattern di esclusione glob e directory escluse (supporto .gitignore-style di base).
 - [x] Gestire mapping espliciti e conflitti quando più adapter dichiarano supporto per lo stesso file.
 - [x] Implementare un Runner centrale per orchestrare gli adapter.
