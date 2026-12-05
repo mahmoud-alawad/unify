@@ -16,7 +16,7 @@ UCF is a language-agnostic formatting orchestrator. It detects files, resolves a
 
 ## Status
 
-Early development. Bundled adapters currently include Prettier (dynamic parser discovery), PHP-CS-Fixer (Composer-local PHP formatting), rustfmt (Rust toolchain), and gofmt (Go toolchain). SVG, Twig, and Laravel Blade can be enabled with optional Prettier plugins.
+Early development. Bundled adapters currently include Prettier (dynamic parser discovery), PHP-CS-Fixer (Composer-local PHP formatting), rustfmt (Rust toolchain), gofmt (Go toolchain), and Ruff (Python formatter). SVG, Twig, and Laravel Blade can be enabled with optional Prettier plugins.
 
 ## Quick start
 
@@ -38,6 +38,7 @@ pnpm --filter @ucf/cli dev -- format .
 - `packages/adapters/php-cs-fixer` — PHP-CS-Fixer integration using the project Composer binary.
 - `packages/adapters/rustfmt` — Rust formatting through the active Rust toolchain.
 - `packages/adapters/gofmt` — Go formatting through the Go toolchain.
+- `packages/adapters/ruff` — Python formatting through Ruff.
 
 ## Configuration
 
@@ -57,7 +58,8 @@ Create `.ucfrc.json` in the project root:
     "blade": { "formatter": "prettier" },
     "php": { "formatter": "php-cs-fixer" },
     "rust": { "formatter": "rustfmt" },
-    "go": { "formatter": "gofmt" }
+    "go": { "formatter": "gofmt" },
+    "python": { "formatter": "ruff" }
   },
   "ignore": ["node_modules/**", "vendor/**", "dist/**"]
 }
@@ -71,7 +73,7 @@ SVG, Twig, and Laravel Blade use optional Prettier plugins. The XML plugin handl
 pnpm add -D @prettier/plugin-xml @zackad/prettier-plugin-twig @shufo/prettier-plugin-blade
 ```
 
-Install only the plugin(s) used by your project. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. UCF never installs formatter tools or plugins automatically. Each adapter uses the project's local formatter and native configuration.
+Install only the plugin(s) used by your project. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. For Python, install Ruff in your environment (for example, `python -m pip install ruff`) and ensure `ruff` is on your `PATH`. UCF never installs formatter tools or plugins automatically. Each adapter uses the project's local formatter and native configuration.
 
 ## CLI
 
