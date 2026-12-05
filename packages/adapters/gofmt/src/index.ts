@@ -8,7 +8,7 @@ export class GofmtAdapter implements FormatterAdapter {
 
   async isAvailable(cwd: string): Promise<boolean> {
     const outcome = await runProcess("gofmt", ["-h"], { cwd, timeoutMs: 5_000 });
-    return outcome.code === 0 || (outcome.code === 2 && /usage:\\s*gofmt/i.test(outcome.stderr + outcome.stdout));
+    return outcome.code === 0 || (outcome.code === 2 && /usage:\s*gofmt/i.test(outcome.stderr + outcome.stdout));
   }
   async supportsFile(file: string, _cwd: string): Promise<boolean> { return file.toLowerCase().endsWith(".go"); }
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, false); }
