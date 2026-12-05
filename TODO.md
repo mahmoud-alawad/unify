@@ -4,14 +4,14 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 
 ## 1. Core Engine — Config Loader, Resolver e Runner
 
-- [ ] Implementare il caricamento di `.ucfrc.json`.
-- [ ] Definire e validare lo schema della configurazione, con errori chiari e indicazione del campo non valido.
-- [ ] Implementare la risoluzione delle regole per linguaggio, formatter e progetto.
+- [x] Implementare il caricamento di `.ucfrc.json`.
+- [x] Definire e validare lo schema della configurazione, con errori chiari e indicazione del campo non valido.
+- [x] Implementare la risoluzione delle regole per linguaggio, formatter e progetto.
 - [ ] Definire precedenze e fallback tra configurazione del progetto, configurazione dei formatter e default UCF.
-- [ ] Implementare pattern di esclusione robusti (glob), rispettando ignore file e directory escluse.
-- [ ] Gestire priorità e conflitti quando più adapter dichiarano supporto per lo stesso file.
-- [ ] Implementare un Runner centrale per orchestrare gli adapter.
-- [ ] Aggiungere test unitari e di integrazione per config loader, resolver e runner.
+- [x] Implementare pattern di esclusione glob e directory escluse (supporto .gitignore-style di base).
+- [x] Gestire mapping espliciti e conflitti quando più adapter dichiarano supporto per lo stesso file.
+- [x] Implementare un Runner centrale per orchestrare gli adapter.
+- [x] Aggiungere test unitari per config loader, resolver, scanner e runner (da eseguire localmente).
 
 ## 2. Stabilizzazione degli adapter esistenti
 
