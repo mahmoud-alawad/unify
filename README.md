@@ -32,7 +32,7 @@ pnpm --filter @ucf/cli dev -- format .
 
 ## Workspace layout
 
-- `packages/core` — language detection, scanning, adapter registry, and execution contracts.
+- `packages/core` — config loading/validation, language and adapter resolution, glob-aware scanning, adapter registry, and the central runner.
 - `packages/cli` — command-line interface built on the core.
 - `packages/adapters/prettier` — Prettier integration with dynamic parser discovery (no hard-coded extension allowlist).
 - `packages/adapters/php-cs-fixer` — PHP-CS-Fixer integration using the project Composer binary.
@@ -42,7 +42,7 @@ pnpm --filter @ucf/cli dev -- format .
 
 ## Configuration
 
-Create `.ucfrc.json` in the project root:
+Create `.ucfrc.json` in the project root. UCF loads the nearest config while walking up from the target directory. The explicit language-to-formatter mapping takes precedence over automatic adapter capability detection. If more than one adapter supports a file and no mapping is configured, UCF reports a conflict rather than choosing arbitrarily:
 
 ```json
 {
