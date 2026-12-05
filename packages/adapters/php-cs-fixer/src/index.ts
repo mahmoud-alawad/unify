@@ -30,7 +30,7 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
       }
       const args = ["fix"];
       if (checkOnly) args.push("--dry-run", "--diff");
-      args.push(resolve(file));
+      args.push(resolve(options.cwd, file));
       const outcome = await runProcess(this.executable(options.cwd), args, options);
       if (outcome.aborted) {
         result.success = false;
