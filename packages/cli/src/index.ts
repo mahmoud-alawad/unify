@@ -5,6 +5,7 @@ import { FormatterRegistry, scanFiles, type FormatterAdapter, type FormatResult 
 import { PrettierAdapter } from "@ucf/adapter-prettier";
 import { PhpCsFixerAdapter } from "@ucf/adapter-php-cs-fixer";
 import { RustfmtAdapter } from "@ucf/adapter-rustfmt";
+import { GofmtAdapter } from "@ucf/adapter-gofmt";
 
 const VERSION = "0.1.0";
 
@@ -66,9 +67,11 @@ async function main(): Promise<void> {
   const prettier = new PrettierAdapter();
   const phpCsFixer = new PhpCsFixerAdapter();
   const rustfmt = new RustfmtAdapter();
+  const gofmt = new GofmtAdapter();
   registry.register(prettier);
   registry.register(phpCsFixer);
   registry.register(rustfmt);
+  registry.register(gofmt);
   const adapters = registry.list();
 
   if (command === "list") {
@@ -82,6 +85,7 @@ async function main(): Promise<void> {
     console.log(`  Prettier: ${await prettier.isAvailable(process.cwd()) ? "available" : "not found"}`);
     console.log(`  PHP-CS-Fixer: ${await phpCsFixer.isAvailable(process.cwd()) ? "available" : "not found (optional)"}`);
     console.log(`  rustfmt: ${await rustfmt.isAvailable(process.cwd()) ? "available" : "not found (optional; install with rustup component add rustfmt)"}`);
+    console.log(`  gofmt: ${await gofmt.isAvailable(process.cwd()) ? "available" : "not found (optional; install the Go toolchain)"}`);
     console.log("  SVG plugin: optional (@prettier/plugin-xml)");
     console.log("  Twig plugin: optional (@zackad/prettier-plugin-twig)");
     console.log("  Blade plugin: optional (@shufo/prettier-plugin-blade)");
@@ -93,7 +97,7 @@ async function main(): Promise<void> {
     const path = resolve(".ucfrc.json");
     try { await access(path); console.error("A .ucfrc.json file already exists."); process.exitCode = 1; return; }
     catch { /* Create the starter configuration. */ }
-    const config = { languages: { html: { formatter: "prettier" }, css: { formatter: "prettier" }, scss: { formatter: "prettier" }, javascript: { formatter: "prettier" }, typescript: { formatter: "prettier" }, svg: { formatter: "prettier" }, json: { formatter: "prettier" }, twig: { formatter: "prettier" }, blade: { formatter: "prettier" }, php: { formatter: "php-cs-fixer" }, rust: { formatter: "rustfmt" } }, ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"] };
+    const config = { languages: { html: { formatter: "prettier" }, css: { formatter: "prettier" }, scss: { formatter: "prettier" }, javascript: { formatter: "prettier" }, typescript: { formatter: "prettier" }, svg: { formatter: "prettier" }, json: { formatter: "prettier" }, twig: { formatter: "prettier" }, blade: { formatter: "prettier" }, php: { formatter: "php-cs-fixer" }, rust: { formatter: "rustfmt" }, go: { formatter: "gofmt" } }, ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"] };
     await writeFile(path, JSON.stringify(config, null, 2) + "\n", "utf8");
     console.log("Created .ucfrc.json");
     return;
