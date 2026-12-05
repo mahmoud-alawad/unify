@@ -10,6 +10,31 @@ type PrettierApi = {
   getFileInfo(filePath: string, options?: Record<string, unknown>): Promise<{ inferredParser: string | null; ignored: boolean }>;
 };
 
+function assertNotAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    const error = new Error("Prettier operation cancelled.");
+    error.name = "AbortError";
+    throw error;
+  }
+}
+
+async function withTimeout<T>(operation: Promise<T>, timeoutMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      operation,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => {
+          const error = new Error(`Prettier operation timed out after ${timeoutMs} ms.`);
+          error.name = "TimeoutError";
+          reject(error);
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 function extensionOf(file: string): string {
   const lower = file.toLowerCase();
   if (lower.endsWith(".blade.php")) return ".blade.php";
@@ -117,16 +142,18 @@ export class PrettierAdapter implements FormatterAdapter {
 
     for (const file of files) {
       try {
+        assertNotAborted(options.signal);
         const pluginName = pluginFor(file);
         const plugins = pluginName ? [await this.loadPlugin(pluginName, options.cwd)] : [];
         const source = await readFile(file, "utf8");
         const config = await prettier.resolveConfig?.(file, { editorconfig: true }) ?? {};
         const configuredPlugins = Array.isArray(config.plugins) ? config.plugins : [];
-        const output = await prettier.format(source, {
+        const output = await withTimeout(prettier.format(source, {
           ...config,
           filepath: file,
           plugins: [...configuredPlugins, ...plugins],
-        });
+        }), options.timeoutMs ?? 30_000);
+        assertNotAborted(options.signal);
 
         if (output === source) {
           result.unchangedFiles.push(file);
@@ -142,7 +169,9 @@ export class PrettierAdapter implements FormatterAdapter {
         result.errors.push({
           file,
           message: error instanceof Error ? error.message : String(error),
+          code: error instanceof Error && error.name === "TimeoutError" ? "TIMEOUT" : undefined,
         });
+        if (error instanceof Error && error.name === "AbortError") break;
       }
     }
 
