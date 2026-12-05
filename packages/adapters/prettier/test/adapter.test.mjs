@@ -14,7 +14,7 @@ async function fixture(t, implementation = {}) {
     name: "prettier", version: "3.0.0", type: "module", exports: "./index.js"
   }));
   await writeFile(join(prettierDir, "index.js"), `export async function format(source, options) {
-    ${implementation.formatBody ?? "return source.trimEnd() + '\\\\n';"}
+    ${implementation.formatBody ?? "return source.trimEnd() + '\\n';"}
   }
   export async function resolveConfig() { return {}; }
   export async function getFileInfo(file) {
