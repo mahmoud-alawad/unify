@@ -5,6 +5,7 @@ export interface RunnerOptions {
   mode: FormatterMode;
   cwd: string;
   signal?: AbortSignal;
+  timeoutMs?: number;
 }
 
 export interface RunnerResult extends FormatResult {
@@ -45,7 +46,7 @@ export async function runFormatters(
         });
         continue;
       }
-      const formatOptions = { cwd: options.cwd, mode: options.mode, write: options.mode === "write", signal: options.signal };
+      const formatOptions = { cwd: options.cwd, mode: options.mode, write: options.mode === "write", signal: options.signal, timeoutMs: options.timeoutMs };
       const result = options.mode === "write"
         ? await adapter.format(files, formatOptions)
         : await adapter.check(files, formatOptions);
