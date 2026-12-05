@@ -43,7 +43,7 @@ export class RuffAdapter implements FormatterAdapter {
       }
       if (outcome.code !== 0) {
         result.success = false;
-        const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\\n");
+        const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n");
         result.errors.push({ file, message: outcome.code === null
           ? `Could not start Ruff. Install it with your Python environment's package manager or make ruff available on PATH. ${details}`
           : details || `ruff format exited with code ${outcome.code}.`, code: outcome.code ?? undefined });
