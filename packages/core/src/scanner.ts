@@ -7,14 +7,16 @@ export interface ScanOptions {
   extensions?: readonly string[];
 }
 
+// Directory names (rather than root-anchored globs) are intentional: these
+// defaults must also exclude nested dependency/build directories.
 const DEFAULT_IGNORES = [
-  ".git/**",
-  "node_modules/**",
-  "vendor/**",
-  "dist/**",
-  "build/**",
-  ".next/**",
-  "coverage/**",
+  ".git",
+  "node_modules",
+  "vendor",
+  "dist",
+  "build",
+  ".next",
+  "coverage",
 ];
 
 function globToRegExp(pattern: string): RegExp {
@@ -58,7 +60,7 @@ function matchesIgnore(relativePath: string, patterns: readonly string[]): boole
   });
 }
 
-/** Recursively collect files, applying gitignore-style glob patterns and extension filters. */
+/** Recursively collect files, applying basic gitignore-style patterns and extension filters. */
 export async function scanFiles(options: ScanOptions): Promise<string[]> {
   const root = resolve(options.cwd);
   const ignores = [...DEFAULT_IGNORES, ...(options.ignore ?? [])];
