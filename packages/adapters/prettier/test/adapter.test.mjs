@@ -13,13 +13,6 @@ async function fixture(t, implementation = {}) {
   await writeFile(join(prettierDir, "package.json"), JSON.stringify({
     name: "prettier", version: "3.0.0", type: "module", exports: "./index.js"
   }));
-  const defaults = {
-    async format(source) { return source.trimEnd() + "\\n"; },
-    async resolveConfig() { return {}; },
-    async getFileInfo(file) {
-      return { inferredParser: file.endsWith(".unknown") ? null : "babel", ignored: file.includes("ignored") };
-    }
-  };
   await writeFile(join(prettierDir, "index.js"), `export async function format(source, options) {
     ${implementation.formatBody ?? "return source.trimEnd() + '\\\\n';"}
   }
@@ -46,7 +39,7 @@ test("formats files using project-local Prettier", async (t) => {
   const result = await f.adapter.format([file], { cwd: f.cwd, mode: "write" });
   assert.equal(result.success, true);
   assert.deepEqual(result.formattedFiles, [file]);
-  assert.equal(await readFile(file, "utf8"), "const answer = 42;\\n");
+  assert.equal(await readFile(file, "utf8"), "const answer = 42;\n");
 });
 
 test("check reports files that Prettier would change without writing them", async (t) => {
