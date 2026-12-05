@@ -6,6 +6,8 @@ export interface FormatOptions {
   write?: boolean;
   configPath?: string;
   signal?: AbortSignal;
+  /** Maximum duration for each external formatter process (default: 30 seconds). */
+  timeoutMs?: number;
 }
 
 export interface FormatResult {
