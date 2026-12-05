@@ -18,6 +18,7 @@
     "@ucf/core": "workspace:*",
     "@ucf/adapter-prettier": "workspace:*",
     "@ucf/adapter-php-cs-fixer": "workspace:*",
-    "@ucf/adapter-rustfmt": "workspace:*"
+    "@ucf/adapter-rustfmt": "workspace:*",
+    "@ucf/adapter-gofmt": "workspace:*"
   }
 }
