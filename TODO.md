@@ -11,7 +11,10 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 - [x] Implementare pattern di esclusione glob e directory escluse (supporto .gitignore-style di base).
 - [x] Gestire mapping espliciti e conflitti quando più adapter dichiarano supporto per lo stesso file.
 - [x] Implementare un Runner centrale per orchestrare gli adapter.
-- [x] Aggiungere test unitari per config loader, resolver, scanner e runner (da eseguire localmente).
+- [x] Aggiungere test unitari per config loader, resolver, scanner e runner.
+- [ ] Eseguire build, typecheck e test del monorepo su un ambiente Node.js/pnpm e correggere eventuali errori emersi.
+
+**Stato della fase:** implementazione del Core e collegamento alla CLI completati. La verifica eseguibile resta aperta: in questa sessione posso aggiornare i file GitHub, ma non dispongo di un terminale nel repository per lanciare pnpm, TypeScript e i test. Non considero quindi la fase tecnicamente validata finché questi comandi non vengono eseguiti.
 
 ## 2. Stabilizzazione degli adapter esistenti
 
