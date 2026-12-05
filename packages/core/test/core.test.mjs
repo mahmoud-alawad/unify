@@ -67,15 +67,15 @@ test("reports ambiguous adapter capability instead of choosing arbitrarily", asy
   assert.equal(resolved.byAdapter.size, 0);
 });
 
-test("scanner applies default ignores and gitignore-style glob patterns", async (t) => {
+test("scanner applies default ignores and gitignore-style glob patterns at any depth", async (t) => {
   const cwd = await fixture(t);
   await mkdir(join(cwd, "src"), { recursive: true });
-  await mkdir(join(cwd, "node_modules", "pkg"), { recursive: true });
+  await mkdir(join(cwd, "packages", "nested", "node_modules", "pkg"), { recursive: true });
   await mkdir(join(cwd, "src", "generated"), { recursive: true });
   await writeFile(join(cwd, "src", "keep.ts"), "");
   await writeFile(join(cwd, "src", "generated.ts"), "");
   await writeFile(join(cwd, "src", "generated", "skip.ts"), "");
-  await writeFile(join(cwd, "node_modules", "pkg", "skip.ts"), "");
+  await writeFile(join(cwd, "packages", "nested", "node_modules", "pkg", "skip.ts"), "");
   const files = await scanFiles({ cwd, ignore: ["**/generated.*", "src/generated/**"] });
   assert.deepEqual(files, [join(cwd, "src", "keep.ts")]);
 });
