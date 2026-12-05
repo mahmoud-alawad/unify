@@ -10,7 +10,7 @@ UCF is a language-agnostic formatting orchestrator. It detects files, resolves a
 
 - One CLI and configuration for multi-language repositories.
 - Pluggable adapters for existing formatters (Prettier, PHP-CS-Fixer, Ruff, gofmt, rustfmt, and more).
-- Safe execution of external tools without shell interpolation.
+- Safe execution of external tools without shell interpolation, with shared timeout and cancellation handling.
 - Workspace scanning with ignore patterns.
 - Editor integrations built on top of the same core engine.
 
@@ -73,7 +73,7 @@ SVG, Twig, and Laravel Blade use optional Prettier plugins. The XML plugin handl
 pnpm add -D @prettier/plugin-xml @zackad/prettier-plugin-twig @shufo/prettier-plugin-blade
 ```
 
-Install only the plugin(s) used by your project. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. For Python, install Ruff in your environment (for example, `python -m pip install ruff`) and ensure `ruff` is on your `PATH`. UCF never installs formatter tools or plugins automatically. Each adapter uses the project's local formatter and native configuration.
+Install only the plugin(s) used by your project. External formatter processes use a 30-second default timeout (configurable through the Core runner API) and can be cancelled with an `AbortSignal`. Prettier runs in-process, so its timeout limits how long UCF waits for a formatting operation but cannot forcibly terminate JavaScript work already running. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. For Python, install Ruff in your environment (for example, `python -m pip install ruff`) and ensure `ruff` is on your `PATH`. UCF never installs formatter tools or plugins automatically. Each adapter uses the project's local formatter and native configuration.
 
 ## CLI
 
