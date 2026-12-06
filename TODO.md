@@ -16,7 +16,9 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 
 **Stato della fase:** implementazione del Core, collegamento alla CLI e verifiche del monorepo completati. L'utente ha confermato il successo di `pnpm install`, `pnpm build`, `pnpm typecheck` e `pnpm test` su Windows.
 
-## 2. Stabilizzazione degli adapter esistenti\n\nLa copertura automatizzata per file ignorati, file vuoti, path con spazi e progetti multi-linguaggio è stata aggiunta nel Core, nei test adapter e nella CLI E2E; resta da eseguire dopo questo branch. I test reali con i binari formatter e la matrice OS/Node restano verifiche manuali aperte.
+## 2. Stabilizzazione degli adapter esistenti
+
+La copertura automatizzata per file ignorati, file vuoti, path con spazi e progetti multi-linguaggio è stata aggiunta nel Core, nei test adapter e nella CLI E2E; resta da eseguire dopo questo branch. I test reali con i binari formatter e la matrice OS/Node restano verifiche manuali aperte.
 
 - [x] Uniformare gestione degli errori e risultati tra tutti gli adapter.
 - [x] Aggiungere timeout e cancellazione dei processi esterni tramite il runner condiviso del Core.
@@ -61,7 +63,9 @@ Checklist minima per un adapter: dichiarare linguaggi/estensioni o discovery din
 - [x] Definire contratti TypeScript pubblici e documentati.
 - [x] Aggiungere test per l'uso come libreria, indipendentemente dalla CLI.
 
-## 6. Estensione Visual Studio Code\n\nIl package, i provider, la diagnostica, la status bar, il riuso del Core e la capability range Prettier sono implementati. Restano da eseguire build, packaging VSIX e smoke test nell'Extension Development Host su un ambiente locale.
+## 6. Estensione Visual Studio Code
+
+Il package, i provider, la diagnostica, la status bar, il riuso del Core e la capability range Prettier sono implementati. Restano da eseguire build, packaging VSIX e smoke test nell'Extension Development Host su un ambiente locale.
 
 - [x] Creare `packages/vscode` come package separato, con Core e adapter riutilizzati e bundle VSIX.
 - [x] Implementare `DocumentFormattingEditProvider` usando buffer temporanei e `TextEdit`, senza passare il file originale in modalità write.
@@ -72,7 +76,9 @@ Checklist minima per un adapter: dichiarare linguaggi/estensioni o discovery din
 - [x] Riutilizzare workspace folder, Core scanner, resolver e capability detection per auto-detection di progetto e linguaggio.
 - [x] Mantenere discovery e risoluzione nel Core; l'estensione usa `createUcf` e i medesimi adapter.
 
-## 7. Test, compatibilità e documentazione\n\nTest CLI multi-linguaggio e documentazione sono stati aggiunti. Build/typecheck/test dell'intero monorepo, installazione in workspace/progetto esterno e packaging VSIX non sono stati eseguiti da questo ambiente e rimangono aperti.
+## 7. Test, compatibilità e documentazione
+
+Test CLI multi-linguaggio e documentazione sono stati aggiunti. Build/typecheck/test dell'intero monorepo, installazione in workspace/progetto esterno e packaging VSIX non sono stati eseguiti da questo ambiente e rimangono aperti.
 
 - [x] Definire la matrice OS/Node e la checklist di validazione manuale in `docs/testing.md` (le celle non eseguite sono esplicitamente marcate pending).
 - [ ] Eseguire typecheck, build e test dell'intero monorepo.
