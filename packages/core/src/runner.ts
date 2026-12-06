@@ -54,6 +54,7 @@ export async function runFormatters(
       aggregate.formattedFiles.push(...result.formattedFiles);
       aggregate.unchangedFiles.push(...result.unchangedFiles);
       aggregate.errors.push(...result.errors);
+      if (result.diffs?.length) aggregate.diffs = [...(aggregate.diffs ?? []), ...result.diffs];
       if (!result.success) aggregate.success = false;
     } catch (error) {
       aggregate.success = false;
