@@ -20,7 +20,7 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 
 - [x] Uniformare gestione degli errori e risultati tra tutti gli adapter.
 - [x] Aggiungere timeout e cancellazione dei processi esterni tramite il runner condiviso del Core.
-- [ ] Verificare exit code e output dei formatter reali (Prettier, PHP-CS-Fixer, rustfmt, gofmt e Ruff); la suite automatizzata è stata eseguita, ma alcuni test adapter risultano saltati su Windows.
+- [ ] Verificare exit code e output dei formatter reali (Prettier, PHP-CS-Fixer, rustfmt, gofmt, Ruff e clang-format); la suite automatizzata è stata eseguita, ma alcuni test adapter risultano saltati su Windows.
 - [x] Migliorare i messaggi quando un formatter o un plugin richiesto non è installato.
 - [x] Aggiungere test automatizzati per gli adapter con eseguibili mock e per il runner dei processi (test con formatter reali ancora da eseguire).
 - [ ] Verificare il comportamento con file ignorati, file vuoti, percorsi con spazi e progetti multi-linguaggio.
@@ -30,7 +30,7 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 
 ## 3. Completamento della CLI
 
-- [ ] Collegare tutti i comandi alla configurazione risolta dal Core.
+- [x] Collegare i comandi operativi (`scan`, `format`, `check`, `config`, `doctor`) alla configurazione risolta dal Core; i comandi informativi e `install` usano il contesto di progetto pertinente.
 - [x] Implementare `ucf check --diff` con diff leggibile (diff unificato per Prettier e output nativo per PHP-CS-Fixer, gofmt e Ruff; rustfmt genera il diff confrontando l'output formattato).
 - [x] Aggiungere output strutturato iniziale `--json` per list, languages, config, doctor, init, scan, format e check.
 - [x] Implementare `ucf languages` usando le capacità dichiarate dagli adapter.
