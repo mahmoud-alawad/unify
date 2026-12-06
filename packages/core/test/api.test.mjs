@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { createUcf } from "../dist/index.js";
 
 async function fixture(t) {
@@ -62,12 +62,10 @@ test("API resolves a multi-language workspace, ignores configured paths, and han
     join(cwd, "db", "query.sql"),
   ];
   for (const file of files) {
-    const { mkdir } = await import("node:fs/promises");
-    await mkdir(join(file, ".."), { recursive: true });
+    await mkdir(dirname(file), { recursive: true });
     await writeFile(file, "", "utf8");
   }
   const ignored = join(cwd, "generated", "skip.sql");
-  const { mkdir } = await import("node:fs/promises");
   await mkdir(join(cwd, "generated"), { recursive: true });
   await writeFile(ignored, "select 1", "utf8");
   await writeFile(join(cwd, ".ucfrc.json"), JSON.stringify({
