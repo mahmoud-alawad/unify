@@ -55,11 +55,11 @@ Checklist minima per un adapter: dichiarare linguaggi/estensioni o discovery din
 
 ## 5. API JavaScript / TypeScript
 
-- [ ] Progettare un'API pubblica stabile per usare UCF da Node.js.
-- [ ] Esporre scanner, resolver, registry e runner tramite API coerenti.
-- [ ] Supportare configurazione programmatica e individuazione della root del progetto.
-- [ ] Definire contratti TypeScript pubblici e documentati.
-- [ ] Aggiungere test per l'uso come libreria, indipendentemente dalla CLI.
+- [x] Progettare un'API pubblica iniziale per usare UCF da Node.js tramite `createUcf`.
+- [x] Esporre scansione, risoluzione e runner tramite `scan`, `format` e `check`.
+- [x] Supportare root del progetto e configurazione esplicita tramite opzioni di `createUcf`.
+- [x] Definire contratti TypeScript pubblici e documentati.
+- [x] Aggiungere test per l'uso come libreria, indipendentemente dalla CLI.
 
 ## 6. Estensione Visual Studio Code
 
