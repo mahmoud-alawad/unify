@@ -11,7 +11,7 @@ async function fixture(t) {
   await writeFile(mock, [
     'const fs = require("node:fs");',
     'const args = process.argv.slice(2);',
-    'if (args[0] === "--help") { console.log("ktfmt usage"); process.exit(0); }',
+    'if (args[0] === "--help") { console.log("ktfmt usage --offset --length"); process.exit(0); }',
     'const file = args[args.length - 1];',
     'fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/fun  main/g, "fun main"));'
   ].join("\n"), "utf8");
