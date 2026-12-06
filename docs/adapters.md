@@ -1,0 +1,38 @@
+# Bundled adapters
+
+UCF delegates formatting to the tools below. Install each formatter in the environment or project where UCF runs; UCF does not silently download formatter binaries.
+
+| Adapter | Languages | Files | Formatter installation | Check behavior |
+|---|---|---|---|---|
+| `prettier` | Prettier parser discovery | Determined by installed Prettier and plugins | Project dependency: `pnpm add -D prettier` | Formats in memory and compares output; unified diff |
+| `php-cs-fixer` | PHP | `.php`, including Blade PHP files | `composer require --dev friendsofphp/php-cs-fixer` | Native dry-run and diff |
+| `rustfmt` | Rust | `.rs` | `rustup component add rustfmt` | `rustfmt --check`; formatted output used for unified diff |
+| `gofmt` | Go | `.go` | Install the Go toolchain | `gofmt -d` |
+| `ruff` | Python | `.py`, `.pyi` | `python -m pip install ruff` | `ruff format --check --diff` |
+| `clang-format` | C, C++ | `.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hh`, `.hpp`, `.hxx` | Install clang-format and add it to `PATH` | Runs formatter against source and compares output |
+| `google-java-format` | Java | `.java` | Install google-java-format and a compatible JDK; add executable to `PATH` | Formats to stdout and compares output |
+| `rufo` | Ruby | `.rb`, `.rake`, `.gemspec` | `gem install rufo` | Formats a temporary sibling copy and compares output |
+| `sqlfluff` | SQL | `.sql` | `python -m pip install sqlfluff` | Formats a temporary sibling copy and compares output |
+| `ktfmt` | Kotlin | `.kt`, `.kts` | Install the ktfmt CLI and add it to `PATH` | Formats a temporary sibling copy and compares output |
+
+## Prettier plugins
+
+The Prettier adapter optionally loads:
+
+- SVG: `@prettier/plugin-xml`
+- Twig: `@zackad/prettier-plugin-twig`
+- Laravel Blade: `@shufo/prettier-plugin-blade`
+
+Install only the plugins used by the project. Plugin names may also be declared in the existing Prettier configuration.
+
+## Native configuration and limitations
+
+Adapters intentionally preserve each formatter's native configuration model. For example, Prettier reads its project configuration, PHP-CS-Fixer reads its Composer project configuration, Rufo reads `.rufo`, and SQLFluff reads its SQLFluff configuration. Java, Kotlin, C/C++, Go, Rust, and Python tools use their own supported config files and command-line defaults.
+
+Some tools do not expose a stable native diff. For Rufo, SQLFluff, and ktfmt, UCF formats a temporary copy in the same parent directory and compares the resulting text. This preserves project-level config discovery and leaves the original source untouched during `check`.
+
+## Windows notes
+
+- PHP-CS-Fixer uses the Composer-installed project proxy through `php` on Windows.
+- Other external tools must be available as executable commands on `PATH`.
+- Adapter tests that use injected Node.js mock executables are portable. Existing shell-shim tests marked POSIX-only still require a Windows-specific execution path or a real-tool smoke test.
