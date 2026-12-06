@@ -21,14 +21,14 @@ export class KotlinAdapter implements FormatterAdapter {
     if (options.signal?.aborted) {
       return { ...result, success: false, errors: [{ file, message: "ktfmt execution cancelled." }] };
     }
-    const outcome = await runProcess(this.executable, [...this.prefixArgs, ["--offset", String(range.startOffset), "--length", String(range.endOffset - range.startOffset), file]], options);
+    const outcome = await runProcess(this.executable, [...this.prefixArgs, "--offset", String(range.startOffset), "--length", String(range.endOffset - range.startOffset), file], options);
     if (outcome.aborted) {
       result.success = false; result.errors.push({ file, message: "ktfmt execution cancelled." });
     } else if (outcome.timedOut) {
       result.success = false; result.errors.push({ file, message: `ktfmt timed out after ${options.timeoutMs ?? 30_000} ms.`, code: "TIMEOUT" });
     } else if (outcome.code !== 0) {
       result.success = false;
-      const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\\n");
+      const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n");
       result.errors.push({ file, message: details || `ktfmt exited with code ${outcome.code}.`, code: outcome.code ?? undefined });
     } else {
       result.formattedFiles.push(file);
