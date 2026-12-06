@@ -46,6 +46,8 @@ test("detects compound and common file language identifiers", () => {
   assert.equal(detectLanguage("resources/views/home.blade.php"), "blade");
   assert.equal(detectLanguage("src/App.tsx"), "typescript");
   assert.equal(detectLanguage("Dockerfile"), "dockerfile");
+  assert.equal(detectLanguage("tasks.rake"), "ruby");
+  assert.equal(detectLanguage("src/Thing.cxx"), "cpp");
   assert.equal(detectLanguage("unknown.fileext"), null);
 });
 
