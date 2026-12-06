@@ -98,6 +98,7 @@ ucf scan .
 ucf format .
 ucf check .
 ucf check . --json
+ucf check . --concurrency 4 --progress
 ucf doctor
 ucf doctor --json
 ucf install prettier
