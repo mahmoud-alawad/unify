@@ -7,11 +7,8 @@ export class KotlinAdapter implements FormatterAdapter {
   readonly languages = ["kotlin"] as const;
   readonly extensions = [".kt", ".kts"] as const;
   constructor(private readonly executable = "ktfmt", private readonly prefixArgs: readonly string[] = []) {}
-  async isAvailable(cwd: string): Promise<boolean> { return (await runProcess(this.executable, [...this.prefixArgs, "--version"], { cwd, timeoutMs: 5_000 })).code === 0; }
-  async getVersion(cwd: string): Promise<string | null> {
-    const result = await runProcess(this.executable, [...this.prefixArgs, "--version"], { cwd, timeoutMs: 5_000 });
-    return result.code === 0 ? (result.stdout || result.stderr).trim() || null : null;
-  }
+  async isAvailable(cwd: string): Promise<boolean> { return (await runProcess(this.executable, [...this.prefixArgs, "--help"], { cwd, timeoutMs: 5_000 })).code === 0; }
+  async getVersion(_cwd: string): Promise<string | null> { return null; }
   async supportsFile(file: string): Promise<boolean> {
     const lower = file.toLowerCase();
     return lower.endsWith(".kt") || lower.endsWith(".kts");
