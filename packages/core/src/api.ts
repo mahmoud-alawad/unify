@@ -27,6 +27,8 @@ export interface UcfScanResult {
 export interface UcfOperationOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
+  concurrency?: number;
+  onProgress?: (progress: import("./runner.js").RunnerProgress) => void;
 }
 
 /**
@@ -47,7 +49,7 @@ export class Ucf {
   async scan(target: string = this.cwd): Promise<UcfScanResult> {
     const absolute = resolve(this.cwd, target);
     const info = await stat(absolute);
-    const cwd = info.isDirectory() ? absolute : dirname(absolute);
+    const cwd = info.isDirectory() ? absolute : this.cwd;
     const config = await loadConfig({ cwd, configPath: this.configPath });
     const candidates = info.isDirectory()
       ? await scanFiles({ cwd: absolute, ignore: config.config.ignore })
@@ -62,14 +64,14 @@ export class Ucf {
   async format(target: string = this.cwd, options: UcfOperationOptions = {}): Promise<FormatResult> {
     const scanned = await this.scan(target);
     return runFormatters(scanned.byAdapter, {
-      cwd: scanned.cwd, mode: "write", signal: options.signal, timeoutMs: options.timeoutMs,
+      cwd: scanned.cwd, mode: "write", signal: options.signal, timeoutMs: options.timeoutMs, concurrency: options.concurrency, onProgress: options.onProgress,
     }, scanned.issues);
   }
 
   async check(target: string = this.cwd, options: UcfOperationOptions = {}): Promise<FormatResult> {
     const scanned = await this.scan(target);
     return runFormatters(scanned.byAdapter, {
-      cwd: scanned.cwd, mode: "check", signal: options.signal, timeoutMs: options.timeoutMs,
+      cwd: scanned.cwd, mode: "check", signal: options.signal, timeoutMs: options.timeoutMs, concurrency: options.concurrency, onProgress: options.onProgress,
     }, scanned.issues);
   }
 }
