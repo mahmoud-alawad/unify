@@ -27,7 +27,7 @@ Install only the plugins used by the project. Plugin names may also be declared 
 
 ## Native configuration and limitations
 
-Adapters intentionally preserve each formatter's native configuration model. For example, Prettier reads its project configuration, PHP-CS-Fixer reads its Composer project configuration, Rufo reads `.rufo`, and SQLFluff reads its SQLFluff configuration. Java, C/C++, Go, Rust, and Python tools use their own supported config files and command-line defaults. The ktfmt adapter explicitly enables its supported `.editorconfig` options.
+Adapters intentionally preserve each formatter's native configuration model. For example, Prettier reads its project configuration, PHP-CS-Fixer reads its Composer project configuration, Rufo reads `.rufo`, and SQLFluff reads its SQLFluff configuration. Java, C/C++, Go, Rust, and Python tools use their own supported config files and command-line defaults. The ktfmt adapter explicitly enables its supported `.editorconfig` options and requires a JDK 11 or newer. google-java-format also requires a JDK capable of parsing the Java language level used by the source files.
 
 Rufo and ktfmt do not currently expose a version string through the documented CLI interfaces, so `doctor` checks each tool's documented help command for availability and leaves their version fields empty.
 
