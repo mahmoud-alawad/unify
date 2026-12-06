@@ -65,7 +65,7 @@ Checklist minima per un adapter: dichiarare linguaggi/estensioni o discovery din
 
 ## 6. Estensione Visual Studio Code
 
-Il package, i provider, la diagnostica, la status bar, il riuso del Core e la capability range Prettier sono implementati. Restano da eseguire build, packaging VSIX e smoke test nell'Extension Development Host su un ambiente locale.
+Il package, i provider, la diagnostica, la status bar, il riuso del Core e la capability range Prettier, Java e Kotlin sono implementati. Restano da eseguire build, packaging VSIX e smoke test nell'Extension Development Host su un ambiente locale.
 
 - [x] Creare `packages/vscode` come package separato, con Core e adapter riutilizzati e build bundle VSIX configurata.
 - [x] Implementare `DocumentFormattingEditProvider` usando buffer temporanei e `TextEdit`, senza passare il file originale in modalità write.
