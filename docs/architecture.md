@@ -33,7 +33,7 @@ The Core runner accepts a bounded concurrency value from 1 to 32 and optional pr
 
 The VS Code extension writes the current editor buffer to a temporary file beside the source document, invokes the normal Core resolver and adapter, reads the result, and returns a `TextEdit`. The original file is not passed to a write-mode adapter. Temporary files are removed after the operation.
 
-Range formatting is an optional adapter capability. The extension only invokes it when the selected adapter implements `formatRange`; Prettier currently implements this capability.
+Range formatting is an optional adapter capability. The extension only invokes it when the selected adapter implements `formatRange`; Prettier, google-java-format, and ktfmt currently implement this capability.
 
 ## Installation policy
 
