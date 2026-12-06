@@ -32,6 +32,8 @@ export interface FormatterAdapter {
   readonly extensions: readonly string[];
 
   isAvailable(cwd: string): Promise<boolean>;
+  /** Optional installed formatter version for diagnostics. */
+  getVersion?(cwd: string): Promise<string | null>;
   format(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
   check(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
   /** Optional dynamic file capability check. */
