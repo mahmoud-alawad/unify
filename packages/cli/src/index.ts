@@ -181,7 +181,7 @@ async function main(): Promise<void> {
     const cwd = process.cwd();
     const configResult = await loadConfig({ cwd }).then(
       (loaded) => ({ valid: true as const, loaded, error: undefined as string | undefined }),
-      (error: unknown) => ({ valid: false as const, loaded: { config: {}, path: null }, error: error instanceof Error ? error.message : String(error) }),
+      (error: unknown) => ({ valid: false as const, loaded: { config: {} as import("@ucf/core").UcfConfig, path: null }, error: error instanceof Error ? error.message : String(error) }),
     );
     const adapterChecks = await Promise.all(adapters.map(async (adapter) => {
       let available = false;
