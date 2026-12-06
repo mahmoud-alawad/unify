@@ -88,7 +88,7 @@ ucf check .
 ucf check . --json
 ```
 
-Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. The `check --diff` option is not yet available because adapters still need a shared diff result contract.\n\n## Design principles
+Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. `ucf check --diff` displays formatter differences without modifying files; `--diff --json` includes them in the JSON response.\n\n## Design principles
 
 1. UCF orchestrates formatters; it does not replace them.
 2. Formatter execution is explicit and configurable.
