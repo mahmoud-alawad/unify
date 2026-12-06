@@ -20,6 +20,15 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
     return (await runProcess("php", ["--version"], { cwd, timeoutMs: 5_000 })).code === 0;
   }
 
+  async getVersion(cwd: string): Promise<string | null> {
+    const script = this.script(cwd);
+    if (!(await this.hasScript(cwd))) return null;
+    const outcome = process.platform === "win32"
+      ? await runProcess("php", [script, "--version"], { cwd, timeoutMs: 5_000 })
+      : await runProcess(script, ["--version"], { cwd, timeoutMs: 5_000 });
+    return outcome.code === 0 ? (outcome.stdout || outcome.stderr).trim().split(/\r?\n/)[0] || null : null;
+  }
+
   async supportsFile(file: string, _cwd: string): Promise<boolean> { return file.toLowerCase().endsWith(".php"); }
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, false); }
   async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, true); }
