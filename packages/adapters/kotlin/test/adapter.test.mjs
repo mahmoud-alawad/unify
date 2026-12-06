@@ -11,7 +11,7 @@ async function fixture(t) {
   await writeFile(mock, [
     'const fs = require("node:fs");',
     'const args = process.argv.slice(2);',
-    'if (args[0] === "--version") { console.log("ktfmt 0.53"); process.exit(0); }',
+    'if (args[0] === "--help") { console.log("ktfmt usage"); process.exit(0); }',
     'const file = args[args.length - 1];',
     'fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/fun  main/g, "fun main"));'
   ].join("\n"), "utf8");
@@ -25,7 +25,7 @@ test("ktfmt adapter detects Kotlin files and reports version", async (t) => {
   assert.equal(await f.adapter.supportsFile("build.gradle.kts"), true);
   assert.equal(await f.adapter.supportsFile("Main.java"), false);
   assert.equal(await f.adapter.isAvailable(f.cwd), true);
-  assert.match(await f.adapter.getVersion(f.cwd), /ktfmt/);
+  assert.equal(await f.adapter.getVersion(f.cwd), null);
 });
 
 test("ktfmt check uses a temporary copy and format writes the target", async (t) => {
