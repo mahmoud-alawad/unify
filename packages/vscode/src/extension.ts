@@ -87,6 +87,12 @@ async function formatDocument(document: vscode.TextDocument): Promise<vscode.Tex
     temporary = await makeTemporaryFile(document);
     const ucf = ucfFor(folder.uri.fsPath);
     const resolved = await resolveFormatter(ucf, temporary.file);
+    if (resolved.issues.length) {
+      const message = resolved.issues.join("\n");
+      setDiagnostic(document, message);
+      output.appendLine(`${document.fileName}: ${message}`);
+      return [];
+    }
     if (!resolved.adapter) {
       diagnostics.delete(document.uri);
       status.text = "$(symbol-misc) UCF: no formatter";
@@ -127,7 +133,13 @@ async function formatRange(
     temporary = await makeTemporaryFile(document);
     const ucf = ucfFor(folder.uri.fsPath);
     const resolved = await resolveFormatter(ucf, temporary.file);
-    if (resolved.issues.length) {\n      const message = resolved.issues.join("\\n");\n      setDiagnostic(document, message);\n      output.appendLine(`${document.fileName}: ${message}`);\n      return [];\n    }\n    if (!resolved.adapter?.formatRange) return [];
+    if (resolved.issues.length) {
+      const message = resolved.issues.join("\n");
+      setDiagnostic(document, message);
+      output.appendLine(`${document.fileName}: ${message}`);
+      return [];
+    }
+    if (!resolved.adapter?.formatRange) return [];
     const offsets: FormatterRange = {
       startOffset: document.offsetAt(range.start),
       endOffset: document.offsetAt(range.end),
@@ -171,7 +183,9 @@ async function updateStatus(editor: vscode.TextEditor | undefined): Promise<void
     status.tooltip = resolved.name ? `Formatter selected by UCF: ${resolved.name}` : "No formatter detected for this file.";
   } catch (error) {
     status.text = "$(warning) UCF: config";
-    status.tooltip = error instanceof Error ? error.message : String(error);\n    setDiagnostic(editor.document, status.tooltip);\n    output.appendLine(`${editor.document.fileName}: ${status.tooltip}`);
+    status.tooltip = error instanceof Error ? error.message : String(error);
+    setDiagnostic(editor.document, status.tooltip);
+    output.appendLine(`${editor.document.fileName}: ${status.tooltip}`);
   }
 }
 
