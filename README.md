@@ -101,6 +101,31 @@ ucf doctor --json
 4. File paths and arguments are passed to child processes without invoking a shell.
 5. The core stays independent of any specific editor or build tool.
 
+## JavaScript API
+
+The Core package exposes a small programmatic API. Supply the adapters your application wants to make available; Core does not import concrete formatter packages itself:
+
+```ts
+import { createUcf } from "@ucf/core";
+import { PrettierAdapter } from "@ucf/adapter-prettier";
+
+const ucf = createUcf({
+  cwd: process.cwd(),
+  adapters: [new PrettierAdapter()],
+});
+
+const scan = await ucf.scan();
+console.log(scan.files);
+
+const check = await ucf.check();
+if (!check.success) {
+  console.error(check.diffs, check.errors);
+}
+
+await ucf.format();
+```
+
+The API supports `scan`, `format`, and `check`, accepts a target path, and passes optional `AbortSignal` and timeout settings through to the Core runner.
 ## License
 
 MIT
