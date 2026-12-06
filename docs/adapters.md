@@ -13,7 +13,7 @@ UCF delegates formatting to the tools below. Install each formatter in the envir
 | `google-java-format` | Java | `.java` | Install google-java-format and a compatible JDK; add executable to `PATH` | Formats to stdout and compares output; supports offset/length range formatting |
 | `rufo` | Ruby | `.rb`, `.rake`, `.gemspec` | `gem install rufo` | Formats a temporary sibling copy and compares output |
 | `sqlfluff` | SQL | `.sql` | `python -m pip install sqlfluff` | Formats a temporary sibling copy and compares output |
-| `ktfmt` | Kotlin | `.kt`, `.kts` | Install the ktfmt CLI and add it to `PATH` | Formats a temporary sibling copy and compares output |
+| `ktfmt` | Kotlin | `.kt`, `.kts` | Install the ktfmt CLI and add it to `PATH` | Formats a temporary sibling copy and compares output; supports offset/length range formatting |
 
 ## Prettier plugins
 
