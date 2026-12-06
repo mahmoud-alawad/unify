@@ -7,3 +7,4 @@ export * from "./runner.js";
 export * from "./process.js";
 
 export * from "./diff.js";
+export * from "./api.js";
