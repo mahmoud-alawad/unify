@@ -12,21 +12,21 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 - [x] Gestire mapping espliciti e conflitti quando più adapter dichiarano supporto per lo stesso file.
 - [x] Implementare un Runner centrale per orchestrare gli adapter.
 - [x] Aggiungere test unitari per config loader, resolver, scanner e runner.
-- [ ] Eseguire build, typecheck e test del monorepo su un ambiente Node.js/pnpm e correggere eventuali errori emersi.
+- [x] Eseguire build, typecheck e test del monorepo su un ambiente Node.js/pnpm e correggere eventuali errori emersi.
 
-**Stato della fase:** implementazione del Core e collegamento alla CLI completati. La verifica eseguibile resta aperta: in questa sessione posso aggiornare i file GitHub, ma non dispongo di un terminale nel repository per lanciare pnpm, TypeScript e i test. Non considero quindi la fase tecnicamente validata finché questi comandi non vengono eseguiti.
+**Stato della fase:** implementazione del Core, collegamento alla CLI e verifiche del monorepo completati. L'utente ha confermato il successo di `pnpm install`, `pnpm build`, `pnpm typecheck` e `pnpm test` su Windows.
 
 ## 2. Stabilizzazione degli adapter esistenti
 
 - [x] Uniformare gestione degli errori e risultati tra tutti gli adapter.
 - [x] Aggiungere timeout e cancellazione dei processi esterni tramite il runner condiviso del Core.
-- [ ] Verificare exit code e output di Prettier, PHP-CS-Fixer, rustfmt, gofmt e Ruff.
+- [ ] Verificare exit code e output dei formatter reali (Prettier, PHP-CS-Fixer, rustfmt, gofmt e Ruff); la suite automatizzata è stata eseguita, ma alcuni test adapter risultano saltati su Windows.
 - [x] Migliorare i messaggi quando un formatter o un plugin richiesto non è installato.
 - [x] Aggiungere test automatizzati per gli adapter con eseguibili mock e per il runner dei processi (test con formatter reali ancora da eseguire).
 - [ ] Verificare il comportamento con file ignorati, file vuoti, percorsi con spazi e progetti multi-linguaggio.
-- [ ] Verificare la compatibilità cross-platform, in particolare Windows.
+- [ ] Completare la verifica cross-platform: la build, il typecheck e la suite sono passati su Windows, ma i test mock POSIX-only degli adapter sono stati saltati e serve una verifica mirata.
 
-**Stato della fase:** contratti e diagnostica uniformati; timeout/cancellazione centralizzati per i processi esterni; test automatizzati mock presenti per i cinque adapter e per il runner. Restano da eseguire i test in ambiente Node/pnpm, testare formatter reali e verificare Windows. La fase non è considerata validata finché queste verifiche non vengono eseguite.
+**Stato della fase:** build, typecheck e suite monorepo superati su Windows (con test POSIX-only saltati); il test Prettier è stato corretto e confermato dall'utente. Restano da verificare i formatter reali e i casi di file ignorati/vuoti, percorsi con spazi e progetti multi-linguaggio. La fase non è ancora completamente validata.
 
 ## 3. Completamento della CLI
 
