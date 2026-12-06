@@ -26,7 +26,7 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 - [ ] Verificare il comportamento con file ignorati, file vuoti, percorsi con spazi e progetti multi-linguaggio.
 - [ ] Completare la verifica cross-platform: la build, il typecheck e la suite sono passati su Windows, ma i test mock POSIX-only degli adapter sono stati saltati e serve una verifica mirata.
 
-**Stato della fase:** build, typecheck e suite monorepo superati su Windows (con test POSIX-only saltati); il test Prettier è stato corretto e confermato dall'utente. Restano da verificare i formatter reali e i casi di file ignorati/vuoti, percorsi con spazi e progetti multi-linguaggio. La fase non è ancora completamente validata.
+**Stato della fase:** build, typecheck e suite monorepo superati su Windows (con test POSIX-only saltati); il test Prettier è stato corretto e confermato dall'utente. Restano da verificare i formatter reali e i casi di file ignorati/vuoti, percorsi con spazi e progetti multi-linguaggio. È stato aggiunto il percorso di esecuzione Windows per PHP-CS-Fixer tramite `php`, ancora da verificare su un progetto reale. La fase non è ancora completamente validata.
 
 ## 3. Completamento della CLI
 
