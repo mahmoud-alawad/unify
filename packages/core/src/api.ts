@@ -1,4 +1,4 @@
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { stat } from "node:fs/promises";
 import { loadConfig, type LoadedConfig } from "./config.js";
 import { resolveFiles, type ResolutionIssue } from "./resolver.js";
