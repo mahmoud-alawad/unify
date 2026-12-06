@@ -6,7 +6,10 @@ export class KotlinAdapter implements FormatterAdapter {
   readonly name = "ktfmt";
   readonly languages = ["kotlin"] as const;
   readonly extensions = [".kt", ".kts"] as const;
-  constructor(private readonly executable = "ktfmt", private readonly prefixArgs: readonly string[] = []) {}
+  constructor(
+    private readonly executable = process.env.KTFMT_JAR ? "java" : "ktfmt",
+    private readonly prefixArgs: readonly string[] = process.env.KTFMT_JAR ? ["-jar", process.env.KTFMT_JAR] : [],
+  ) {}
   async isAvailable(cwd: string): Promise<boolean> { return (await runProcess(this.executable, [...this.prefixArgs, "--help"], { cwd, timeoutMs: 5_000 })).code === 0; }
   async getVersion(_cwd: string): Promise<string | null> { return null; }
   async supportsFile(file: string): Promise<boolean> {
