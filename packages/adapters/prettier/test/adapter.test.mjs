@@ -22,7 +22,7 @@ async function fixture(t, implementation = {}) {
     '  return { inferredParser: file.endsWith(".unknown") ? null : "babel", ignored: file.includes("ignored") };',
     "}",
     "",
-  ].join("\\n");
+  ].join("\n");
   await writeFile(join(prettierDir, "index.js"), mockSource, "utf8");
   t.after(() => rm(cwd, { recursive: true, force: true }));
   return { cwd, adapter: new PrettierAdapter() };
