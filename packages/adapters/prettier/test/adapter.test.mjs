@@ -13,13 +13,17 @@ async function fixture(t, implementation = {}) {
   await writeFile(join(prettierDir, "package.json"), JSON.stringify({
     name: "prettier", version: "3.0.0", type: "module", exports: "./index.js"
   }));
-  await writeFile(join(prettierDir, "index.js"), `export async function format(source, options) {
-    ${implementation.formatBody ?? "return source.trimEnd() + String.fromCharCode(10);"}
-  }
-  export async function resolveConfig() { return {}; }
-  export async function getFileInfo(file) {
-    return { inferredParser: file.endsWith(".unknown") ? null : "babel", ignored: file.includes("ignored") };
-  }`);
+  const mockSource = [
+    "export async function format(source, options) {",
+    implementation.formatBody ?? "return source.trimEnd() + String.fromCharCode(10);",
+    "}",
+    "export async function resolveConfig() { return {}; }",
+    "export async function getFileInfo(file) {",
+    '  return { inferredParser: file.endsWith(".unknown") ? null : "babel", ignored: file.includes("ignored") };',
+    "}",
+    "",
+  ].join("\\n");
+  await writeFile(join(prettierDir, "index.js"), mockSource, "utf8");
   t.after(() => rm(cwd, { recursive: true, force: true }));
   return { cwd, adapter: new PrettierAdapter() };
 }
