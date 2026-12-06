@@ -9,6 +9,10 @@ export class RustfmtAdapter implements FormatterAdapter {
   async isAvailable(cwd: string): Promise<boolean> {
     return (await runProcess("rustfmt", ["--version"], { cwd, timeoutMs: 5_000 })).code === 0;
   }
+  async getVersion(cwd: string): Promise<string | null> {
+    const result = await runProcess("rustfmt", ["--version"], { cwd, timeoutMs: 5_000 });
+    return result.code === 0 ? (result.stdout || result.stderr).trim() || null : null;
+  }
   async supportsFile(file: string, _cwd: string): Promise<boolean> { return file.toLowerCase().endsWith(".rs"); }
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, false); }
   async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, true); }
