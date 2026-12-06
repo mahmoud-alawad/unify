@@ -17,17 +17,22 @@ function printHelp(): void {
   console.log(`Universal Code Formatter v${VERSION}
 
 Usage:
-  ucf <command> [path]
+  ucf <command> [path] [options]
 
 Commands:
   init              Create a starter .ucfrc.json
   list              List registered formatter adapters
+  languages         List languages and file types supported by adapters
+  config [validate] Show or validate the active .ucfrc.json
   scan [path]       Detect supported files in a workspace
   format [path]     Format supported files in a workspace
   check [path]      Check whether supported files are formatted
   doctor            Check runtime prerequisites
   --version         Print version
   --help            Show this help
+
+Options:
+  --json            Print machine-readable JSON output
 `);
 }
 
@@ -41,7 +46,17 @@ async function supports(adapter: FormatterAdapter, file: string, cwd: string): P
   }
 }
 
-function reportResult(command: "format" | "check", result: FormatResult): void {
+function output(value: unknown, json: boolean): void {
+  if (json) console.log(JSON.stringify(value, null, 2));
+  else if (typeof value === "string") console.log(value);
+  else console.log(value);
+}
+
+function reportResult(command: "format" | "check", result: FormatResult, json: boolean): void {
+  if (json) {
+    output({ command, success: result.success, formattedFiles: result.formattedFiles, unchangedFiles: result.unchangedFiles, errors: result.errors }, true);
+    return;
+  }
   if (command === "format") console.log(`Formatted ${result.formattedFiles.length} file(s); ${result.unchangedFiles.length} unchanged.`);
   else if (result.success) console.log(`All ${result.unchangedFiles.length} file(s) are formatted.`);
   else console.error(`Needs formatting: ${result.formattedFiles.length} file(s).`);
@@ -49,11 +64,13 @@ function reportResult(command: "format" | "check", result: FormatResult): void {
 }
 
 async function main(): Promise<void> {
-  const args = process.argv.slice(2);
+  const rawArgs = process.argv.slice(2);
+  const json = rawArgs.includes("--json");
+  const args = rawArgs.filter((item) => item !== "--json");
   const command = args[0] ?? "--help";
-  const target = args.find((item) => !item.startsWith("-") && item !== command) ?? ".";
+  const target = args.find((item) => !item.startsWith("-") && item !== command && item !== "validate") ?? ".";
   if (command === "--help" || command === "help") return printHelp();
-  if (command === "--version" || command === "-v") { console.log(VERSION); return; }
+  if (command === "--version" || command === "-v") { output(VERSION, json); return; }
 
   const registry = new FormatterRegistry();
   const prettier = new PrettierAdapter();
@@ -65,21 +82,59 @@ async function main(): Promise<void> {
   const adapters = registry.list();
 
   if (command === "list") {
-    for (const adapter of adapters) console.log(`${adapter.name}  (${adapter.extensions.length ? adapter.extensions.join(", ") : "dynamic file detection"})`);
+    const data = adapters.map((adapter) => ({ name: adapter.name, languages: adapter.languages, extensions: adapter.extensions, dynamicFileDetection: adapter.extensions.length === 0 }));
+    if (json) output({ adapters: data }, true);
+    else for (const item of data) console.log(`${item.name}  (${item.extensions.length ? item.extensions.join(", ") : "dynamic file detection"})`);
     return;
   }
+
+  if (command === "languages") {
+    const data = adapters.map((adapter) => ({
+      formatter: adapter.name,
+      languages: adapter.languages,
+      extensions: adapter.extensions,
+      dynamicLanguageDetection: adapter.languages.length === 0,
+      dynamicFileDetection: adapter.extensions.length === 0,
+    }));
+    if (json) output({ languages: data }, true);
+    else for (const item of data) console.log(`${item.formatter}: ${item.languages.length ? item.languages.join(", ") : "detected dynamically"}; ${item.extensions.length ? item.extensions.join(", ") : "file types detected dynamically"}`);
+    return;
+  }
+
+  if (command === "config") {
+    const loaded = await loadConfig({ cwd: process.cwd() });
+    const data = { valid: true, path: loaded.path, config: loaded.config };
+    if (json) output(data, true);
+    else if (!loaded.path) console.log("No .ucfrc.json found. UCF is using its default configuration.");
+    else {
+      console.log(`Configuration: ${loaded.path}`);
+      console.log(JSON.stringify(loaded.config, null, 2));
+      if (args.includes("validate")) console.log("Configuration is valid.");
+    }
+    return;
+  }
+
   if (command === "doctor") {
-    console.log("UCF runtime");
-    console.log(`  Node.js: ${process.version}`);
-    console.log(`  Platform: ${process.platform} ${process.arch}`);
-    console.log(`  Prettier: ${await prettier.isAvailable(process.cwd()) ? "available" : "not found"}`);
-    console.log(`  PHP-CS-Fixer: ${await phpCsFixer.isAvailable(process.cwd()) ? "available" : "not found (optional)"}`);
-    console.log(`  rustfmt: ${await rustfmt.isAvailable(process.cwd()) ? "available" : "not found (optional; install with rustup component add rustfmt)"}`);
-    console.log(`  gofmt: ${await gofmt.isAvailable(process.cwd()) ? "available" : "not found (optional; install the Go toolchain)"}`);
-    console.log(`  Ruff: ${await ruff.isAvailable(process.cwd()) ? "available" : "not found (optional; install with python -m pip install ruff)"}`);
-    console.log("  SVG plugin: optional (@prettier/plugin-xml)");
-    console.log("  Twig plugin: optional (@zackad/prettier-plugin-twig)");
-    console.log("  Blade plugin: optional (@shufo/prettier-plugin-blade)");
+    const checks = [
+      { name: "Node.js", available: true, version: process.version },
+      { name: "Prettier", available: await prettier.isAvailable(process.cwd()) },
+      { name: "PHP-CS-Fixer", available: await phpCsFixer.isAvailable(process.cwd()), optional: true },
+      { name: "rustfmt", available: await rustfmt.isAvailable(process.cwd()), optional: true },
+      { name: "gofmt", available: await gofmt.isAvailable(process.cwd()), optional: true },
+      { name: "Ruff", available: await ruff.isAvailable(process.cwd()), optional: true },
+    ];
+    const loaded = await loadConfig({ cwd: process.cwd() });
+    const report = { platform: process.platform, architecture: process.arch, configPath: loaded.path, checks,
+      optionalPrettierPlugins: ["@prettier/plugin-xml", "@zackad/prettier-plugin-twig", "@shufo/prettier-plugin-blade"] };
+    if (json) output(report, true);
+    else {
+      console.log("UCF runtime");
+      console.log(`  Node.js: ${process.version}`);
+      console.log(`  Platform: ${process.platform} ${process.arch}`);
+      console.log(`  Config: ${loaded.path ?? "not found (using defaults)"}`);
+      for (const check of checks.slice(1)) console.log(`  ${check.name}: ${check.available ? "available" : "not found" + (check.optional ? " (optional)" : "")}`);
+      console.log("  Optional Prettier plugins: " + report.optionalPrettierPlugins.join(", "));
+    }
     return;
   }
 
@@ -101,11 +156,16 @@ async function main(): Promise<void> {
       ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"],
     };
     await writeFile(path, JSON.stringify(config, null, 2) + "\n", "utf8");
-    console.log("Created .ucfrc.json");
+    output(json ? { created: path } : "Created .ucfrc.json", json);
     return;
   }
 
   if (command === "scan" || command === "format" || command === "check") {
+    if (command === "check" && args.includes("--diff")) {
+      console.error("The --diff option is not available yet; it will be added with adapter-level diff support.");
+      process.exitCode = 2;
+      return;
+    }
     const absolute = resolve(target);
     const info = await stat(absolute);
     const cwd = info.isDirectory() ? absolute : dirname(absolute);
@@ -116,20 +176,19 @@ async function main(): Promise<void> {
     const resolved = await resolveFiles(candidates, adapters, loaded.config, cwd);
 
     if (command === "scan") {
-      let count = 0;
-      for (const [adapter, files] of resolved.byAdapter) for (const file of files) {
-        count++;
-        const extension = file.toLowerCase().endsWith(".blade.php") ? "blade.php" : extname(file).slice(1);
-        console.log(`  ${extension} [${adapter.name}]  ${file}`);
+      const files = [...resolved.byAdapter].flatMap(([adapter, files]) => files.map((file) => ({ file, formatter: adapter.name })));
+      if (json) output({ path: absolute, files, issues: resolved.issues }, true);
+      else {
+        for (const item of files) console.log(`  ${extname(item.file).slice(1)} [${item.formatter}]  ${item.file}`);
+        for (const issue of resolved.issues) console.error(`${issue.file ? issue.file + ": " : ""}${issue.message}`);
+        console.log(`Found ${files.length} supported file(s); ${resolved.issues.length} issue(s) in ${absolute}`);
       }
-      for (const issue of resolved.issues) console.error(`${issue.file ? issue.file + ": " : ""}${issue.message}`);
-      console.log(`Found ${count} supported file(s); ${resolved.issues.length} issue(s) in ${absolute}`);
       if (resolved.issues.length) process.exitCode = 1;
       return;
     }
 
     const result = await runFormatters(resolved.byAdapter, { cwd, mode: command === "format" ? "write" : "check" }, resolved.issues);
-    reportResult(command, result);
+    reportResult(command, result, json);
     if (!result.success) process.exitCode = 1;
     return;
   }
