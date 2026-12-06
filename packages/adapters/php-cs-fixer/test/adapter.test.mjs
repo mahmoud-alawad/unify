@@ -112,3 +112,17 @@ testPosix("returns an actionable error when the Composer binary is missing", asy
   assert.equal(result.errors.length, 1);
   assert.match(result.errors[0].message, /Could not start PHP-CS-Fixer/);
 });
+
+
+testPosix("finds the Composer executable in a workspace parent directory", async (t) => {
+  const f = await fixture(t);
+  const nested = join(f.cwd, "packages", "api");
+  await mkdir(nested, { recursive: true });
+  assert.equal(await f.adapter.isAvailable(nested), true);
+  const file = join(nested, "Nested.php");
+  const result = await f.adapter.format([file], { cwd: nested, mode: "write" });
+  assert.equal(result.success, true);
+  assert.deepEqual(result.formattedFiles, [file]);
+  const calls = (await readFile(f.log, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+  assert.deepEqual(calls[0], ["fix", file]);
+});
