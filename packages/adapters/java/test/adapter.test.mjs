@@ -46,7 +46,7 @@ test("Java adapter checks with a diff and formats in place", async (t) => {
 test("google-java-format supports range formatting through source offsets", async (t) => {
   const f = await fixture(t);
   const file = join(f.cwd, "RangeMain.java");
-  await writeFile(file, "class  Main {}\\n", "utf8");
+  await writeFile(file, "class  Main {}\n", "utf8");
   const result = await f.adapter.formatRange(file, { startOffset: 0, endOffset: 10 }, {
     cwd: f.cwd, mode: "write",
   });
