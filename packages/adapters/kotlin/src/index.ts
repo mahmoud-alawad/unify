@@ -21,7 +21,7 @@ export class KotlinAdapter implements FormatterAdapter {
     if (options.signal?.aborted) {
       return { ...result, success: false, errors: [{ file, message: "ktfmt execution cancelled." }] };
     }
-    const outcome = await runProcess(this.executable, [...this.prefixArgs, "--offset", String(range.startOffset), "--length", String(range.endOffset - range.startOffset), file], options);
+    const outcome = await runProcess(this.executable, [...this.prefixArgs, "--enable-editorconfig", "--offset", String(range.startOffset), "--length", String(range.endOffset - range.startOffset), file], options);
     if (outcome.aborted) {
       result.success = false; result.errors.push({ file, message: "ktfmt execution cancelled." });
     } else if (outcome.timedOut) {
@@ -52,7 +52,7 @@ export class KotlinAdapter implements FormatterAdapter {
           target = join(tempDir, basename(file));
           await copyFile(file, target);
         }
-        const outcome = await runProcess(this.executable, [...this.prefixArgs, target], options);
+        const outcome = await runProcess(this.executable, [...this.prefixArgs, "--enable-editorconfig", target], options);
         if (outcome.aborted) { result.success = false; result.errors.push({ file, message: "ktfmt execution cancelled." }); break; }
         if (outcome.timedOut) { result.success = false; result.errors.push({ file, message: `ktfmt timed out after ${options.timeoutMs ?? 30_000} ms.`, code: "TIMEOUT" }); continue; }
         if (outcome.code !== 0) {
