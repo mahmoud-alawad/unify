@@ -5,7 +5,10 @@ export class JavaAdapter implements FormatterAdapter {
   readonly name = "google-java-format";
   readonly languages = ["java"] as const;
   readonly extensions = [".java"] as const;
-  constructor(private readonly executable = "google-java-format", private readonly prefixArgs: readonly string[] = []) {}
+  constructor(
+    private readonly executable = process.env.GOOGLE_JAVA_FORMAT_JAR ? "java" : "google-java-format",
+    private readonly prefixArgs: readonly string[] = process.env.GOOGLE_JAVA_FORMAT_JAR ? ["-jar", process.env.GOOGLE_JAVA_FORMAT_JAR] : [],
+  ) {}
 
   async isAvailable(cwd: string): Promise<boolean> {
     return (await runProcess(this.executable, [...this.prefixArgs, "--version"], { cwd, timeoutMs: 5_000 })).code === 0;
