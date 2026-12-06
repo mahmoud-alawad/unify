@@ -114,7 +114,8 @@ Build it from the repository root:
 
 ```bash
 pnpm install
-pnpm --filter ucf-vscode build
+pnpm build
+pnpm --filter ucf-vscode typecheck
 pnpm --filter ucf-vscode package
 ```
 
