@@ -51,7 +51,8 @@ export class Ucf {
     const info = await stat(absolute);
     const cwd = info.isDirectory() ? absolute : dirname(absolute);
     const configSearchCwd = info.isDirectory() ? absolute : dirname(absolute);
-    const config = await loadConfig({ cwd: configSearchCwd, configPath: this.configPath });
+    const configPath = this.configPath ? resolve(this.cwd, this.configPath) : undefined;
+    const config = await loadConfig({ cwd: configSearchCwd, configPath });
     const configRoot = config.path ? dirname(config.path) : this.cwd;
     const candidates = info.isDirectory()
       ? await scanFiles({ cwd: absolute, ignore: config.config.ignore })
