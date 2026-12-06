@@ -39,9 +39,9 @@
     }
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs",
+    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs --alias:@ucf/core=../core/src/index.ts --alias:@ucf/adapter-prettier=../adapters/prettier/src/index.ts --alias:@ucf/adapter-php-cs-fixer=../adapters/php-cs-fixer/src/index.ts --alias:@ucf/adapter-rustfmt=../adapters/rustfmt/src/index.ts --alias:@ucf/adapter-gofmt=../adapters/gofmt/src/index.ts --alias:@ucf/adapter-ruff=../adapters/ruff/src/index.ts --alias:@ucf/adapter-clang-format=../adapters/clang-format/src/index.ts --alias:@ucf/adapter-java=../adapters/java/src/index.ts --alias:@ucf/adapter-ruby=../adapters/ruby/src/index.ts --alias:@ucf/adapter-sql=../adapters/sql/src/index.ts --alias:@ucf/adapter-kotlin=../adapters/kotlin/src/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "vscode:prepublish": "pnpm --filter @ucf/core build && pnpm --filter @ucf/adapter-prettier build && pnpm --filter @ucf/adapter-php-cs-fixer build && pnpm --filter @ucf/adapter-rustfmt build && pnpm --filter @ucf/adapter-gofmt build && pnpm --filter @ucf/adapter-ruff build && pnpm --filter @ucf/adapter-clang-format build && pnpm --filter @ucf/adapter-java build && pnpm --filter @ucf/adapter-ruby build && pnpm --filter @ucf/adapter-sql build && pnpm --filter @ucf/adapter-kotlin build && pnpm build",
+    "vscode:prepublish": "pnpm build",
     "package": "vsce package",
     "clean": "rm -rf dist"
   },
