@@ -30,6 +30,7 @@ Commands:
   scan [path]       Detect supported files in a workspace
   format [path]     Format supported files in a workspace
   check [path]      Check whether supported files are formatted
+  install <tool>    Install a supported formatter (asks for confirmation)
   doctor            Check runtime prerequisites
   --version         Print version
   --help            Show this help
