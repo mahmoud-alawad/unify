@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, extname, join, resolve } from "node:path";
+import { dirname, extname, join, resolve } from "node:path";
 import {
   createUcf,
   type FormatterAdapter,
