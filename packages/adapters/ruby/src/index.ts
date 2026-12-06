@@ -7,11 +7,8 @@ export class RubyAdapter implements FormatterAdapter {
   readonly languages = ["ruby"] as const;
   readonly extensions = [".rb", ".rake", ".gemspec"] as const;
   constructor(private readonly executable = "rufo", private readonly prefixArgs: readonly string[] = []) {}
-  async isAvailable(cwd: string): Promise<boolean> { return (await runProcess(this.executable, [...this.prefixArgs, "--version"], { cwd, timeoutMs: 5_000 })).code === 0; }
-  async getVersion(cwd: string): Promise<string | null> {
-    const result = await runProcess(this.executable, [...this.prefixArgs, "--version"], { cwd, timeoutMs: 5_000 });
-    return result.code === 0 ? (result.stdout || result.stderr).trim() || null : null;
-  }
+  async isAvailable(cwd: string): Promise<boolean> { return (await runProcess(this.executable, [...this.prefixArgs, "--help"], { cwd, timeoutMs: 5_000 })).code === 0; }
+  async getVersion(_cwd: string): Promise<string | null> { return null; }
   async supportsFile(file: string): Promise<boolean> { return this.extensions.includes(file.slice(file.lastIndexOf(".")).toLowerCase() as typeof this.extensions[number]); }
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, false); }
   async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, true); }
