@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadConfig, detectLanguage, resolveFiles, runFormatters, scanFiles } from "../dist/index.js";
+import { loadConfig, detectLanguage, resolveFiles, runFormatters, scanFiles, createUnifiedDiff } from "../dist/index.js";
 
 function adapter(name, extensions) {
   const run = async (files) => ({ success: true, formattedFiles: [...files], unchangedFiles: [], errors: [] });
@@ -89,4 +89,11 @@ test("runner aggregates adapter results and resolution issues", async () => {
   assert.deepEqual(result.formattedFiles, ["a.ts"]);
   assert.equal(result.adapterResults[0]?.adapter, "prettier");
   assert.equal(result.issues.length, 1);
+});
+
+test("creates a unified diff without changing the source", () => {
+  const diff = createUnifiedDiff("src/app.ts", "const x=1;\\n", "const x = 1;\\n");
+  assert.match(diff, /^--- a\\/src\\/app.ts/m);
+  assert.match(diff, /^-const x=1;$/m);
+  assert.match(diff, /^\\+const x = 1;$/m);
 });
