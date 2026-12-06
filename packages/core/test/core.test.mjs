@@ -92,8 +92,8 @@ test("runner aggregates adapter results and resolution issues", async () => {
 });
 
 test("creates a unified diff without changing the source", () => {
-  const diff = createUnifiedDiff("src/app.ts", "const x=1;\\n", "const x = 1;\\n");
-  assert.match(diff, /^--- a\\/src\\/app.ts/m);
+  const diff = createUnifiedDiff("src/app.ts", "const x=1;\n", "const x = 1;\n");
+  assert.match(diff, /^--- a\\/src\\/app\\.ts/m);
   assert.match(diff, /^-const x=1;$/m);
   assert.match(diff, /^\\+const x = 1;$/m);
 });
