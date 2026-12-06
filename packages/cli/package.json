@@ -21,6 +21,10 @@
     "@ucf/adapter-rustfmt": "workspace:*",
     "@ucf/adapter-gofmt": "workspace:*",
     "@ucf/adapter-ruff": "workspace:*",
-    "@ucf/adapter-clang-format": "workspace:*"
+    "@ucf/adapter-clang-format": "workspace:*",
+    "@ucf/adapter-java": "workspace:*",
+    "@ucf/adapter-ruby": "workspace:*",
+    "@ucf/adapter-sql": "workspace:*",
+    "@ucf/adapter-kotlin": "workspace:*"
   }
 }
