@@ -12,6 +12,7 @@ import { PhpCsFixerAdapter } from "@ucf/adapter-php-cs-fixer";
 import { RustfmtAdapter } from "@ucf/adapter-rustfmt";
 import { GofmtAdapter } from "@ucf/adapter-gofmt";
 import { RuffAdapter } from "@ucf/adapter-ruff";
+import { ClangFormatAdapter } from "@ucf/adapter-clang-format";
 
 const VERSION = "0.1.0";
 
@@ -84,7 +85,8 @@ async function main(): Promise<void> {
   const rustfmt = new RustfmtAdapter();
   const gofmt = new GofmtAdapter();
   const ruff = new RuffAdapter();
-  for (const adapter of [prettier, phpCsFixer, rustfmt, gofmt, ruff]) registry.register(adapter);
+  const clangFormat = new ClangFormatAdapter();
+  for (const adapter of [prettier, phpCsFixer, rustfmt, gofmt, ruff, clangFormat]) registry.register(adapter);
   const adapters = registry.list();
 
   if (command === "list") {
@@ -259,7 +261,8 @@ async function main(): Promise<void> {
         json: { formatter: "prettier" }, twig: { formatter: "prettier" },
         blade: { formatter: "prettier" }, php: { formatter: "php-cs-fixer" },
         rust: { formatter: "rustfmt" }, go: { formatter: "gofmt" },
-        python: { formatter: "ruff" },
+        python: { formatter: "ruff" }, c: { formatter: "clang-format" },
+        cpp: { formatter: "clang-format" },
       },
       ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"],
     };
