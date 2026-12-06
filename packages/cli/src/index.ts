@@ -178,26 +178,63 @@ async function main(): Promise<void> {
   }
 
   if (command === "doctor") {
-    const checks = [
-      { name: "Node.js", available: true, version: process.version },
-      { name: "Prettier", available: await prettier.isAvailable(process.cwd()) },
-      { name: "PHP-CS-Fixer", available: await phpCsFixer.isAvailable(process.cwd()), optional: true },
-      { name: "rustfmt", available: await rustfmt.isAvailable(process.cwd()), optional: true },
-      { name: "gofmt", available: await gofmt.isAvailable(process.cwd()), optional: true },
-      { name: "Ruff", available: await ruff.isAvailable(process.cwd()), optional: true },
-    ];
-    const loaded = await loadConfig({ cwd: process.cwd() });
-    const report = { platform: process.platform, architecture: process.arch, configPath: loaded.path, checks,
-      optionalPrettierPlugins: ["@prettier/plugin-xml", "@zackad/prettier-plugin-twig", "@shufo/prettier-plugin-blade"] };
-    if (json) output(report, true);
+    const cwd = process.cwd();
+    const configResult = await loadConfig({ cwd }).then(
+      (loaded) => ({ valid: true as const, loaded, error: undefined as string | undefined }),
+      (error: unknown) => ({ valid: false as const, loaded: { config: {}, path: null }, error: error instanceof Error ? error.message : String(error) }),
+    );
+    const adapterChecks = await Promise.all(adapters.map(async (adapter) => {
+      let available = false;
+      let version: string | null = null;
+      let error: string | undefined;
+      try {
+        available = await adapter.isAvailable(cwd);
+        if (available && adapter.getVersion) version = await adapter.getVersion(cwd);
+      } catch (cause) {
+        error = cause instanceof Error ? cause.message : String(cause);
+      }
+      const configuredLanguages = Object.entries(configResult.loaded.config.languages ?? {})
+        .filter(([, rule]) => rule.formatter === adapter.name).map(([language]) => language);
+      return { name: adapter.name, available, version, requiredByConfig: configuredLanguages.length > 0, configuredLanguages, ...(error ? { error } : {}) };
+    }));
+    const knownAdapters = new Set(adapters.map((adapter) => adapter.name));
+    const unknownFormatters = Object.entries(configResult.loaded.config.languages ?? {})
+      .filter(([, rule]) => !knownAdapters.has(rule.formatter))
+      .map(([language, rule]) => ({ language, formatter: rule.formatter }));
+    const requireFromProject = (await import("node:module")).createRequire(resolve(cwd, "package.json"));
+    const pluginNames = ["@prettier/plugin-xml", "@zackad/prettier-plugin-twig", "@shufo/prettier-plugin-blade"];
+    const plugins = pluginNames.map((name) => {
+      try { return { name, available: true, path: requireFromProject.resolve(name) }; }
+      catch { return { name, available: false }; }
+    });
+    const report = {
+      platform: process.platform, architecture: process.arch, node: process.version,
+      config: { path: configResult.loaded.path, valid: configResult.valid, usingDefaults: configResult.loaded.path === null, ...(configResult.error ? { error: configResult.error } : {}) },
+      formatters: adapterChecks, unknownFormatters, optionalPrettierPlugins: plugins,
+    };
+    const hasRequiredMissing = adapterChecks.some((item) => item.requiredByConfig && !item.available);
+    const success = configResult.valid && unknownFormatters.length === 0 && !hasRequiredMissing;
+    if (json) output({ ...report, success }, true);
     else {
-      console.log("UCF runtime");
+      console.log("UCF diagnostics");
       console.log(`  Node.js: ${process.version}`);
       console.log(`  Platform: ${process.platform} ${process.arch}`);
-      console.log(`  Config: ${loaded.path ?? "not found (using defaults)"}`);
-      for (const check of checks.slice(1)) console.log(`  ${check.name}: ${check.available ? "available" : "not found" + (check.optional ? " (optional)" : "")}`);
-      console.log("  Optional Prettier plugins: " + report.optionalPrettierPlugins.join(", "));
+      console.log(`  Config: ${configResult.loaded.path ?? "not found (using defaults)"} (${configResult.valid ? "valid" : "invalid"})`);
+      if (configResult.error) console.error(`    ${configResult.error}`);
+      for (const item of adapterChecks) {
+        const status = item.available ? `available${item.version ? ` — ${item.version}` : ""}` : "not found";
+        console.log(`  ${item.name}: ${status}${item.requiredByConfig ? " [configured]" : " [optional]"}`);
+        if (item.error) console.log(`    Error: ${item.error}`);
+      }
+      if (unknownFormatters.length) {
+        console.error("  Unknown configured formatter(s):");
+        for (const item of unknownFormatters) console.error(`    ${item.language}: ${item.formatter}`);
+      }
+      console.log("  Optional Prettier plugins:");
+      for (const plugin of plugins) console.log(`    ${plugin.name}: ${plugin.available ? "available" : "not installed"}`);
+      console.log(success ? "Diagnostics completed without configuration blockers." : "Diagnostics found configuration or required-tool problems.");
     }
+    if (!success) process.exitCode = 1;
     return;
   }
 
