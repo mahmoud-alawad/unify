@@ -41,3 +41,15 @@ test("ktfmt check uses a temporary copy and format writes the target", async (t)
   assert.equal(formatted.success, true);
   assert.equal(await readFile(file, "utf8"), "fun main() {}\n");
 });
+
+test("ktfmt supports range formatting through source offsets", async (t) => {
+  const f = await fixture(t);
+  const file = join(f.cwd, "RangeMain.kt");
+  await writeFile(file, "fun  main() {}\\n", "utf8");
+  const result = await f.adapter.formatRange(file, { startOffset: 0, endOffset: 10 }, {
+    cwd: f.cwd, mode: "write",
+  });
+  assert.equal(result.success, true);
+  assert.deepEqual(result.formattedFiles, [file]);
+  assert.match(await readFile(file, "utf8"), /fun main/);
+});
