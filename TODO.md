@@ -70,7 +70,7 @@ Il package, i provider, la diagnostica, la status bar, il riuso del Core e la ca
 - [x] Creare `packages/vscode` come package separato, con Core e adapter riutilizzati e build bundle VSIX configurata.
 - [x] Implementare `DocumentFormattingEditProvider` usando buffer temporanei e `TextEdit`, senza passare il file originale in modalità write.
 - [x] Integrare il provider con il normale flusso VS Code `editor.formatOnSave`.
-- [x] Aggiungere capability opzionale `formatRange` e provider range; Prettier implementa il supporto nativo.
+- [x] Aggiungere capability opzionale `formatRange` e provider range; Prettier, google-java-format e ktfmt implementano il supporto nativo.
 - [x] Aggiungere diagnostica VS Code e output channel per configurazioni non valide, mapping irrisolti e formatter mancanti.
 - [x] Aggiungere status bar con il formatter risolto per il documento attivo.
 - [x] Riutilizzare workspace folder, Core scanner, resolver e capability detection per auto-detection di progetto e linguaggio.
