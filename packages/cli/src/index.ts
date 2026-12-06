@@ -203,9 +203,16 @@ async function main(): Promise<void> {
       .map(([language, rule]) => ({ language, formatter: rule.formatter }));
     const requireFromProject = (await import("node:module")).createRequire(resolve(cwd, "package.json"));
     const pluginNames = ["@prettier/plugin-xml", "@zackad/prettier-plugin-twig", "@shufo/prettier-plugin-blade"];
+    const requiredPluginByLanguage: Record<string, string> = {
+      svg: "@prettier/plugin-xml",
+      twig: "@zackad/prettier-plugin-twig",
+      blade: "@shufo/prettier-plugin-blade",
+    };
+    const configuredLanguages = configResult.loaded.config.languages ?? {};
     const plugins = pluginNames.map((name) => {
-      try { return { name, available: true, path: requireFromProject.resolve(name) }; }
-      catch { return { name, available: false }; }
+      const requiredByConfig = Object.entries(configuredLanguages).some(([language, rule]) => rule.formatter === "prettier" && requiredPluginByLanguage[language] === name);
+      try { return { name, available: true, requiredByConfig, path: requireFromProject.resolve(name) }; }
+      catch { return { name, available: false, requiredByConfig }; }
     });
     const report = {
       platform: process.platform, architecture: process.arch, node: process.version,
@@ -213,7 +220,8 @@ async function main(): Promise<void> {
       formatters: adapterChecks, unknownFormatters, optionalPrettierPlugins: plugins,
     };
     const hasRequiredMissing = adapterChecks.some((item) => item.requiredByConfig && !item.available);
-    const success = configResult.valid && unknownFormatters.length === 0 && !hasRequiredMissing;
+    const hasRequiredPluginMissing = plugins.some((plugin) => plugin.requiredByConfig && !plugin.available);
+    const success = configResult.valid && unknownFormatters.length === 0 && !hasRequiredMissing && !hasRequiredPluginMissing;
     if (json) output({ ...report, success }, true);
     else {
       console.log("UCF diagnostics");
@@ -231,7 +239,7 @@ async function main(): Promise<void> {
         for (const item of unknownFormatters) console.error(`    ${item.language}: ${item.formatter}`);
       }
       console.log("  Optional Prettier plugins:");
-      for (const plugin of plugins) console.log(`    ${plugin.name}: ${plugin.available ? "available" : "not installed"}`);
+      for (const plugin of plugins) console.log(`    ${plugin.name}: ${plugin.available ? "available" : "not installed"}${plugin.requiredByConfig ? " [required by config]" : " [optional]"}`);
       console.log(success ? "Diagnostics completed without configuration blockers." : "Diagnostics found configuration or required-tool problems.");
     }
     if (!success) process.exitCode = 1;
