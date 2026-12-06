@@ -22,7 +22,7 @@ La copertura automatizzata per file ignorati, file vuoti, path con spazi e proge
 
 - [x] Uniformare gestione degli errori e risultati tra tutti gli adapter.
 - [x] Aggiungere timeout e cancellazione dei processi esterni tramite il runner condiviso del Core.
-- [ ] Verificare exit code e output dei formatter reali (Prettier, PHP-CS-Fixer, rustfmt, gofmt, Ruff e clang-format); i test con i binari reali non sono ancora stati eseguiti.
+- [ ] Verificare exit code e output dei formatter reali (Prettier, PHP-CS-Fixer, rustfmt, gofmt, Ruff, clang-format, google-java-format, Rufo, SQLFluff e ktfmt); i test con i binari reali non sono ancora stati eseguiti.
 - [x] Migliorare i messaggi quando un formatter o un plugin richiesto non è installato.
 - [x] Aggiungere test automatizzati per gli adapter con eseguibili mock e per il runner dei processi (test con formatter reali ancora da eseguire).
 - [ ] Verificare il comportamento con file ignorati, file vuoti, percorsi con spazi e progetti multi-linguaggio; la copertura automatizzata è stata aggiunta in questo branch, ma non è ancora stata eseguita.
