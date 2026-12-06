@@ -49,7 +49,7 @@ export class Ucf {
   async scan(target: string = this.cwd): Promise<UcfScanResult> {
     const absolute = resolve(this.cwd, target);
     const info = await stat(absolute);
-    const cwd = info.isDirectory() ? absolute : this.cwd;
+    const cwd = info.isDirectory() ? absolute : dirname(absolute);
     const configSearchCwd = info.isDirectory() ? absolute : dirname(absolute);
     const config = await loadConfig({ cwd: configSearchCwd, configPath: this.configPath });
     const configRoot = config.path ? dirname(config.path) : this.cwd;
