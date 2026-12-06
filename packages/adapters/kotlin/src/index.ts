@@ -21,6 +21,10 @@ export class KotlinAdapter implements FormatterAdapter {
     if (options.signal?.aborted) {
       return { ...result, success: false, errors: [{ file, message: "ktfmt execution cancelled." }] };
     }
+    const help = await runProcess(this.executable, [...this.prefixArgs, "--help"], { cwd: options.cwd, timeoutMs: 5_000 });
+    if (help.code !== 0 || !help.stdout.concat(help.stderr).includes("--offset") || !help.stdout.concat(help.stderr).includes("--length")) {
+      return { ...result, success: false, errors: [{ file, message: "The installed ktfmt CLI does not support offset/length range formatting. Install a version that supports --offset and --length." }] };
+    }
     const outcome = await runProcess(this.executable, [...this.prefixArgs, "--enable-editorconfig", "--offset", String(range.startOffset), "--length", String(range.endOffset - range.startOffset), file], options);
     if (outcome.aborted) {
       result.success = false; result.errors.push({ file, message: "ktfmt execution cancelled." });
