@@ -20,7 +20,7 @@ pnpm install
 pnpm build
 pnpm typecheck
 pnpm test
-pnpm --filter @ucf/vscode build
+pnpm --filter ucf-vscode typecheck
 ```
 
 The CLI end-to-end suite creates a temporary multi-language project, configures Java, Ruby, SQL, and Kotlin adapters, and checks discovery, ignored paths, and paths containing spaces without requiring those formatter binaries to be installed.
