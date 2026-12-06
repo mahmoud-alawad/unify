@@ -62,6 +62,8 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
       if (checkOnly && outcome.code === 8) {
         result.success = false;
         result.formattedFiles.push(file);
+        const diff = [outcome.stdout.trim(), outcome.stderr.trim()].filter(Boolean).join("\n");
+        if (diff) result.diffs = [...(result.diffs ?? []), { file, diff }];
         continue;
       }
       if (outcome.code !== 0) {
