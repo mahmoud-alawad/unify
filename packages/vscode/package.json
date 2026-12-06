@@ -1,0 +1,52 @@
+{
+  "name": "ucf-vscode",
+  "displayName": "Universal Code Formatter",
+  "description": "Multi-language formatting powered by the UCF core and existing formatter tools.",
+  "version": "0.1.0",
+  "publisher": "ucf",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Formatters"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished", "onCommand:ucf.showDiagnostics"],
+  "contributes": {
+    "commands": [
+      { "command": "ucf.showDiagnostics", "title": "UCF: Show Diagnostics" },
+      { "command": "ucf.formatDocument", "title": "UCF: Format Document" }
+    ],
+    "configuration": {
+      "title": "Universal Code Formatter",
+      "properties": {
+        "ucf.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable UCF formatting providers."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "package": "vsce package",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@ucf/core": "workspace:*",
+    "@ucf/adapter-prettier": "workspace:*",
+    "@ucf/adapter-php-cs-fixer": "workspace:*",
+    "@ucf/adapter-rustfmt": "workspace:*",
+    "@ucf/adapter-gofmt": "workspace:*",
+    "@ucf/adapter-ruff": "workspace:*",
+    "@ucf/adapter-clang-format": "workspace:*",
+    "@ucf/adapter-java": "workspace:*",
+    "@ucf/adapter-ruby": "workspace:*",
+    "@ucf/adapter-sql": "workspace:*",
+    "@ucf/adapter-kotlin": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.7.3"
+  }
+}
