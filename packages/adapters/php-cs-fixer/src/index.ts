@@ -8,30 +8,47 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
   readonly languages = ["php"] as const;
   readonly extensions = [".php"] as const;
 
-  private executable(cwd: string): string { return resolve(cwd, "vendor", "bin", "php-cs-fixer"); }
-  async isAvailable(cwd: string): Promise<boolean> {
-    if (process.platform === "win32") return false;
-    try { await access(this.executable(cwd)); return true; } catch { return false; }
+  private script(cwd: string): string { return resolve(cwd, "vendor", "bin", "php-cs-fixer"); }
+
+  private async hasScript(cwd: string): Promise<boolean> {
+    try { await access(this.script(cwd)); return true; } catch { return false; }
   }
+
+  async isAvailable(cwd: string): Promise<boolean> {
+    if (!(await this.hasScript(cwd))) return false;
+    if (process.platform !== "win32") return true;
+    return (await runProcess("php", ["--version"], { cwd, timeoutMs: 5_000 })).code === 0;
+  }
+
   async supportsFile(file: string, _cwd: string): Promise<boolean> { return file.toLowerCase().endsWith(".php"); }
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, false); }
   async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, true); }
 
   private async run(files: readonly string[], options: FormatOptions, checkOnly: boolean): Promise<FormatResult> {
     const result: FormatResult = { success: true, formattedFiles: [], unchangedFiles: [], errors: [] };
-    if (process.platform === "win32" && files.length) {
-      return { ...result, success: false, errors: [{ message: "PHP-CS-Fixer Windows launcher support is not implemented yet." }] };
+    if (!files.length) return result;
+
+    const script = this.script(options.cwd);
+    if (!(await this.hasScript(options.cwd))) {
+      return {
+        ...result,
+        success: false,
+        errors: [{ message: 'Could not find the project PHP-CS-Fixer executable. Install it with "composer require --dev friendsofphp/php-cs-fixer".' }],
+      };
     }
+
+    const windows = process.platform === "win32";
+    const command = windows ? "php" : script;
     for (const file of files) {
       if (options.signal?.aborted) {
         result.success = false;
         result.errors.push({ file, message: "PHP-CS-Fixer execution cancelled." });
         break;
       }
-      const args = ["fix"];
+      const args = windows ? [script, "fix"] : ["fix"];
       if (checkOnly) args.push("--dry-run", "--diff");
       args.push(resolve(options.cwd, file));
-      const outcome = await runProcess(this.executable(options.cwd), args, options);
+      const outcome = await runProcess(command, args, options);
       if (outcome.aborted) {
         result.success = false;
         result.errors.push({ file, message: "PHP-CS-Fixer execution cancelled." });
@@ -49,9 +66,9 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
       }
       if (outcome.code !== 0) {
         result.success = false;
-        const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n");
+        const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\\n");
         result.errors.push({ file, message: outcome.code === null
-          ? `Could not start PHP-CS-Fixer. Install it with "composer require --dev friendsofphp/php-cs-fixer". ${details}`
+          ? `Could not start PHP-CS-Fixer. Ensure PHP is installed and the project dependency exists. ${details}`
           : details || `PHP-CS-Fixer exited with code ${outcome.code}.`, code: outcome.code ?? undefined });
         continue;
       }
