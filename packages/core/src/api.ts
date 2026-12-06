@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { stat } from "node:fs/promises";
 import { loadConfig, type LoadedConfig } from "./config.js";
 import { resolveFiles, type ResolutionIssue } from "./resolver.js";
-import { scanFiles } from "./scanner.js";
+import { isIgnoredPath, scanFiles } from "./scanner.js";
 import { runFormatters } from "./runner.js";
 import type { FormatResult, FormatterAdapter } from "./types.js";
 
@@ -53,7 +53,7 @@ export class Ucf {
     const config = await loadConfig({ cwd, configPath: this.configPath });
     const candidates = info.isDirectory()
       ? await scanFiles({ cwd: absolute, ignore: config.config.ignore })
-      : (await scanFiles({ cwd, ignore: config.config.ignore })).filter((file) => file === absolute);
+      : (isIgnoredPath(absolute, { cwd, ignore: config.config.ignore }) ? [] : [absolute]);
     const resolved = await resolveFiles(candidates, this.adapters, config.config, cwd);
     const files = [...resolved.byAdapter].flatMap(([adapter, adapterFiles]) =>
       adapterFiles.map((file) => ({ file, formatter: adapter.name })),
