@@ -22,11 +22,11 @@ La copertura automatizzata per file ignorati, file vuoti, path con spazi e proge
 
 - [x] Uniformare gestione degli errori e risultati tra tutti gli adapter.
 - [x] Aggiungere timeout e cancellazione dei processi esterni tramite il runner condiviso del Core.
-- [ ] Verificare exit code e output dei formatter reali (Prettier, PHP-CS-Fixer, rustfmt, gofmt, Ruff e clang-format); la suite automatizzata è stata eseguita, ma alcuni test adapter risultano saltati su Windows.
+- [ ] Verificare exit code e output dei formatter reali (Prettier, PHP-CS-Fixer, rustfmt, gofmt, Ruff e clang-format); i test con i binari reali non sono ancora stati eseguiti.
 - [x] Migliorare i messaggi quando un formatter o un plugin richiesto non è installato.
 - [x] Aggiungere test automatizzati per gli adapter con eseguibili mock e per il runner dei processi (test con formatter reali ancora da eseguire).
-- [ ] Verificare il comportamento con file ignorati, file vuoti, percorsi con spazi e progetti multi-linguaggio.
-- [ ] Completare la verifica cross-platform: la build, il typecheck e la suite sono passati su Windows, ma i test mock POSIX-only degli adapter sono stati saltati e serve una verifica mirata.
+- [ ] Verificare il comportamento con file ignorati, file vuoti, percorsi con spazi e progetti multi-linguaggio; la copertura automatizzata è stata aggiunta in questo branch, ma non è ancora stata eseguita.
+- [ ] Completare la verifica cross-platform: build, typecheck e suite erano passati su Windows prima di questo branch; i nuovi test e la nuova estensione non sono ancora stati verificati, e alcuni test mock POSIX-only restano da coprire.
 
 **Stato della fase:** build, typecheck e suite monorepo superati su Windows (con test POSIX-only saltati); il test Prettier è stato corretto e confermato dall'utente. Restano da verificare i formatter reali e i casi di file ignorati/vuoti, percorsi con spazi e progetti multi-linguaggio. È stato aggiunto il percorso di esecuzione Windows per PHP-CS-Fixer tramite `php`, ancora da verificare su un progetto reale. La fase non è ancora completamente validata.
 
