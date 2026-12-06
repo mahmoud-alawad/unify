@@ -31,7 +31,7 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 ## 3. Completamento della CLI
 
 - [ ] Collegare tutti i comandi alla configurazione risolta dal Core.
-- [ ] Implementare `ucf check --diff` con diff leggibile.
+- [x] Implementare `ucf check --diff` con diff leggibile (diff unificato per Prettier e output nativo per PHP-CS-Fixer, gofmt e Ruff; rustfmt genera il diff confrontando l'output formattato).
 - [x] Aggiungere output strutturato iniziale `--json` per list, languages, config, doctor, init, scan, format e check.
 - [x] Implementare `ucf languages` usando le capacità dichiarate dagli adapter.
 - [x] Implementare `ucf config` per ispezionare e validare la configurazione.
