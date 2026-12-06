@@ -73,6 +73,24 @@ function fullDocumentRange(document: vscode.TextDocument): vscode.Range {
   return new vscode.Range(document.positionAt(0), document.positionAt(document.getText().length));
 }
 
+function minimalEdit(document: vscode.TextDocument, formatted: string): vscode.TextEdit[] {
+  const original = document.getText();
+  let prefix = 0;
+  while (prefix < original.length && prefix < formatted.length && original[prefix] === formatted[prefix]) prefix++;
+  let suffix = 0;
+  while (
+    suffix < original.length - prefix &&
+    suffix < formatted.length - prefix &&
+    original[original.length - suffix - 1] === formatted[formatted.length - suffix - 1]
+  ) suffix++;
+  if (prefix === original.length && prefix === formatted.length) return [];
+  const editRange = new vscode.Range(
+    document.positionAt(prefix),
+    document.positionAt(original.length - suffix),
+  );
+  return [vscode.TextEdit.replace(editRange, formatted.slice(prefix, formatted.length - suffix))];
+}
+
 async function resolveFormatter(ucf: Ucf, file: string): Promise<{ adapter?: FormatterAdapter; name?: string; issues: string[] }> {
   const scan = await ucf.scan(file);
   const match = scan.files.find((entry) => resolve(entry.file) === resolve(file));
@@ -157,7 +175,7 @@ async function formatRange(
     const formatted = await readFile(temporary.file, "utf8");
     if (formatted === document.getText()) return [];
     diagnostics.delete(document.uri);
-    return [vscode.TextEdit.replace(fullDocumentRange(document), formatted)];
+    return minimalEdit(document, formatted);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     setDiagnostic(document, message);
