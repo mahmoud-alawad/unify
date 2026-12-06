@@ -120,7 +120,9 @@ pnpm --filter ucf-vscode package
 
 The extension writes the editor buffer to a short-lived temporary file beside the document, formats that temporary file, and returns a VS Code edit. It does not ask an adapter to modify the original document on disk. Range formatting is exposed only for adapters that implement the optional range capability; Prettier currently provides it.
 
-See [the architecture guide](docs/architecture.md), [adapter reference](docs/adapters.md), [troubleshooting guide](docs/troubleshooting.md), [testing matrix](docs/testing.md), and [adapter development guide](docs/developing-adapters.md) for implementation details and validation steps.\n\n## Design principles
+See [the architecture guide](docs/architecture.md), [adapter reference](docs/adapters.md), [troubleshooting guide](docs/troubleshooting.md), [testing matrix](docs/testing.md), and [adapter development guide](docs/developing-adapters.md) for implementation details and validation steps.
+
+## Design principles
 
 1. UCF orchestrates formatters; it does not replace them.
 2. Formatter execution is explicit and configurable.
