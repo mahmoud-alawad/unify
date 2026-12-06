@@ -76,7 +76,18 @@ async function main(): Promise<void> {
   const json = rawArgs.includes("--json");
   const args = rawArgs.filter((item) => item !== "--json");
   const command = args[0] ?? "--help";
-  const target = args.find((item) => !item.startsWith("-") && item !== command && item !== "validate") ?? ".";
+  const concurrencyIndex = args.indexOf("--concurrency");
+  const concurrencyValue = concurrencyIndex >= 0 ? Number(args[concurrencyIndex + 1]) : 1;
+  if (!Number.isInteger(concurrencyValue) || concurrencyValue < 1 || concurrencyValue > 32) {
+    if (concurrencyIndex >= 0) {
+      console.error("--concurrency must be an integer between 1 and 32.");
+      process.exitCode = 2;
+      return;
+    }
+  }
+  const progress = args.includes("--progress");
+  const target = args.find((item, index) => !item.startsWith("-") && item !== command && item !== "validate"
+    && !(index > 0 && args[index - 1] === "--concurrency")) ?? ".";
   if (command === "--help" || command === "help") return printHelp();
   if (command === "--version" || command === "-v") { output(VERSION, json); return; }
 
@@ -294,7 +305,14 @@ async function main(): Promise<void> {
       return;
     }
 
-    const result = await runFormatters(resolved.byAdapter, { cwd, mode: command === "format" ? "write" : "check" }, resolved.issues);
+    const result = await runFormatters(resolved.byAdapter, {
+      cwd, mode: command === "format" ? "write" : "check",
+      concurrency: concurrencyValue,
+      onProgress: progress ? (event) => {
+        const prefix = event.status === "started" ? "Running" : event.status === "skipped" ? "Skipped" : event.status === "failed" ? "Failed" : "Completed";
+        process.stderr.write(`[${event.completed}/${event.total}] ${prefix} ${event.adapter}\\n`);
+      } : undefined,
+    }, resolved.issues);
     reportResult(command, result, json, command === "check" && args.includes("--diff"));
     if (!result.success) process.exitCode = 1;
     return;
