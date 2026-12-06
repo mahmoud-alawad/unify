@@ -179,6 +179,13 @@ async function updateStatus(editor: vscode.TextEditor | undefined): Promise<void
   try {
     const ucf = ucfFor(folder.uri.fsPath);
     const resolved = await resolveFormatter(ucf, editor.document.fileName);
+    if (resolved.issues.length) {
+      status.text = "$(warning) UCF: config";
+      status.tooltip = resolved.issues.join("\\n");
+      setDiagnostic(editor.document, status.tooltip);
+      return;
+    }
+    diagnostics.delete(editor.document.uri);
     status.text = resolved.name ? `$(check) UCF: ${resolved.name}` : "$(symbol-misc) UCF: no formatter";
     status.tooltip = resolved.name ? `Formatter selected by UCF: ${resolved.name}` : "No formatter detected for this file.";
   } catch (error) {
