@@ -97,3 +97,34 @@ test("API resolves a multi-language workspace, ignores configured paths, and han
   assert.ok(result.files.some((item) => item.file === files[0]));
   assert.ok(!result.files.some((item) => item.file === ignored));
 });
+
+
+test("single-file API calls use the nearest config while keeping the workspace execution root", async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), "ucf-api-nested-config-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const nested = join(cwd, "packages", "app");
+  await mkdir(join(nested, "src"), { recursive: true });
+  const file = join(nested, "src", "app.ts");
+  await writeFile(file, "const x=1;", "utf8");
+  await writeFile(join(cwd, ".ucfrc.json"), JSON.stringify({
+    languages: { typescript: { formatter: "root-formatter" } },
+  }), "utf8");
+  await writeFile(join(nested, ".ucfrc.json"), JSON.stringify({
+    languages: { typescript: { formatter: "nested-formatter" } },
+  }), "utf8");
+  const makeAdapter = (name) => ({
+    name, languages: ["typescript"], extensions: [".ts"],
+    isAvailable: async (projectCwd) => projectCwd === cwd,
+    supportsFile: async (path) => path.endsWith(".ts"),
+    format: async (files) => ({ success: true, formattedFiles: [...files], unchangedFiles: [], errors: [] }),
+    check: async (files) => ({ success: true, formattedFiles: [], unchangedFiles: [...files], errors: [] }),
+  });
+  const ucf = createUcf({ cwd, adapters: [makeAdapter("root-formatter"), makeAdapter("nested-formatter")] });
+  const result = await ucf.scan(file);
+  assert.equal(result.cwd, cwd);
+  assert.equal(result.config.path, join(nested, ".ucfrc.json"));
+  assert.deepEqual(result.files, [{ file, formatter: "nested-formatter" }]);
+  const formatted = await ucf.format(file);
+  assert.equal(formatted.success, true);
+  assert.deepEqual(formatted.formattedFiles, [file]);
+});
