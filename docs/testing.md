@@ -26,7 +26,7 @@ pnpm test
 pnpm --filter ucf-vscode typecheck
 ```
 
-The CLI end-to-end suite creates a temporary multi-language project, configures Java, Ruby, SQL, and Kotlin adapters, and checks discovery, ignored paths, and paths containing spaces without requiring those formatter binaries to be installed.
+The CLI end-to-end suite creates temporary multi-language and pnpm-workspace projects, configures Java, Ruby, SQL, and Kotlin adapters, and checks discovery from a package subdirectory, ignored paths, and paths containing spaces without requiring those formatter binaries to be installed.
 
 Adapter unit tests use injected mock executables where possible. Real formatter smoke tests remain necessary because mock processes cannot validate third-party CLI exit codes or platform packaging.
 
