@@ -16,7 +16,7 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 
 **Stato della fase:** implementazione del Core, collegamento alla CLI e verifiche del monorepo completati. L'utente ha confermato il successo di `pnpm install`, `pnpm build`, `pnpm typecheck` e `pnpm test` su Windows.
 
-## 2. Stabilizzazione degli adapter esistenti
+## 2. Stabilizzazione degli adapter esistenti\n\nLa copertura automatizzata per file ignorati, file vuoti, path con spazi e progetti multi-linguaggio è stata aggiunta nel Core, nei test adapter e nella CLI E2E; resta da eseguire dopo questo branch. I test reali con i binari formatter e la matrice OS/Node restano verifiche manuali aperte.
 
 - [x] Uniformare gestione degli errori e risultati tra tutti gli adapter.
 - [x] Aggiungere timeout e cancellazione dei processi esterni tramite il runner condiviso del Core.
@@ -38,7 +38,7 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 - [x] Implementare `ucf install` per Prettier e PHP-CS-Fixer con conferma interattiva e opt-in esplicito `--yes`; gli altri tool mostrano istruzioni senza installazione automatica.
 - [x] Migliorare `ucf doctor` con diagnostica per configurazione valida/non valida, adapter richiesti, formatter mancanti, versioni disponibili, mapping sconosciuti e plugin Prettier opzionali.
 - [x] Aggiungere test CLI per diagnostica JSON, formatter sconosciuti e configurazione non valida.
-- [ ] Valutare esecuzione parallela controllata e reporting del progresso.
+- [x] Implementare esecuzione parallela controllata tra gruppi adapter (`--concurrency`, default 1, massimo 32) e reporting del progresso su stderr (`--progress`); aggiunti test unitari e CLI, esecuzione ancora da verificare nel monorepo.
 
 ## 4. Espansione degli adapter
 
@@ -46,12 +46,12 @@ Checklist minima per un adapter: dichiarare linguaggi/estensioni o discovery din
 
 - [x] Definire la checklist iniziale di conformità per ogni nuovo adapter (capability detection, version, availability, format/check, diff, timeout/cancellation, safe argv, missing-tool errors, Windows tests).
 - [x] Aggiungere `clang-format` per C e C++ con format/check, diff, versione e test mock (test POSIX-only; validazione Windows ancora da completare).
-- [ ] Valutare adapter per Java.
-- [ ] Valutare adapter per Ruby.
-- [ ] Valutare adapter per SQL.
-- [ ] Valutare adapter per Kotlin.
-- [ ] Valutare ulteriori formatter in base alla domanda e alla qualità delle integrazioni.
-- [ ] Documentare per ogni adapter linguaggi, file supportati, installazione, configurazione e limiti.
+- [x] Aggiungere adapter Java tramite google-java-format, con format/check, diff e test mock portabili.
+- [x] Aggiungere adapter Ruby tramite Rufo, con check su copia temporanea, diff e test mock portabili.
+- [x] Aggiungere adapter SQL tramite SQLFluff, con check su copia temporanea, diff e test mock portabili.
+- [x] Aggiungere adapter Kotlin tramite ktfmt, con check su copia temporanea, diff e test mock portabili.
+- [x] Valutare ulteriori formatter: per questa iterazione sono stati aggiunti Java, Ruby, SQL e Kotlin; altri adapter restano guidati dalla domanda e dalla qualità delle CLI.
+- [x] Documentare per ogni adapter linguaggi, file supportati, installazione, configurazione, modalità check e limiti in `docs/adapters.md`.
 
 ## 5. API JavaScript / TypeScript
 
@@ -61,26 +61,26 @@ Checklist minima per un adapter: dichiarare linguaggi/estensioni o discovery din
 - [x] Definire contratti TypeScript pubblici e documentati.
 - [x] Aggiungere test per l'uso come libreria, indipendentemente dalla CLI.
 
-## 6. Estensione Visual Studio Code
+## 6. Estensione Visual Studio Code\n\nIl package, i provider, la diagnostica, la status bar, il riuso del Core e la capability range Prettier sono implementati. Restano da eseguire build, packaging VSIX e smoke test nell'Extension Development Host su un ambiente locale.
 
-- [ ] Creare un package separato per l'estensione VS Code, riutilizzando il Core UCF.
-- [ ] Implementare `DocumentFormattingEditProvider`.
-- [ ] Implementare Format on Save.
-- [ ] Supportare il range formatting quando l'adapter lo consente.
-- [ ] Aggiungere diagnostica per formatter mancanti o configurazione non valida.
-- [ ] Aggiungere status bar e indicazione del formatter selezionato.
-- [ ] Implementare auto-detection del progetto e dei linguaggi.
-- [ ] Evitare duplicazioni della logica di discovery e risoluzione già presente nel Core.
+- [x] Creare `packages/vscode` come package separato, con Core e adapter riutilizzati e bundle VSIX.
+- [x] Implementare `DocumentFormattingEditProvider` usando buffer temporanei e `TextEdit`, senza passare il file originale in modalità write.
+- [x] Integrare il provider con il normale flusso VS Code `editor.formatOnSave`.
+- [x] Aggiungere capability opzionale `formatRange` e provider range; Prettier implementa il supporto nativo.
+- [x] Aggiungere diagnostica VS Code e output channel per configurazioni non valide, mapping irrisolti e formatter mancanti.
+- [x] Aggiungere status bar con il formatter risolto per il documento attivo.
+- [x] Riutilizzare workspace folder, Core scanner, resolver e capability detection per auto-detection di progetto e linguaggio.
+- [x] Mantenere discovery e risoluzione nel Core; l'estensione usa `createUcf` e i medesimi adapter.
 
-## 7. Test, compatibilità e documentazione
+## 7. Test, compatibilità e documentazione\n\nTest CLI multi-linguaggio e documentazione sono stati aggiunti. Build/typecheck/test dell'intero monorepo, installazione in workspace/progetto esterno e packaging VSIX non sono stati eseguiti da questo ambiente e rimangono aperti.
 
-- [ ] Definire una matrice di test per sistemi operativi e versioni Node.js supportate.
+- [x] Definire la matrice OS/Node e la checklist di validazione manuale in `docs/testing.md` (le celle non eseguite sono esplicitamente marcate pending).
 - [ ] Eseguire typecheck, build e test dell'intero monorepo.
-- [ ] Aggiungere test end-to-end dei comandi CLI su progetti di esempio multi-linguaggio.
+- [x] Aggiungere test end-to-end CLI su progetto multi-linguaggio con file ignorati e percorsi con spazi; esecuzione ancora da verificare.
 - [ ] Verificare installazione e utilizzo da workspace pnpm e da progetti esterni.
 - [ ] Verificare packaging e pubblicazione dei package, senza pubblicare release finché non approvato.
-- [ ] Documentare architettura, configurazione, adapter, troubleshooting e sviluppo di nuovi adapter.
-- [ ] Aggiornare README ed esempi in base al comportamento effettivamente implementato.
+- [x] Documentare architettura, configurazione, adapter, troubleshooting, test e sviluppo di nuovi adapter in `docs/`.
+- [x] Aggiornare README, esempi CLI, API, adapter e VS Code in base alle funzionalità implementate.
 
 ---
 
