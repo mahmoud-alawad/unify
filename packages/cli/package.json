@@ -20,6 +20,7 @@
     "@ucf/adapter-php-cs-fixer": "workspace:*",
     "@ucf/adapter-rustfmt": "workspace:*",
     "@ucf/adapter-gofmt": "workspace:*",
-    "@ucf/adapter-ruff": "workspace:*"
+    "@ucf/adapter-ruff": "workspace:*",
+    "@ucf/adapter-clang-format": "workspace:*"
   }
 }
