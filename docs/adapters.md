@@ -29,7 +29,7 @@ Install only the plugins used by the project. Plugin names may also be declared 
 
 Adapters intentionally preserve each formatter's native configuration model. For example, Prettier reads its project configuration, PHP-CS-Fixer reads its Composer project configuration, Rufo reads `.rufo`, and SQLFluff reads its SQLFluff configuration. Java, Kotlin, C/C++, Go, Rust, and Python tools use their own supported config files and command-line defaults.
 
-Some tools do not expose a stable native diff. For Rufo, SQLFluff, and ktfmt, UCF formats a temporary copy in the same parent directory and compares the resulting text. This preserves project-level config discovery and leaves the original source untouched during `check`.
+The ktfmt CLI does not currently expose a version string through the documented interface, so `doctor` checks its documented help command for availability and leaves the version field empty.\n\nSome tools do not expose a stable native diff. For Rufo, SQLFluff, and ktfmt, UCF formats a temporary copy in the same parent directory and compares the resulting text. This preserves project-level config discovery and leaves the original source untouched during `check`.
 
 ## Windows notes
 
