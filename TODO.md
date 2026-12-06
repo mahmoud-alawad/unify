@@ -36,7 +36,7 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 - [x] Implementare `ucf languages` usando le capacità dichiarate dagli adapter.
 - [x] Implementare `ucf config` per ispezionare e validare la configurazione.
 - [x] Implementare `ucf install` per Prettier e PHP-CS-Fixer con conferma interattiva e opt-in esplicito `--yes`; gli altri tool mostrano istruzioni senza installazione automatica.
-- [ ] Migliorare `ucf doctor` con diagnostica per configurazione, adapter, versioni e dipendenze mancanti.
+- [x] Migliorare `ucf doctor` con diagnostica per configurazione valida/non valida, adapter richiesti, formatter mancanti, versioni disponibili, mapping sconosciuti e plugin Prettier opzionali.
 - [ ] Valutare esecuzione parallela controllata e reporting del progresso.
 
 ## 4. Espansione degli adapter
