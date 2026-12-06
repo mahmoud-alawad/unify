@@ -40,7 +40,7 @@ Commands:
   --help            Show this help
 
 Options:
-  --diff            Show formatting differences (check only)\n  --json            Print machine-readable JSON output
+  --diff            Show formatting differences (check only)\n  --concurrency N   Run up to N formatter groups at once (1-32)\n  --progress        Show formatter progress on stderr\n  --json            Print machine-readable JSON output
 `);
 }
 
