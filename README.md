@@ -86,9 +86,11 @@ ucf scan .
 ucf format .
 ucf check .
 ucf check . --json
+ucf doctor
+ucf doctor --json
 ```
 
-Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. `ucf check --diff` displays formatter differences without modifying files; `--diff --json` includes them in the JSON response.\n\n## Design principles
+`ucf doctor` reports the active configuration status, configured and missing formatters, detected formatter versions, and optional Prettier plugins. Use `ucf doctor --json` for machine-readable diagnostics. Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. `ucf check --diff` displays formatter differences without modifying files; `--diff --json` includes them in the JSON response.\n\n## Design principles
 
 1. UCF orchestrates formatters; it does not replace them.
 2. Formatter execution is explicit and configurable.
