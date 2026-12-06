@@ -32,9 +32,9 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 
 - [ ] Collegare tutti i comandi alla configurazione risolta dal Core.
 - [ ] Implementare `ucf check --diff` con diff leggibile.
-- [ ] Implementare output strutturato, ad esempio `--json`, per automazioni e integrazioni.
-- [ ] Implementare `ucf languages` usando le capacità dichiarate dagli adapter.
-- [ ] Implementare `ucf config` per ispezionare e validare la configurazione.
+- [x] Aggiungere output strutturato iniziale `--json` per list, languages, config, doctor, init, scan, format e check.
+- [x] Implementare `ucf languages` usando le capacità dichiarate dagli adapter.
+- [x] Implementare `ucf config` per ispezionare e validare la configurazione.
 - [ ] Progettare e implementare `ucf install`, mantenendo esplicito il consenso dell'utente prima di installare tool.
 - [ ] Migliorare `ucf doctor` con diagnostica per configurazione, adapter, versioni e dipendenze mancanti.
 - [ ] Valutare esecuzione parallela controllata e reporting del progresso.
