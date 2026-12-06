@@ -73,10 +73,10 @@ function fullDocumentRange(document: vscode.TextDocument): vscode.Range {
   return new vscode.Range(document.positionAt(0), document.positionAt(document.getText().length));
 }
 
-async function resolveFormatter(ucf: Ucf, file: string): Promise<{ adapter?: FormatterAdapter; name?: string }> {
+async function resolveFormatter(ucf: Ucf, file: string): Promise<{ adapter?: FormatterAdapter; name?: string; issues: string[] }> {
   const scan = await ucf.scan(file);
   const match = scan.files.find((entry) => resolve(entry.file) === resolve(file));
-  return { adapter: match ? ucf.adapters.find((item) => item.name === match.formatter) : undefined, name: match?.formatter };
+  return { adapter: match ? ucf.adapters.find((item) => item.name === match.formatter) : undefined, name: match?.formatter, issues: scan.issues.map((issue) => issue.message) };
 }
 
 async function formatDocument(document: vscode.TextDocument): Promise<vscode.TextEdit[]> {
@@ -127,7 +127,7 @@ async function formatRange(
     temporary = await makeTemporaryFile(document);
     const ucf = ucfFor(folder.uri.fsPath);
     const resolved = await resolveFormatter(ucf, temporary.file);
-    if (!resolved.adapter?.formatRange) return [];
+    if (resolved.issues.length) {\n      const message = resolved.issues.join("\\n");\n      setDiagnostic(document, message);\n      output.appendLine(`${document.fileName}: ${message}`);\n      return [];\n    }\n    if (!resolved.adapter?.formatRange) return [];
     const offsets: FormatterRange = {
       startOffset: document.offsetAt(range.start),
       endOffset: document.offsetAt(range.end),
@@ -171,7 +171,7 @@ async function updateStatus(editor: vscode.TextEditor | undefined): Promise<void
     status.tooltip = resolved.name ? `Formatter selected by UCF: ${resolved.name}` : "No formatter detected for this file.";
   } catch (error) {
     status.text = "$(warning) UCF: config";
-    status.tooltip = error instanceof Error ? error.message : String(error);
+    status.tooltip = error instanceof Error ? error.message : String(error);\n    setDiagnostic(editor.document, status.tooltip);\n    output.appendLine(`${editor.document.fileName}: ${status.tooltip}`);
   }
 }
 
