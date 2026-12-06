@@ -5,14 +5,27 @@
   "version": "0.1.0",
   "publisher": "ucf",
   "license": "MIT",
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Formatters"],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Formatters"
+  ],
   "main": "./dist/extension.js",
-  "activationEvents": ["onStartupFinished", "onCommand:ucf.showDiagnostics"],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:ucf.showDiagnostics"
+  ],
   "contributes": {
     "commands": [
-      { "command": "ucf.showDiagnostics", "title": "UCF: Show Diagnostics" },
-      { "command": "ucf.formatDocument", "title": "UCF: Format Document" }
+      {
+        "command": "ucf.showDiagnostics",
+        "title": "UCF: Show Diagnostics"
+      },
+      {
+        "command": "ucf.formatDocument",
+        "title": "UCF: Format Document"
+      }
     ],
     "configuration": {
       "title": "Universal Code Formatter",
@@ -26,12 +39,14 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "vscode:prepublish": "pnpm build",
     "package": "vsce package",
     "clean": "rm -rf dist"
   },
-  "dependencies": {
+  "dependencies": {},
+  "devDependencies": {
     "@ucf/core": "workspace:*",
     "@ucf/adapter-prettier": "workspace:*",
     "@ucf/adapter-php-cs-fixer": "workspace:*",
@@ -42,11 +57,10 @@
     "@ucf/adapter-java": "workspace:*",
     "@ucf/adapter-ruby": "workspace:*",
     "@ucf/adapter-sql": "workspace:*",
-    "@ucf/adapter-kotlin": "workspace:*"
-  },
-  "devDependencies": {
+    "@ucf/adapter-kotlin": "workspace:*",
     "@types/vscode": "^1.85.0",
     "@vscode/vsce": "^3.2.1",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "esbuild": "^0.24.2"
   }
 }
