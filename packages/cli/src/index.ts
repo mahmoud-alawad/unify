@@ -62,7 +62,7 @@ function reportResult(command: "format" | "check", result: FormatResult, json: b
   else console.error(`Needs formatting: ${result.formattedFiles.length} file(s).`);
   for (const error of result.errors) console.error(`${error.file ? error.file + ": " : ""}${error.message}`);
   if (showDiff) {
-    if (result.diffs?.length) for (const item of result.diffs) process.stdout.write(item.diff.endsWith("\\n") ? item.diff : item.diff + "\\n");
+    if (result.diffs?.length) for (const item of result.diffs) process.stdout.write(item.diff.endsWith("\n") ? item.diff : item.diff + "\n");
     else if (result.formattedFiles.length) console.error("One or more adapters reported files needing formatting but did not provide diff text.");
   }
 }
@@ -165,11 +165,6 @@ async function main(): Promise<void> {
   }
 
   if (command === "scan" || command === "format" || command === "check") {
-    if (command === "check" && args.includes("--diff")) {
-      console.error("The --diff option is not available yet; it will be added with adapter-level diff support.");
-      process.exitCode = 2;
-      return;
-    }
     const absolute = resolve(target);
     const info = await stat(absolute);
     const cwd = info.isDirectory() ? absolute : dirname(absolute);
