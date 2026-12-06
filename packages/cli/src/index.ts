@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 import { extname, dirname, resolve } from "node:path";
-import { stat } from "node:fs/promises";
+import { stat, access } from "node:fs/promises";
+import { createInterface } from "node:readline/promises";
+import { stdin, stdout } from "node:process";
 import {
   FormatterRegistry, scanFiles, loadConfig, resolveFiles, runFormatters,
-  type FormatterAdapter, type FormatResult,
+  type FormatterAdapter, type FormatResult, runProcess,
 } from "@ucf/core";
 import { PrettierAdapter } from "@ucf/adapter-prettier";
 import { PhpCsFixerAdapter } from "@ucf/adapter-php-cs-fixer";
@@ -114,6 +116,63 @@ async function main(): Promise<void> {
       console.log(`Configuration: ${loaded.path}`);
       console.log(JSON.stringify(loaded.config, null, 2));
       if (args.includes("validate")) console.log("Configuration is valid.");
+    }
+    return;
+  }
+
+  if (command === "install") {
+    const requested = args.find((item) => !item.startsWith("-") && item !== command);
+    if (!requested) {
+      console.error("Usage: ucf install <prettier|php-cs-fixer> [--yes]");
+      process.exitCode = 2;
+      return;
+    }
+
+    let executable: string;
+    let installArgs: string[];
+    let description: string;
+    if (requested === "prettier") {
+      const exists = async (path: string) => access(resolve(path)).then(() => true, () => false);
+      if (await exists("pnpm-lock.yaml")) { executable = "pnpm"; installArgs = ["add", "-D", "prettier"]; }
+      else if (await exists("yarn.lock")) { executable = "yarn"; installArgs = ["add", "--dev", "prettier"]; }
+      else if (await exists("bun.lock") || await exists("bun.lockb")) { executable = "bun"; installArgs = ["add", "--dev", "prettier"]; }
+      else { executable = "npm"; installArgs = ["install", "--save-dev", "prettier"]; }
+      description = `Install Prettier as a project development dependency using ${executable}.`;
+    } else if (requested === "php-cs-fixer") {
+      executable = "composer";
+      installArgs = ["require", "--dev", "friendsofphp/php-cs-fixer"];
+      description = "Install PHP-CS-Fixer as a Composer development dependency.";
+    } else {
+      console.error(`UCF cannot install '${requested}' automatically yet. Install it with its official package manager and ensure it is available to the project.`);
+      process.exitCode = 2;
+      return;
+    }
+
+    if (!args.includes("--yes")) {
+      if (!stdin.isTTY || !stdout.isTTY) {
+        console.error("Installation requires confirmation. Re-run interactively or pass --yes to explicitly approve it.");
+        process.exitCode = 2;
+        return;
+      }
+      const rl = createInterface({ input: stdin, output: stdout });
+      let answer = "";
+      try { answer = await rl.question(`${description}\nRun: ${executable} ${installArgs.join(" ")}\nContinue? [y/N] `); }
+      finally { rl.close(); }
+      if (!["y", "yes"].includes(answer.trim().toLowerCase())) {
+        console.log("Installation cancelled.");
+        return;
+      }
+    }
+
+    console.log(`Installing ${requested}...`);
+    const result = await runProcess(executable, installArgs, { cwd: process.cwd(), timeoutMs: 10 * 60 * 1000 });
+    if (result.stdout) process.stdout.write(result.stdout);
+    if (result.stderr) process.stderr.write(result.stderr);
+    if (result.code !== 0) {
+      console.error(`Installation failed (${result.code ?? "process error"}).`);
+      process.exitCode = 1;
+    } else {
+      console.log(`${requested} installed successfully.`);
     }
     return;
   }
