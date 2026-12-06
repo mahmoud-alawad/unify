@@ -57,6 +57,6 @@ testPosix("check reports a diff without modifying the source", async (t) => {
   const result = await f.adapter.check([file], { cwd: f.cwd, mode: "check" });
   assert.equal(result.success, false);
   assert.deepEqual(result.formattedFiles, [file]);
-  assert.match(result.diffs[0].diff, /^--- a\\//m);
+  assert.ok(result.diffs[0].diff.startsWith("--- a/"));
   assert.equal(await readFile(file, "utf8"), original);
 });
