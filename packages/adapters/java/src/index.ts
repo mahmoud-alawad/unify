@@ -23,14 +23,14 @@ export class JavaAdapter implements FormatterAdapter {
     if (options.signal?.aborted) {
       return { ...result, success: false, errors: [{ file, message: "google-java-format execution cancelled." }] };
     }
-    const outcome = await runProcess(this.executable, [...this.prefixArgs, ["--offset", String(range.startOffset), "--length", String(range.endOffset - range.startOffset), "--replace", file]], options);
+    const outcome = await runProcess(this.executable, [...this.prefixArgs, "--offset", String(range.startOffset), "--length", String(range.endOffset - range.startOffset), "--replace", file], options);
     if (outcome.aborted) {
       result.success = false; result.errors.push({ file, message: "google-java-format execution cancelled." });
     } else if (outcome.timedOut) {
       result.success = false; result.errors.push({ file, message: `google-java-format timed out after ${options.timeoutMs ?? 30_000} ms.`, code: "TIMEOUT" });
     } else if (outcome.code !== 0) {
       result.success = false;
-      const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\\n");
+      const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n");
       result.errors.push({ file, message: details || `google-java-format exited with code ${outcome.code}.`, code: outcome.code ?? undefined });
     } else {
       result.formattedFiles.push(file);
