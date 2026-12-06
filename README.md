@@ -79,12 +79,16 @@ Install only the plugin(s) used by your project. External formatter processes us
 
 ```bash
 ucf list
+ucf languages
+ucf config
+ucf config validate
 ucf scan .
 ucf format .
 ucf check .
+ucf check . --json
 ```
 
-## Design principles
+Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. The `check --diff` option is not yet available because adapters still need a shared diff result contract.\n\n## Design principles
 
 1. UCF orchestrates formatters; it does not replace them.
 2. Formatter execution is explicit and configurable.
