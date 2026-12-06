@@ -24,7 +24,7 @@ export class RuffAdapter implements FormatterAdapter {
         result.errors.push({ file, message: "Ruff execution cancelled." });
         break;
       }
-      const args = checkOnly ? ["format", "--check", file] : ["format", file];
+      const args = checkOnly ? ["format", "--check", "--diff", file] : ["format", file];
       const outcome = await runProcess("ruff", args, options);
       if (outcome.aborted) {
         result.success = false;
@@ -39,6 +39,7 @@ export class RuffAdapter implements FormatterAdapter {
       if (checkOnly && outcome.code === 1) {
         result.success = false;
         result.formattedFiles.push(file);
+        if (outcome.stdout.trim()) result.diffs = [...(result.diffs ?? []), { file, diff: outcome.stdout }];
         continue;
       }
       if (outcome.code !== 0) {
