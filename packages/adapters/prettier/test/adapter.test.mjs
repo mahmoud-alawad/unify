@@ -53,6 +53,8 @@ test("check reports files that Prettier would change without writing them", asyn
   const result = await f.adapter.check([file], { cwd: f.cwd, mode: "check" });
   assert.equal(result.success, false);
   assert.deepEqual(result.formattedFiles, [file]);
+  assert.match(result.diffs?.[0]?.diff ?? "", /-const answer = 42;   /);
+  assert.match(result.diffs?.[0]?.diff ?? "", /\+const answer = 42;/);
   assert.equal(await readFile(file, "utf8"), "const answer = 42;   ");
 });
 
