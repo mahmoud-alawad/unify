@@ -1,0 +1,49 @@
+import { readFile } from "node:fs/promises";
+import { createUnifiedDiff, runProcess, type FormatterAdapter, type FormatOptions, type FormatResult } from "@ucf/core";
+
+export class JavaAdapter implements FormatterAdapter {
+  readonly name = "google-java-format";
+  readonly languages = ["java"] as const;
+  readonly extensions = [".java"] as const;
+  constructor(private readonly executable = "google-java-format", private readonly prefixArgs: readonly string[] = []) {}
+
+  async isAvailable(cwd: string): Promise<boolean> {
+    return (await runProcess(this.executable, [...this.prefixArgs, "--version"], { cwd, timeoutMs: 5_000 })).code === 0;
+  }
+  async getVersion(cwd: string): Promise<string | null> {
+    const result = await runProcess(this.executable, [...this.prefixArgs, "--version"], { cwd, timeoutMs: 5_000 });
+    return result.code === 0 ? (result.stdout || result.stderr).trim() || null : null;
+  }
+  async supportsFile(file: string): Promise<boolean> { return file.toLowerCase().endsWith(".java"); }
+  async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, false); }
+  async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, true); }
+
+  private async run(files: readonly string[], options: FormatOptions, checkOnly: boolean): Promise<FormatResult> {
+    const result: FormatResult = { success: true, formattedFiles: [], unchangedFiles: [], errors: [] };
+    for (const file of files) {
+      if (options.signal?.aborted) { result.success = false; result.errors.push({ file, message: "google-java-format execution cancelled." }); break; }
+      const original = checkOnly ? await readFile(file, "utf8").catch((error: unknown) => {
+        result.success = false; result.errors.push({ file, message: error instanceof Error ? error.message : String(error) }); return null;
+      }) : null;
+      if (checkOnly && original === null) continue;
+      const args = checkOnly ? [file] : ["--replace", file];
+      const outcome = await runProcess(this.executable, [...this.prefixArgs, ...args], options);
+      if (outcome.aborted) { result.success = false; result.errors.push({ file, message: "google-java-format execution cancelled." }); break; }
+      if (outcome.timedOut) { result.success = false; result.errors.push({ file, message: `google-java-format timed out after ${options.timeoutMs ?? 30_000} ms.`, code: "TIMEOUT" }); continue; }
+      if (outcome.code !== 0) {
+        result.success = false;
+        const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n");
+        result.errors.push({ file, message: details || `google-java-format exited with code ${outcome.code}.`, code: outcome.code ?? undefined });
+        continue;
+      }
+      if (!checkOnly) { result.formattedFiles.push(file); continue; }
+      if (outcome.stdout === original) result.unchangedFiles.push(file);
+      else {
+        result.success = false; result.formattedFiles.push(file);
+        const diff = createUnifiedDiff(file, original!, outcome.stdout);
+        if (diff) result.diffs = [...(result.diffs ?? []), { file, diff }];
+      }
+    }
+    return result;
+  }
+}
