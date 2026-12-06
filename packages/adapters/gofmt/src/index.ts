@@ -10,6 +10,10 @@ export class GofmtAdapter implements FormatterAdapter {
     const outcome = await runProcess("gofmt", ["-h"], { cwd, timeoutMs: 5_000 });
     return outcome.code === 0 || (outcome.code === 2 && /usage:\s*gofmt/i.test(outcome.stderr + outcome.stdout));
   }
+  async getVersion(cwd: string): Promise<string | null> {
+    const result = await runProcess("go", ["version"], { cwd, timeoutMs: 5_000 });
+    return result.code === 0 ? (result.stdout || result.stderr).trim() || null : null;
+  }
   async supportsFile(file: string, _cwd: string): Promise<boolean> { return file.toLowerCase().endsWith(".go"); }
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, false); }
   async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, true); }
