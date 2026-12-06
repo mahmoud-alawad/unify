@@ -1,6 +1,6 @@
 import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { createUnifiedDiff, runProcess, type FormatterAdapter, type FormatOptions, type FormatResult } from "@ucf/core";
+import { createUnifiedDiff, runProcess, type FormatterAdapter, type FormatterRange, type FormatOptions, type FormatResult } from "@ucf/core";
 
 export class KotlinAdapter implements FormatterAdapter {
   readonly name = "ktfmt";
@@ -13,6 +13,29 @@ export class KotlinAdapter implements FormatterAdapter {
     const lower = file.toLowerCase();
     return lower.endsWith(".kt") || lower.endsWith(".kts");
   }
+  async formatRange(file: string, range: FormatterRange, options: FormatOptions): Promise<FormatResult> {
+    const result: FormatResult = { success: true, formattedFiles: [], unchangedFiles: [], errors: [] };
+    if (range.startOffset < 0 || range.endOffset < range.startOffset) {
+      return { ...result, success: false, errors: [{ file, message: "Invalid formatting range." }] };
+    }
+    if (options.signal?.aborted) {
+      return { ...result, success: false, errors: [{ file, message: "ktfmt execution cancelled." }] };
+    }
+    const outcome = await runProcess(this.executable, [...this.prefixArgs, ["--offset", String(range.startOffset), "--length", String(range.endOffset - range.startOffset), file]], options);
+    if (outcome.aborted) {
+      result.success = false; result.errors.push({ file, message: "ktfmt execution cancelled." });
+    } else if (outcome.timedOut) {
+      result.success = false; result.errors.push({ file, message: `ktfmt timed out after ${options.timeoutMs ?? 30_000} ms.`, code: "TIMEOUT" });
+    } else if (outcome.code !== 0) {
+      result.success = false;
+      const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\\n");
+      result.errors.push({ file, message: details || `ktfmt exited with code ${outcome.code}.`, code: outcome.code ?? undefined });
+    } else {
+      result.formattedFiles.push(file);
+    }
+    return result;
+  }
+
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, false); }
   async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, true); }
 
