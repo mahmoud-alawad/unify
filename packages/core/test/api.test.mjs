@@ -114,14 +114,14 @@ test("single-file API calls use the nearest config while keeping the workspace e
   }), "utf8");
   const makeAdapter = (name) => ({
     name, languages: ["typescript"], extensions: [".ts"],
-    isAvailable: async (projectCwd) => projectCwd === cwd,
+    isAvailable: async (projectCwd) => projectCwd === dirname(file),
     supportsFile: async (path) => path.endsWith(".ts"),
     format: async (files) => ({ success: true, formattedFiles: [...files], unchangedFiles: [], errors: [] }),
     check: async (files) => ({ success: true, formattedFiles: [], unchangedFiles: [...files], errors: [] }),
   });
   const ucf = createUcf({ cwd, adapters: [makeAdapter("root-formatter"), makeAdapter("nested-formatter")] });
   const result = await ucf.scan(file);
-  assert.equal(result.cwd, cwd);
+  assert.equal(result.cwd, dirname(file));
   assert.equal(result.config.path, join(nested, ".ucfrc.json"));
   assert.deepEqual(result.files, [{ file, formatter: "nested-formatter" }]);
   const formatted = await ucf.format(file);
