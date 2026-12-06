@@ -52,15 +52,19 @@ function output(value: unknown, json: boolean): void {
   else console.log(value);
 }
 
-function reportResult(command: "format" | "check", result: FormatResult, json: boolean): void {
+function reportResult(command: "format" | "check", result: FormatResult, json: boolean, showDiff = false): void {
   if (json) {
-    output({ command, success: result.success, formattedFiles: result.formattedFiles, unchangedFiles: result.unchangedFiles, errors: result.errors }, true);
+    output({ command, success: result.success, formattedFiles: result.formattedFiles, unchangedFiles: result.unchangedFiles, errors: result.errors, ...(showDiff ? { diffs: result.diffs ?? [] } : {}) }, true);
     return;
   }
   if (command === "format") console.log(`Formatted ${result.formattedFiles.length} file(s); ${result.unchangedFiles.length} unchanged.`);
   else if (result.success) console.log(`All ${result.unchangedFiles.length} file(s) are formatted.`);
   else console.error(`Needs formatting: ${result.formattedFiles.length} file(s).`);
   for (const error of result.errors) console.error(`${error.file ? error.file + ": " : ""}${error.message}`);
+  if (showDiff) {
+    if (result.diffs?.length) for (const item of result.diffs) process.stdout.write(item.diff.endsWith("\\n") ? item.diff : item.diff + "\\n");
+    else if (result.formattedFiles.length) console.error("One or more adapters reported files needing formatting but did not provide diff text.");
+  }
 }
 
 async function main(): Promise<void> {
@@ -188,7 +192,7 @@ async function main(): Promise<void> {
     }
 
     const result = await runFormatters(resolved.byAdapter, { cwd, mode: command === "format" ? "write" : "check" }, resolved.issues);
-    reportResult(command, result, json);
+    reportResult(command, result, json, command === "check" && args.includes("--diff"));
     if (!result.success) process.exitCode = 1;
     return;
   }
