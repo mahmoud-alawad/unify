@@ -19,7 +19,7 @@ async function fixture(t) {
   return { cwd, adapter: new RubyAdapter(process.execPath, [mock]) };
 }
 
-test("Rufo adapter detects Ruby files and reports version", async (t) => {
+test("Rufo adapter detects Ruby files and availability", async (t) => {
   const f = await fixture(t);
   assert.equal(await f.adapter.supportsFile("lib/a.rb"), true);
   assert.equal(await f.adapter.supportsFile("Rakefile"), false);
