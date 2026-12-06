@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const cli = resolve("dist/index.js");
@@ -18,7 +18,7 @@ test("CLI scans a multi-language workspace with ignored paths and spaces", async
   ];
   for (const [relative, content] of files) {
     const file = join(cwd, relative);
-    await mkdir(join(file, ".."), { recursive: true });
+    await mkdir(dirname(file), { recursive: true });
     await writeFile(file, content, "utf8");
   }
   await mkdir(join(cwd, "generated"), { recursive: true });
