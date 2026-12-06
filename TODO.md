@@ -83,7 +83,7 @@ Test CLI multi-linguaggio e documentazione sono stati aggiunti. Build/typecheck/
 - [x] Definire la matrice OS/Node e la checklist di validazione manuale in `docs/testing.md` (le celle non eseguite sono esplicitamente marcate pending).
 - [ ] Eseguire typecheck, build e test dell'intero monorepo.
 - [x] Aggiungere test end-to-end CLI su progetto multi-linguaggio con file ignorati e percorsi con spazi; esecuzione ancora da verificare.
-- [ ] Verificare installazione e utilizzo da workspace pnpm e da progetti esterni.
+- [ ] Verificare installazione/link e utilizzo da workspace pnpm e da progetti esterni; è stato aggiunto un test E2E che invoca la CLI da un package del workspace, ma l'installazione esterna resta da eseguire.
 - [ ] Verificare packaging e pubblicazione dei package, senza pubblicare release finché non approvato.
 - [x] Documentare architettura, configurazione, adapter, troubleshooting, test e sviluppo di nuovi adapter in `docs/`.
 - [x] Aggiornare README, esempi CLI, API, adapter e VS Code in base alle funzionalità implementate.
