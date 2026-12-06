@@ -33,7 +33,7 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
       return {
         ...result,
         success: false,
-        errors: [{ message: 'Could not find the project PHP-CS-Fixer executable. Install it with "composer require --dev friendsofphp/php-cs-fixer".' }],
+        errors: [{ message: 'Could not start PHP-CS-Fixer because its project executable is missing. Install it with "composer require --dev friendsofphp/php-cs-fixer".' }],
       };
     }
 
