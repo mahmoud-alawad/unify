@@ -45,7 +45,7 @@ test("ktfmt check uses a temporary copy and format writes the target", async (t)
 test("ktfmt supports range formatting through source offsets", async (t) => {
   const f = await fixture(t);
   const file = join(f.cwd, "RangeMain.kt");
-  await writeFile(file, "fun  main() {}\\n", "utf8");
+  await writeFile(file, "fun  main() {}\n", "utf8");
   const result = await f.adapter.formatRange(file, { startOffset: 0, endOffset: 10 }, {
     cwd: f.cwd, mode: "write",
   });
