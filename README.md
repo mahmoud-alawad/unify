@@ -16,7 +16,7 @@ UCF is a language-agnostic formatting orchestrator. It detects files, resolves a
 
 ## Status
 
-Early development. Bundled adapters currently include Prettier (dynamic parser discovery), PHP-CS-Fixer (Composer-local PHP formatting), rustfmt (Rust toolchain), gofmt (Go toolchain), and Ruff (Python formatter). SVG, Twig, and Laravel Blade can be enabled with optional Prettier plugins.
+Early development. Bundled adapters currently include Prettier (dynamic parser discovery), PHP-CS-Fixer (Composer-local PHP formatting), rustfmt (Rust toolchain), gofmt (Go toolchain), and Ruff (Python formatter), and clang-format (C/C++). SVG, Twig, and Laravel Blade can be enabled with optional Prettier plugins.
 
 ## Quick start
 
@@ -39,6 +39,7 @@ pnpm --filter @ucf/cli dev -- format .
 - `packages/adapters/rustfmt` — Rust formatting through the active Rust toolchain.
 - `packages/adapters/gofmt` — Go formatting through the Go toolchain.
 - `packages/adapters/ruff` — Python formatting through Ruff.
+- `packages/adapters/clang-format` — C and C++ formatting through clang-format.
 
 ## Configuration
 
@@ -59,7 +60,9 @@ Create `.ucfrc.json` in the project root. UCF loads the nearest config while wal
     "php": { "formatter": "php-cs-fixer" },
     "rust": { "formatter": "rustfmt" },
     "go": { "formatter": "gofmt" },
-    "python": { "formatter": "ruff" }
+    "python": { "formatter": "ruff" },
+    "c": { "formatter": "clang-format" },
+    "cpp": { "formatter": "clang-format" }
   },
   "ignore": ["node_modules/**", "vendor/**", "dist/**"]
 }
@@ -73,7 +76,7 @@ SVG, Twig, and Laravel Blade use optional Prettier plugins. The XML plugin handl
 pnpm add -D @prettier/plugin-xml @zackad/prettier-plugin-twig @shufo/prettier-plugin-blade
 ```
 
-Install only the plugin(s) used by your project. External formatter processes use a 30-second default timeout (configurable through the Core runner API) and can be cancelled with an `AbortSignal`. Prettier runs in-process, so its timeout limits how long UCF waits for a formatting operation but cannot forcibly terminate JavaScript work already running. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. On Windows, the adapter invokes the Composer-installed PHP proxy through `php`, so both PHP and the project-local Composer dependency must be available. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. For Python, install Ruff in your environment (for example, `python -m pip install ruff`) and ensure `ruff` is on your `PATH`. UCF never installs formatter tools or plugins automatically during normal formatting. The explicit `ucf install <tool>` command currently supports project-local Prettier and Composer-local PHP-CS-Fixer, asks for confirmation, and accepts `--yes` only as an explicit approval. Other tools must currently be installed through their native package managers. Each adapter uses the project's local formatter and native configuration.
+Install only the plugin(s) used by your project. External formatter processes use a 30-second default timeout (configurable through the Core runner API) and can be cancelled with an `AbortSignal`. Prettier runs in-process, so its timeout limits how long UCF waits for a formatting operation but cannot forcibly terminate JavaScript work already running. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. On Windows, the adapter invokes the Composer-installed PHP proxy through `php`, so both PHP and the project-local Composer dependency must be available. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. For C and C++, install clang-format and ensure `clang-format` is on your `PATH`. For Python, install Ruff in your environment (for example, `python -m pip install ruff`) and ensure `ruff` is on your `PATH`. UCF never installs formatter tools or plugins automatically during normal formatting. The explicit `ucf install <tool>` command currently supports project-local Prettier and Composer-local PHP-CS-Fixer, asks for confirmation, and accepts `--yes` only as an explicit approval. Other tools must currently be installed through their native package managers. Each adapter uses the project's local formatter and native configuration.
 
 ## CLI
 
