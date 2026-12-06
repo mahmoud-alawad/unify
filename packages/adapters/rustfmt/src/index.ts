@@ -1,5 +1,5 @@
-import type { FormatterAdapter, FormatOptions, FormatResult } from "@ucf/core";
-import { runProcess } from "@ucf/core";
+import { readFile } from "node:fs/promises";
+import { createUnifiedDiff, runProcess, type FormatterAdapter, type FormatOptions, type FormatResult } from "@ucf/core";
 
 export class RustfmtAdapter implements FormatterAdapter {
   readonly name = "rustfmt";
@@ -35,6 +35,14 @@ export class RustfmtAdapter implements FormatterAdapter {
       if (checkOnly && outcome.code === 1) {
         result.success = false;
         result.formattedFiles.push(file);
+        const formatted = await runProcess("rustfmt", ["--emit", "stdout", file], options);
+        if (formatted.code === 0) {
+          try {
+            const original = await readFile(file, "utf8");
+            const diff = createUnifiedDiff(file, original, formatted.stdout);
+            if (diff) result.diffs = [...(result.diffs ?? []), { file, diff }];
+          } catch { /* Preserve the check result if source text cannot be read for a diff. */ }
+        }
         continue;
       }
       if (outcome.code !== 0) {
