@@ -12,6 +12,8 @@ export interface FormatOptions {
 
 export interface FormatResult {
   success: boolean;
+  /** Unified diff text for files that would change in check mode, when supported. */
+  diffs?: Array<{ file: string; diff: string }>;
   formattedFiles: string[];
   unchangedFiles: string[];
   errors: Array<{
