@@ -9,6 +9,10 @@ export class RuffAdapter implements FormatterAdapter {
   async isAvailable(cwd: string): Promise<boolean> {
     return (await runProcess("ruff", ["--version"], { cwd, timeoutMs: 5_000 })).code === 0;
   }
+  async getVersion(cwd: string): Promise<string | null> {
+    const result = await runProcess("ruff", ["--version"], { cwd, timeoutMs: 5_000 });
+    return result.code === 0 ? (result.stdout || result.stderr).trim() || null : null;
+  }
   async supportsFile(file: string, _cwd: string): Promise<boolean> {
     const normalized = file.toLowerCase();
     return normalized.endsWith(".py") || normalized.endsWith(".pyi");
