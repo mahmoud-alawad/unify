@@ -155,7 +155,7 @@ if (!check.success) {
 await ucf.format();
 ```
 
-The API supports `scan`, `format`, and `check`, accepts a target path, and passes optional `AbortSignal` and timeout settings through to the Core runner.
+The API supports `scan`, `format`, and `check`, accepts a target path, and passes optional `AbortSignal`, timeout, concurrency, and progress callback settings through to the Core runner.
 ## License
 
 MIT
