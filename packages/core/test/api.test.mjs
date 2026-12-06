@@ -51,3 +51,51 @@ test("high-level API surfaces unknown formatter configuration as an issue", asyn
   const result = await f.ucf.scan();
   assert.equal(result.issues[0].code, "UNKNOWN_FORMATTER");
 });
+
+
+test("API resolves a multi-language workspace, ignores configured paths, and handles spaces and empty files", async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), "ucf api multi language "));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const files = [
+    join(cwd, "src", "empty file.ts"),
+    join(cwd, "scripts", "main.py"),
+    join(cwd, "db", "query.sql"),
+  ];
+  for (const file of files) {
+    const { mkdir } = await import("node:fs/promises");
+    await mkdir(join(file, ".."), { recursive: true });
+    await writeFile(file, "", "utf8");
+  }
+  const ignored = join(cwd, "generated", "skip.sql");
+  const { mkdir } = await import("node:fs/promises");
+  await mkdir(join(cwd, "generated"), { recursive: true });
+  await writeFile(ignored, "select 1", "utf8");
+  await writeFile(join(cwd, ".ucfrc.json"), JSON.stringify({
+    languages: {
+      typescript: { formatter: "test-ts" },
+      python: { formatter: "test-python" },
+      sql: { formatter: "test-sql" },
+    },
+    ignore: ["generated/**"],
+  }), "utf8");
+  const makeAdapter = (name, extension) => ({
+    name, languages: [], extensions: [extension],
+    isAvailable: async () => true,
+    supportsFile: async (file) => file.toLowerCase().endsWith(extension),
+    format: async (items) => ({ success: true, formattedFiles: [...items], unchangedFiles: [], errors: [] }),
+    check: async (items) => ({ success: true, formattedFiles: [], unchangedFiles: [...items], errors: [] }),
+  });
+  const ucf = createUcf({
+    cwd,
+    adapters: [
+      makeAdapter("test-ts", ".ts"),
+      makeAdapter("test-python", ".py"),
+      makeAdapter("test-sql", ".sql"),
+    ],
+  });
+  const result = await ucf.scan();
+  assert.equal(result.files.length, 3);
+  assert.deepEqual(result.files.map((item) => item.formatter).sort(), ["test-python", "test-sql", "test-ts"]);
+  assert.ok(result.files.some((item) => item.file === files[0]));
+  assert.ok(!result.files.some((item) => item.file === ignored));
+});
