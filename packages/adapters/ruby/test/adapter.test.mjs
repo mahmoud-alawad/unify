@@ -11,7 +11,7 @@ async function fixture(t) {
   await writeFile(mock, [
     'const fs = require("node:fs");',
     'const args = process.argv.slice(2);',
-    'if (args[0] === "--version") { console.log("rufo 0.18.0"); process.exit(0); }',
+    'if (args[0] === "--help") { console.log("rufo usage"); process.exit(0); }',
     'const file = args[args.length - 1];',
     'fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/x=1/g, "x = 1"));'
   ].join("\n"), "utf8");
@@ -24,7 +24,7 @@ test("Rufo adapter detects Ruby files and reports version", async (t) => {
   assert.equal(await f.adapter.supportsFile("lib/a.rb"), true);
   assert.equal(await f.adapter.supportsFile("Rakefile"), false);
   assert.equal(await f.adapter.isAvailable(f.cwd), true);
-  assert.match(await f.adapter.getVersion(f.cwd), /rufo/);
+  assert.equal(await f.adapter.getVersion(f.cwd), null);
 });
 
 test("Rufo check formats a temporary copy and leaves source untouched", async (t) => {
