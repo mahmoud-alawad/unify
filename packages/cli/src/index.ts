@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { extname, dirname, resolve } from "node:path";
-import { stat, access } from "node:fs/promises";
+import { stat, access, readFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import {
@@ -155,9 +155,12 @@ async function main(): Promise<void> {
     let description: string;
     if (requested === "prettier") {
       const exists = async (path: string) => access(resolve(path)).then(() => true, () => false);
-      if (await exists("pnpm-lock.yaml")) { executable = "pnpm"; installArgs = ["add", "-D", "prettier"]; }
-      else if (await exists("yarn.lock")) { executable = "yarn"; installArgs = ["add", "--dev", "prettier"]; }
-      else if (await exists("bun.lock") || await exists("bun.lockb")) { executable = "bun"; installArgs = ["add", "--dev", "prettier"]; }
+      const packageManager = await readFile(resolve("package.json"), "utf8")
+        .then((source) => (JSON.parse(source) as { packageManager?: string }).packageManager ?? "")
+        .catch(() => "");
+      if (packageManager.startsWith("pnpm@") || await exists("pnpm-lock.yaml")) { executable = "pnpm"; installArgs = ["add", "-D", "prettier"]; }
+      else if (packageManager.startsWith("yarn@") || await exists("yarn.lock")) { executable = "yarn"; installArgs = ["add", "--dev", "prettier"]; }
+      else if (packageManager.startsWith("bun@") || await exists("bun.lock") || await exists("bun.lockb")) { executable = "bun"; installArgs = ["add", "--dev", "prettier"]; }
       else { executable = "npm"; installArgs = ["install", "--save-dev", "prettier"]; }
       description = `Install Prettier as a project development dependency using ${executable}.`;
     } else if (requested === "php-cs-fixer") {
