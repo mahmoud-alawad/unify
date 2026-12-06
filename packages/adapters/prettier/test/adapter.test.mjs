@@ -75,7 +75,7 @@ test("formats a source range through Prettier's range options", async (t) => {
   });
   const file = join(f.cwd, "app.ts");
   await writeFile(file, "const first = 1; const second = 2;", "utf8");
-  const result = await f.adapter.formatRange(file, { startOffset: 0, endOffset: 17 }, {
+  const result = await f.adapter.formatRange(file, { startOffset: 0, endOffset: 16 }, {
     cwd: f.cwd, mode: "write",
   });
   assert.equal(result.success, true);
