@@ -16,7 +16,7 @@ UCF requires Node.js 20 or newer. The matrix below is the intended manual releas
 
 ## Automated checks
 
-From the repository root:
+From the repository root. Build first: package test scripts assume the compiled workspace packages are present, allowing the recursive test run to execute without racing multiple package builds.
 
 ```bash
 pnpm install
