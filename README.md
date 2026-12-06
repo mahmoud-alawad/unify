@@ -104,7 +104,7 @@ ucf install prettier
 ucf install php-cs-fixer
 ```
 
-`ucf doctor` reports the active configuration status, configured and missing formatters, detected formatter versions, and optional Prettier plugins. Use `ucf doctor --json` for machine-readable diagnostics. Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. `ucf check --diff` displays formatter differences without modifying files; `--diff --json` includes them in the JSON response.
+`ucf doctor` reports the active configuration status, configured and missing formatters, detected formatter versions, and optional Prettier plugins. Use `ucf doctor --json` for machine-readable diagnostics. Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. `ucf check --diff` displays formatter differences without modifying files; `--diff --json` includes them in the JSON response. Use `--concurrency N` (1–32) to run independent adapter groups concurrently and `--progress` to write progress events to stderr. Concurrency defaults to 1.
 
 ## Visual Studio Code
 
@@ -120,7 +120,7 @@ pnpm --filter ucf-vscode package
 
 The extension writes the editor buffer to a short-lived temporary file beside the document, formats that temporary file, and returns a VS Code edit. It does not ask an adapter to modify the original document on disk. Range formatting is exposed only for adapters that implement the optional range capability; Prettier currently provides it.
 
-## Design principles
+See [the architecture guide](docs/architecture.md), [adapter reference](docs/adapters.md), [troubleshooting guide](docs/troubleshooting.md), and [testing matrix](docs/testing.md) for implementation details and validation steps.\n\n## Design principles
 
 1. UCF orchestrates formatters; it does not replace them.
 2. Formatter execution is explicit and configurable.
