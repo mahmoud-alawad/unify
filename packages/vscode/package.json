@@ -41,7 +41,7 @@
   "scripts": {
     "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "vscode:prepublish": "pnpm build",
+    "vscode:prepublish": "pnpm --filter @ucf/core build && pnpm --filter @ucf/adapter-prettier build && pnpm --filter @ucf/adapter-php-cs-fixer build && pnpm --filter @ucf/adapter-rustfmt build && pnpm --filter @ucf/adapter-gofmt build && pnpm --filter @ucf/adapter-ruff build && pnpm --filter @ucf/adapter-clang-format build && pnpm --filter @ucf/adapter-java build && pnpm --filter @ucf/adapter-ruby build && pnpm --filter @ucf/adapter-sql build && pnpm --filter @ucf/adapter-kotlin build && pnpm build",
     "package": "vsce package",
     "clean": "rm -rf dist"
   },
