@@ -35,7 +35,7 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 - [x] Aggiungere output strutturato iniziale `--json` per list, languages, config, doctor, init, scan, format e check.
 - [x] Implementare `ucf languages` usando le capacità dichiarate dagli adapter.
 - [x] Implementare `ucf config` per ispezionare e validare la configurazione.
-- [ ] Progettare e implementare `ucf install`, mantenendo esplicito il consenso dell'utente prima di installare tool.
+- [x] Implementare `ucf install` per Prettier e PHP-CS-Fixer con conferma interattiva e opt-in esplicito `--yes`; gli altri tool mostrano istruzioni senza installazione automatica.
 - [ ] Migliorare `ucf doctor` con diagnostica per configurazione, adapter, versioni e dipendenze mancanti.
 - [ ] Valutare esecuzione parallela controllata e reporting del progresso.
 
