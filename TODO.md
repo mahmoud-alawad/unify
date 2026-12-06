@@ -67,7 +67,7 @@ Checklist minima per un adapter: dichiarare linguaggi/estensioni o discovery din
 
 Il package, i provider, la diagnostica, la status bar, il riuso del Core e la capability range Prettier sono implementati. Restano da eseguire build, packaging VSIX e smoke test nell'Extension Development Host su un ambiente locale.
 
-- [x] Creare `packages/vscode` come package separato, con Core e adapter riutilizzati e bundle VSIX.
+- [x] Creare `packages/vscode` come package separato, con Core e adapter riutilizzati e build bundle VSIX configurata.
 - [x] Implementare `DocumentFormattingEditProvider` usando buffer temporanei e `TextEdit`, senza passare il file originale in modalità write.
 - [x] Integrare il provider con il normale flusso VS Code `editor.formatOnSave`.
 - [x] Aggiungere capability opzionale `formatRange` e provider range; Prettier implementa il supporto nativo.
