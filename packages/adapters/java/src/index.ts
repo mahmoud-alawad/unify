@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { createUnifiedDiff, runProcess, type FormatterAdapter, type FormatOptions, type FormatResult } from "@ucf/core";
+import { createUnifiedDiff, runProcess, type FormatterAdapter, type FormatterRange, type FormatOptions, type FormatResult } from "@ucf/core";
 
 export class JavaAdapter implements FormatterAdapter {
   readonly name = "google-java-format";
@@ -15,6 +15,29 @@ export class JavaAdapter implements FormatterAdapter {
     return result.code === 0 ? (result.stdout || result.stderr).trim() || null : null;
   }
   async supportsFile(file: string): Promise<boolean> { return file.toLowerCase().endsWith(".java"); }
+  async formatRange(file: string, range: FormatterRange, options: FormatOptions): Promise<FormatResult> {
+    const result: FormatResult = { success: true, formattedFiles: [], unchangedFiles: [], errors: [] };
+    if (range.startOffset < 0 || range.endOffset < range.startOffset) {
+      return { ...result, success: false, errors: [{ file, message: "Invalid formatting range." }] };
+    }
+    if (options.signal?.aborted) {
+      return { ...result, success: false, errors: [{ file, message: "google-java-format execution cancelled." }] };
+    }
+    const outcome = await runProcess(this.executable, [...this.prefixArgs, ["--offset", String(range.startOffset), "--length", String(range.endOffset - range.startOffset), "--replace", file]], options);
+    if (outcome.aborted) {
+      result.success = false; result.errors.push({ file, message: "google-java-format execution cancelled." });
+    } else if (outcome.timedOut) {
+      result.success = false; result.errors.push({ file, message: `google-java-format timed out after ${options.timeoutMs ?? 30_000} ms.`, code: "TIMEOUT" });
+    } else if (outcome.code !== 0) {
+      result.success = false;
+      const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\\n");
+      result.errors.push({ file, message: details || `google-java-format exited with code ${outcome.code}.`, code: outcome.code ?? undefined });
+    } else {
+      result.formattedFiles.push(file);
+    }
+    return result;
+  }
+
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, false); }
   async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> { return this.run(files, options, true); }
 
