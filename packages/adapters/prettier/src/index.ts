@@ -8,6 +8,7 @@ type PrettierApi = {
   format(source: string, options: Record<string, unknown>): Promise<string>;
   resolveConfig?(filePath: string, options?: Record<string, unknown>): Promise<Record<string, unknown> | null>;
   getFileInfo(filePath: string, options?: Record<string, unknown>): Promise<{ inferredParser: string | null; ignored: boolean }>;
+  version?: string;
 };
 
 function assertNotAborted(signal?: AbortSignal): void {
@@ -71,6 +72,10 @@ export class PrettierAdapter implements FormatterAdapter {
     } catch {
       return false;
     }
+  }
+
+  async getVersion(cwd: string): Promise<string | null> {
+    try { return (await this.loadPrettier(cwd)).version ?? null; } catch { return null; }
   }
 
   private async loadPrettier(cwd: string): Promise<PrettierApi> {
