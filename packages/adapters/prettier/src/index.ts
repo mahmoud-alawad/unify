@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { FormatterAdapter, FormatOptions, FormatResult } from "@ucf/core";
+import { createUnifiedDiff, type FormatterAdapter, type FormatOptions, type FormatResult } from "@ucf/core";
 
 type PrettierApi = {
   format(source: string, options: Record<string, unknown>): Promise<string>;
@@ -163,6 +163,8 @@ export class PrettierAdapter implements FormatterAdapter {
         } else {
           result.formattedFiles.push(file);
           result.success = false;
+          const diff = createUnifiedDiff(file, source, output);
+          if (diff) result.diffs = [...(result.diffs ?? []), { file, diff }];
         }
       } catch (error) {
         result.success = false;
