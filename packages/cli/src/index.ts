@@ -13,6 +13,10 @@ import { RustfmtAdapter } from "@ucf/adapter-rustfmt";
 import { GofmtAdapter } from "@ucf/adapter-gofmt";
 import { RuffAdapter } from "@ucf/adapter-ruff";
 import { ClangFormatAdapter } from "@ucf/adapter-clang-format";
+import { JavaAdapter } from "@ucf/adapter-java";
+import { RubyAdapter } from "@ucf/adapter-ruby";
+import { SqlAdapter } from "@ucf/adapter-sql";
+import { KotlinAdapter } from "@ucf/adapter-kotlin";
 
 const VERSION = "0.1.0";
 
@@ -98,7 +102,11 @@ async function main(): Promise<void> {
   const gofmt = new GofmtAdapter();
   const ruff = new RuffAdapter();
   const clangFormat = new ClangFormatAdapter();
-  for (const adapter of [prettier, phpCsFixer, rustfmt, gofmt, ruff, clangFormat]) registry.register(adapter);
+  const java = new JavaAdapter();
+  const ruby = new RubyAdapter();
+  const sql = new SqlAdapter();
+  const kotlin = new KotlinAdapter();
+  for (const adapter of [prettier, phpCsFixer, rustfmt, gofmt, ruff, clangFormat, java, ruby, sql, kotlin]) registry.register(adapter);
   const adapters = registry.list();
 
   if (command === "list") {
@@ -274,7 +282,9 @@ async function main(): Promise<void> {
         blade: { formatter: "prettier" }, php: { formatter: "php-cs-fixer" },
         rust: { formatter: "rustfmt" }, go: { formatter: "gofmt" },
         python: { formatter: "ruff" }, c: { formatter: "clang-format" },
-        cpp: { formatter: "clang-format" },
+        cpp: { formatter: "clang-format" }, java: { formatter: "google-java-format" },
+        ruby: { formatter: "rufo" }, sql: { formatter: "sqlfluff" },
+        kotlin: { formatter: "ktfmt" },
       },
       ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"],
     };
