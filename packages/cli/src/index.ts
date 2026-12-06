@@ -32,7 +32,7 @@ Commands:
   --help            Show this help
 
 Options:
-  --json            Print machine-readable JSON output
+  --diff            Show formatting differences (check only)\n  --json            Print machine-readable JSON output
 `);
 }
 
