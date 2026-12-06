@@ -37,6 +37,7 @@ export class GofmtAdapter implements FormatterAdapter {
         if (checkOnly && outcome.stdout.trim()) {
           result.success = false;
           result.formattedFiles.push(file);
+          result.diffs = [...(result.diffs ?? []), { file, diff: outcome.stdout }];
         } else (checkOnly ? result.unchangedFiles : result.formattedFiles).push(file);
         continue;
       }
