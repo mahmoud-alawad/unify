@@ -42,8 +42,10 @@ Questo documento raccoglie i prossimi sette step di sviluppo del progetto Univer
 
 ## 4. Espansione degli adapter
 
-- [ ] Definire una checklist di conformità e test condivisi per ogni nuovo adapter.
-- [ ] Valutare e aggiungere `clang-format` per C, C++ e altri linguaggi supportati.
+Checklist minima per un adapter: dichiarare linguaggi/estensioni o discovery dinamica; implementare `isAvailable` e, quando possibile, `getVersion`; supportare `format` e `check`; riportare file e codici di errore; gestire timeout e `AbortSignal`; passare i percorsi come argomenti separati senza shell; produrre diff in modalità check quando possibile; testare file vuoti, percorsi con spazi, tool mancante e comportamento Windows/POSIX.
+
+- [x] Definire la checklist iniziale di conformità per ogni nuovo adapter (capability detection, version, availability, format/check, diff, timeout/cancellation, safe argv, missing-tool errors, Windows tests).
+- [x] Aggiungere `clang-format` per C e C++ con format/check, diff, versione e test mock (test POSIX-only; validazione Windows ancora da completare).
 - [ ] Valutare adapter per Java.
 - [ ] Valutare adapter per Ruby.
 - [ ] Valutare adapter per SQL.
