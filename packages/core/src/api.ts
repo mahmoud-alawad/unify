@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { stat } from "node:fs/promises";
 import { loadConfig, type LoadedConfig } from "./config.js";
 import { resolveFiles, type ResolutionIssue } from "./resolver.js";
@@ -50,9 +50,9 @@ export class Ucf {
     const absolute = resolve(this.cwd, target);
     const info = await stat(absolute);
     const cwd = info.isDirectory() ? absolute : this.cwd;
-    const configSearchCwd = info.isDirectory() ? absolute : resolve(absolute, "..");
+    const configSearchCwd = info.isDirectory() ? absolute : dirname(absolute);
     const config = await loadConfig({ cwd: configSearchCwd, configPath: this.configPath });
-    const configRoot = config.path ? resolve(config.path, "..") : this.cwd;
+    const configRoot = config.path ? dirname(config.path) : this.cwd;
     const candidates = info.isDirectory()
       ? await scanFiles({ cwd: absolute, ignore: config.config.ignore })
       : (isIgnoredPath(absolute, { cwd: configRoot, ignore: config.config.ignore }) ? [] : [absolute]);
