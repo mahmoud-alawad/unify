@@ -50,10 +50,12 @@ export class Ucf {
     const absolute = resolve(this.cwd, target);
     const info = await stat(absolute);
     const cwd = info.isDirectory() ? absolute : this.cwd;
-    const config = await loadConfig({ cwd, configPath: this.configPath });
+    const configSearchCwd = info.isDirectory() ? absolute : resolve(absolute, "..");
+    const config = await loadConfig({ cwd: configSearchCwd, configPath: this.configPath });
+    const configRoot = config.path ? resolve(config.path, "..") : this.cwd;
     const candidates = info.isDirectory()
       ? await scanFiles({ cwd: absolute, ignore: config.config.ignore })
-      : (isIgnoredPath(absolute, { cwd, ignore: config.config.ignore }) ? [] : [absolute]);
+      : (isIgnoredPath(absolute, { cwd: configRoot, ignore: config.config.ignore }) ? [] : [absolute]);
     const resolved = await resolveFiles(candidates, this.adapters, config.config, cwd);
     const files = [...resolved.byAdapter].flatMap(([adapter, adapterFiles]) =>
       adapterFiles.map((file) => ({ file, formatter: adapter.name })),
