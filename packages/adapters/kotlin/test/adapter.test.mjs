@@ -19,7 +19,7 @@ async function fixture(t) {
   return { cwd, adapter: new KotlinAdapter(process.execPath, [mock]) };
 }
 
-test("ktfmt adapter detects Kotlin files and reports version", async (t) => {
+test("ktfmt adapter detects Kotlin files and availability", async (t) => {
   const f = await fixture(t);
   assert.equal(await f.adapter.supportsFile("src/Main.kt"), true);
   assert.equal(await f.adapter.supportsFile("build.gradle.kts"), true);
