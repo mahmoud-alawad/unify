@@ -60,6 +60,15 @@ function matchesIgnore(relativePath: string, patterns: readonly string[]): boole
   });
 }
 
+/** Check a single absolute or project-relative path against the same ignore rules as scanFiles. */
+export function isIgnoredPath(file: string, options: Pick<ScanOptions, "cwd" | "ignore">): boolean {
+  const root = resolve(options.cwd);
+  const absolute = resolve(root, file);
+  const relativePath = relative(root, absolute).replaceAll("\\", "/");
+  const ignores = [...DEFAULT_IGNORES, ...(options.ignore ?? [])];
+  return matchesIgnore(relativePath, ignores);
+}
+
 /** Recursively collect files, applying basic gitignore-style patterns and extension filters. */
 export async function scanFiles(options: ScanOptions): Promise<string[]> {
   const root = resolve(options.cwd);

@@ -1,0 +1,67 @@
+{
+  "name": "ucf-vscode",
+  "displayName": "Universal Code Formatter",
+  "description": "Multi-language formatting powered by the UCF core and existing formatter tools.",
+  "version": "0.1.0",
+  "publisher": "ucf",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "Formatters"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:ucf.showDiagnostics"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "ucf.showDiagnostics",
+        "title": "UCF: Show Diagnostics"
+      },
+      {
+        "command": "ucf.formatDocument",
+        "title": "UCF: Format Document"
+      }
+    ],
+    "configuration": {
+      "title": "Universal Code Formatter",
+      "properties": {
+        "ucf.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable UCF formatting providers."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs --alias:@ucf/core=../core/src/index.ts --alias:@ucf/adapter-prettier=../adapters/prettier/src/index.ts --alias:@ucf/adapter-php-cs-fixer=../adapters/php-cs-fixer/src/index.ts --alias:@ucf/adapter-rustfmt=../adapters/rustfmt/src/index.ts --alias:@ucf/adapter-gofmt=../adapters/gofmt/src/index.ts --alias:@ucf/adapter-ruff=../adapters/ruff/src/index.ts --alias:@ucf/adapter-clang-format=../adapters/clang-format/src/index.ts --alias:@ucf/adapter-java=../adapters/java/src/index.ts --alias:@ucf/adapter-ruby=../adapters/ruby/src/index.ts --alias:@ucf/adapter-sql=../adapters/sql/src/index.ts --alias:@ucf/adapter-kotlin=../adapters/kotlin/src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "vscode:prepublish": "pnpm build",
+    "package": "vsce package",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@ucf/core": "workspace:*",
+    "@ucf/adapter-prettier": "workspace:*",
+    "@ucf/adapter-php-cs-fixer": "workspace:*",
+    "@ucf/adapter-rustfmt": "workspace:*",
+    "@ucf/adapter-gofmt": "workspace:*",
+    "@ucf/adapter-ruff": "workspace:*",
+    "@ucf/adapter-clang-format": "workspace:*",
+    "@ucf/adapter-java": "workspace:*",
+    "@ucf/adapter-ruby": "workspace:*",
+    "@ucf/adapter-sql": "workspace:*",
+    "@ucf/adapter-kotlin": "workspace:*",
+    "@types/vscode": "^1.94.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.7.3",
+    "esbuild": "^0.24.2",
+    "@types/node": "^22.13.4"
+  }
+}

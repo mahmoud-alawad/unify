@@ -46,6 +46,8 @@ test("detects compound and common file language identifiers", () => {
   assert.equal(detectLanguage("resources/views/home.blade.php"), "blade");
   assert.equal(detectLanguage("src/App.tsx"), "typescript");
   assert.equal(detectLanguage("Dockerfile"), "dockerfile");
+  assert.equal(detectLanguage("tasks.rake"), "ruby");
+  assert.equal(detectLanguage("src/Thing.cxx"), "cpp");
   assert.equal(detectLanguage("unknown.fileext"), null);
 });
 
@@ -96,4 +98,59 @@ test("creates a unified diff without changing the source", () => {
   assert.match(diff, /^--- a\/src\/app\.ts/m);
   assert.match(diff, /^-const x=1;$/m);
   assert.match(diff, /^\+const x = 1;$/m);
+});
+
+
+test("runner executes formatter groups with bounded concurrency and reports progress", async () => {
+  let active = 0;
+  let maximum = 0;
+  const events = [];
+  const makeSlowAdapter = (name) => ({
+    name, extensions: [], languages: [],
+    isAvailable: async () => true,
+    format: async (files) => {
+      active++;
+      maximum = Math.max(maximum, active);
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      active--;
+      return { success: true, formattedFiles: [...files], unchangedFiles: [], errors: [] };
+    },
+    check: async (files) => ({ success: true, formattedFiles: [], unchangedFiles: [...files], errors: [] }),
+  });
+  const first = makeSlowAdapter("first");
+  const second = makeSlowAdapter("second");
+  const third = makeSlowAdapter("third");
+  const result = await runFormatters(new Map([
+    [first, ["a.ts"]], [second, ["b.py"]], [third, ["c.rs"]],
+  ]), {
+    cwd: process.cwd(), mode: "write", concurrency: 2,
+    onProgress: (event) => events.push(event),
+  });
+  assert.equal(result.success, true);
+  assert.equal(maximum, 2);
+  assert.deepEqual(result.formattedFiles.sort(), ["a.ts", "b.py", "c.rs"]);
+  assert.equal(events.filter((event) => event.status === "started").length, 3);
+  assert.equal(events.filter((event) => event.status === "completed").length, 3);
+  assert.equal(events.at(-1).completed, 3);
+});
+
+test("runner clamps concurrency and preserves sequential default", async () => {
+  let active = 0;
+  let maximum = 0;
+  const makeAdapter = (name) => ({
+    name, extensions: [], languages: [],
+    isAvailable: async () => true,
+    format: async (files) => {
+      active++;
+      maximum = Math.max(maximum, active);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      active--;
+      return { success: true, formattedFiles: [...files], unchangedFiles: [], errors: [] };
+    },
+    check: async (files) => ({ success: true, formattedFiles: [], unchangedFiles: [...files], errors: [] }),
+  });
+  await runFormatters(new Map([
+    [makeAdapter("a"), ["a"]], [makeAdapter("b"), ["b"]],
+  ]), { cwd: process.cwd(), mode: "write" });
+  assert.equal(maximum, 1);
 });

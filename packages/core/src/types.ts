@@ -23,6 +23,12 @@ export interface FormatResult {
   }>;
 }
 
+export interface FormatterRange {
+  /** Zero-based source offsets, matching Prettier rangeStart/rangeEnd semantics. */
+  startOffset: number;
+  endOffset: number;
+}
+
 export interface FormatterAdapter {
   /** Stable adapter identifier used in .ucfrc.json. */
   readonly name: string;
@@ -36,6 +42,8 @@ export interface FormatterAdapter {
   getVersion?(cwd: string): Promise<string | null>;
   format(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
   check(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
+  /** Optional in-memory editor range capability, implemented by adapters that support it. */
+  formatRange?(file: string, range: FormatterRange, options: FormatOptions): Promise<FormatResult>;
   /** Optional dynamic file capability check. */
   supportsFile?(file: string, cwd: string): Promise<boolean>;
 }

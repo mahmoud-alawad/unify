@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { createUnifiedDiff, type FormatterAdapter, type FormatOptions, type FormatResult } from "@ucf/core";
+import { createUnifiedDiff, type FormatterAdapter, type FormatterRange, type FormatOptions, type FormatResult } from "@ucf/core";
 
 type PrettierApi = {
   format(source: string, options: Record<string, unknown>): Promise<string>;
@@ -112,6 +112,36 @@ export class PrettierAdapter implements FormatterAdapter {
       plugins: [...configuredPlugins, ...plugins],
     });
     return !info.ignored && info.inferredParser !== null;
+  }
+
+  async formatRange(file: string, range: FormatterRange, options: FormatOptions): Promise<FormatResult> {
+    const result: FormatResult = { success: true, formattedFiles: [], unchangedFiles: [], errors: [] };
+    try {
+      assertNotAborted(options.signal);
+      const prettier = await this.loadPrettier(options.cwd);
+      const pluginName = pluginFor(file);
+      const plugins = pluginName ? [await this.loadPlugin(pluginName, options.cwd)] : [];
+      const source = await readFile(file, "utf8");
+      const config = await prettier.resolveConfig?.(file, { editorconfig: true }) ?? {};
+      const configuredPlugins = Array.isArray(config.plugins) ? config.plugins : [];
+      const formatted = await withTimeout(prettier.format(source, {
+        ...config, filepath: file, plugins: [...configuredPlugins, ...plugins],
+        rangeStart: range.startOffset, rangeEnd: range.endOffset,
+      }), options.timeoutMs ?? 30_000);
+      assertNotAborted(options.signal);
+      if (formatted === source) result.unchangedFiles.push(file);
+      else {
+        await writeFile(file, formatted, "utf8");
+        result.formattedFiles.push(file);
+      }
+    } catch (error) {
+      result.success = false;
+      result.errors.push({
+        file, message: error instanceof Error ? error.message : String(error),
+        code: error instanceof Error && error.name === "TimeoutError" ? "TIMEOUT" : undefined,
+      });
+    }
+    return result;
   }
 
   async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> {

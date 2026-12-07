@@ -16,7 +16,7 @@ UCF is a language-agnostic formatting orchestrator. It detects files, resolves a
 
 ## Status
 
-Early development. Bundled adapters currently include Prettier (dynamic parser discovery), PHP-CS-Fixer (Composer-local PHP formatting), rustfmt (Rust toolchain), gofmt (Go toolchain), and Ruff (Python formatter), and clang-format (C/C++). SVG, Twig, and Laravel Blade can be enabled with optional Prettier plugins.
+Early development. Bundled adapters currently include Prettier (dynamic parser discovery), PHP-CS-Fixer (Composer-local PHP formatting), rustfmt (Rust toolchain), gofmt (Go toolchain), and Ruff (Python formatter), clang-format (C/C++), google-java-format (Java), Rufo (Ruby), SQLFluff (SQL), and ktfmt (Kotlin). SVG, Twig, and Laravel Blade can be enabled with optional Prettier plugins.
 
 ## Quick start
 
@@ -40,6 +40,11 @@ pnpm --filter @ucf/cli dev -- format .
 - `packages/adapters/gofmt` — Go formatting through the Go toolchain.
 - `packages/adapters/ruff` — Python formatting through Ruff.
 - `packages/adapters/clang-format` — C and C++ formatting through clang-format.
+- `packages/adapters/java` — Java formatting through google-java-format.
+- `packages/adapters/ruby` — Ruby formatting through Rufo.
+- `packages/adapters/sql` — SQL formatting through SQLFluff.
+- `packages/adapters/kotlin` — Kotlin formatting through ktfmt.
+- `packages/vscode` — Visual Studio Code extension using the Core API and bundled adapters.
 
 ## Configuration
 
@@ -62,7 +67,11 @@ Create `.ucfrc.json` in the project root. UCF loads the nearest config while wal
     "go": { "formatter": "gofmt" },
     "python": { "formatter": "ruff" },
     "c": { "formatter": "clang-format" },
-    "cpp": { "formatter": "clang-format" }
+    "cpp": { "formatter": "clang-format" },
+    "java": { "formatter": "google-java-format" },
+    "ruby": { "formatter": "rufo" },
+    "sql": { "formatter": "sqlfluff" },
+    "kotlin": { "formatter": "ktfmt" }
   },
   "ignore": ["node_modules/**", "vendor/**", "dist/**"]
 }
@@ -76,7 +85,7 @@ SVG, Twig, and Laravel Blade use optional Prettier plugins. The XML plugin handl
 pnpm add -D @prettier/plugin-xml @zackad/prettier-plugin-twig @shufo/prettier-plugin-blade
 ```
 
-Install only the plugin(s) used by your project. External formatter processes use a 30-second default timeout (configurable through the Core runner API) and can be cancelled with an `AbortSignal`. Prettier runs in-process, so its timeout limits how long UCF waits for a formatting operation but cannot forcibly terminate JavaScript work already running. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. On Windows, the adapter invokes the Composer-installed PHP proxy through `php`, so both PHP and the project-local Composer dependency must be available. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. For C and C++, install clang-format and ensure `clang-format` is on your `PATH`. For Python, install Ruff in your environment (for example, `python -m pip install ruff`) and ensure `ruff` is on your `PATH`. UCF never installs formatter tools or plugins automatically during normal formatting. The explicit `ucf install <tool>` command currently supports project-local Prettier and Composer-local PHP-CS-Fixer, asks for confirmation, and accepts `--yes` only as an explicit approval. Other tools must currently be installed through their native package managers. Each adapter uses the project's local formatter and native configuration.
+Install only the plugin(s) used by your project. External formatter processes use a 30-second default timeout (configurable through the Core runner API) and can be cancelled with an `AbortSignal`. Prettier runs in-process, so its timeout limits how long UCF waits for a formatting operation but cannot forcibly terminate JavaScript work already running. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. On Windows, the adapter invokes the Composer-installed PHP proxy through `php`, so both PHP and the project-local Composer dependency must be available. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. For C and C++, install clang-format and ensure `clang-format` is on your `PATH`. For Java, install google-java-format and a compatible JDK, then make `google-java-format` available on your `PATH`. For Ruby, install Rufo (`gem install rufo`). For SQL, install SQLFluff (`python -m pip install sqlfluff`). For Kotlin, install the ktfmt CLI and make `ktfmt` available on your `PATH`. For Python, install Ruff in your environment (for example, `python -m pip install ruff`) and ensure `ruff` is on your `PATH`. UCF never installs formatter tools or plugins automatically during normal formatting. The explicit `ucf install <tool>` command currently supports project-local Prettier and Composer-local PHP-CS-Fixer, asks for confirmation, and accepts `--yes` only as an explicit approval. Other tools must currently be installed through their native package managers. Each adapter uses the project's local formatter and native configuration.
 
 ## CLI
 
@@ -89,13 +98,31 @@ ucf scan .
 ucf format .
 ucf check .
 ucf check . --json
+ucf check . --concurrency 4 --progress
 ucf doctor
 ucf doctor --json
 ucf install prettier
 ucf install php-cs-fixer
 ```
 
-`ucf doctor` reports the active configuration status, configured and missing formatters, detected formatter versions, and optional Prettier plugins. Use `ucf doctor --json` for machine-readable diagnostics. Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. `ucf check --diff` displays formatter differences without modifying files; `--diff --json` includes them in the JSON response.
+`ucf doctor` reports the active configuration status, configured and missing formatters, detected formatter versions, and optional Prettier plugins. Use `ucf doctor --json` for machine-readable diagnostics. Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. `ucf check --diff` displays formatter differences without modifying files; `--diff --json` includes them in the JSON response. Use `--concurrency N` (1–32) to run independent adapter groups concurrently and `--progress` to write progress events to stderr. Concurrency defaults to 1.
+
+## Visual Studio Code
+
+The workspace includes a separate extension package at `packages/vscode`. It reuses the same Core resolver and formatter adapters, provides document formatting (including VS Code Format on Save when `editor.formatOnSave` is enabled), a formatter status item, and diagnostics for configuration or missing-tool errors.
+
+Build it from the repository root:
+
+```bash
+pnpm install
+pnpm build
+pnpm --filter ucf-vscode typecheck
+pnpm --filter ucf-vscode package
+```
+
+The extension writes the editor buffer to a short-lived temporary file beside the document, formats that temporary file, and returns a VS Code edit. It does not ask an adapter to modify the original document on disk. Range formatting is exposed only for adapters that implement the optional range capability; Prettier, google-java-format, and ktfmt versions that advertise offset/length support currently provide it.
+
+See [the architecture guide](docs/architecture.md), [adapter reference](docs/adapters.md), [troubleshooting guide](docs/troubleshooting.md), [testing matrix](docs/testing.md), and [adapter development guide](docs/developing-adapters.md) for implementation details and validation steps.
 
 ## Design principles
 
@@ -129,7 +156,7 @@ if (!check.success) {
 await ucf.format();
 ```
 
-The API supports `scan`, `format`, and `check`, accepts a target path, and passes optional `AbortSignal` and timeout settings through to the Core runner.
+The API supports `scan`, `format`, and `check`, accepts a target path, and passes optional `AbortSignal`, timeout, concurrency, and progress callback settings through to the Core runner.
 ## License
 
 MIT

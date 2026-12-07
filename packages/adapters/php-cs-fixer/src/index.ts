@@ -1,5 +1,5 @@
 import { access } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import type { FormatterAdapter, FormatOptions, FormatResult } from "@ucf/core";
 import { runProcess } from "@ucf/core";
 
@@ -8,21 +8,26 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
   readonly languages = ["php"] as const;
   readonly extensions = [".php"] as const;
 
-  private script(cwd: string): string { return resolve(cwd, "vendor", "bin", "php-cs-fixer"); }
-
-  private async hasScript(cwd: string): Promise<boolean> {
-    try { await access(this.script(cwd)); return true; } catch { return false; }
+  private async findScript(cwd: string): Promise<string | null> {
+    let current = resolve(cwd);
+    while (true) {
+      const candidate = resolve(current, "vendor", "bin", "php-cs-fixer");
+      try { await access(candidate); return candidate; } catch { /* Continue to the parent project directory. */ }
+      const parent = dirname(current);
+      if (parent === current) return null;
+      current = parent;
+    }
   }
 
   async isAvailable(cwd: string): Promise<boolean> {
-    if (!(await this.hasScript(cwd))) return false;
+    if (!(await this.findScript(cwd))) return false;
     if (process.platform !== "win32") return true;
     return (await runProcess("php", ["--version"], { cwd, timeoutMs: 5_000 })).code === 0;
   }
 
   async getVersion(cwd: string): Promise<string | null> {
-    const script = this.script(cwd);
-    if (!(await this.hasScript(cwd))) return null;
+    const script = await this.findScript(cwd);
+    if (!script) return null;
     const outcome = process.platform === "win32"
       ? await runProcess("php", [script, "--version"], { cwd, timeoutMs: 5_000 })
       : await runProcess(script, ["--version"], { cwd, timeoutMs: 5_000 });
@@ -37,8 +42,8 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
     const result: FormatResult = { success: true, formattedFiles: [], unchangedFiles: [], errors: [] };
     if (!files.length) return result;
 
-    const script = this.script(options.cwd);
-    if (!(await this.hasScript(options.cwd))) {
+    const script = await this.findScript(options.cwd);
+    if (!script) {
       return {
         ...result,
         success: false,
@@ -77,7 +82,7 @@ export class PhpCsFixerAdapter implements FormatterAdapter {
       }
       if (outcome.code !== 0) {
         result.success = false;
-        const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\\n");
+        const details = [outcome.stderr.trim(), outcome.stdout.trim()].filter(Boolean).join("\n");
         result.errors.push({ file, message: outcome.code === null
           ? `Could not start PHP-CS-Fixer. Ensure PHP is installed and the project dependency exists. ${details}`
           : details || `PHP-CS-Fixer exited with code ${outcome.code}.`, code: outcome.code ?? undefined });

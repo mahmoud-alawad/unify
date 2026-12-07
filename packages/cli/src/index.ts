@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { extname, dirname, resolve } from "node:path";
-import { stat, access } from "node:fs/promises";
+import { stat, access, readFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import {
@@ -13,6 +13,10 @@ import { RustfmtAdapter } from "@ucf/adapter-rustfmt";
 import { GofmtAdapter } from "@ucf/adapter-gofmt";
 import { RuffAdapter } from "@ucf/adapter-ruff";
 import { ClangFormatAdapter } from "@ucf/adapter-clang-format";
+import { JavaAdapter } from "@ucf/adapter-java";
+import { RubyAdapter } from "@ucf/adapter-ruby";
+import { SqlAdapter } from "@ucf/adapter-sql";
+import { KotlinAdapter } from "@ucf/adapter-kotlin";
 
 const VERSION = "0.1.0";
 
@@ -36,7 +40,7 @@ Commands:
   --help            Show this help
 
 Options:
-  --diff            Show formatting differences (check only)\n  --json            Print machine-readable JSON output
+  --diff            Show formatting differences (check only)\n  --concurrency N   Run up to N formatter groups at once (1-32)\n  --progress        Show formatter progress on stderr\n  --json            Print machine-readable JSON output
 `);
 }
 
@@ -76,7 +80,18 @@ async function main(): Promise<void> {
   const json = rawArgs.includes("--json");
   const args = rawArgs.filter((item) => item !== "--json");
   const command = args[0] ?? "--help";
-  const target = args.find((item) => !item.startsWith("-") && item !== command && item !== "validate") ?? ".";
+  const concurrencyIndex = args.indexOf("--concurrency");
+  const concurrencyValue = concurrencyIndex >= 0 ? Number(args[concurrencyIndex + 1]) : 1;
+  if (!Number.isInteger(concurrencyValue) || concurrencyValue < 1 || concurrencyValue > 32) {
+    if (concurrencyIndex >= 0) {
+      console.error("--concurrency must be an integer between 1 and 32.");
+      process.exitCode = 2;
+      return;
+    }
+  }
+  const progress = args.includes("--progress");
+  const target = args.find((item, index) => !item.startsWith("-") && item !== command && item !== "validate"
+    && !(index > 0 && args[index - 1] === "--concurrency")) ?? ".";
   if (command === "--help" || command === "help") return printHelp();
   if (command === "--version" || command === "-v") { output(VERSION, json); return; }
 
@@ -87,7 +102,11 @@ async function main(): Promise<void> {
   const gofmt = new GofmtAdapter();
   const ruff = new RuffAdapter();
   const clangFormat = new ClangFormatAdapter();
-  for (const adapter of [prettier, phpCsFixer, rustfmt, gofmt, ruff, clangFormat]) registry.register(adapter);
+  const java = new JavaAdapter();
+  const ruby = new RubyAdapter();
+  const sql = new SqlAdapter();
+  const kotlin = new KotlinAdapter();
+  for (const adapter of [prettier, phpCsFixer, rustfmt, gofmt, ruff, clangFormat, java, ruby, sql, kotlin]) registry.register(adapter);
   const adapters = registry.list();
 
   if (command === "list") {
@@ -136,9 +155,12 @@ async function main(): Promise<void> {
     let description: string;
     if (requested === "prettier") {
       const exists = async (path: string) => access(resolve(path)).then(() => true, () => false);
-      if (await exists("pnpm-lock.yaml")) { executable = "pnpm"; installArgs = ["add", "-D", "prettier"]; }
-      else if (await exists("yarn.lock")) { executable = "yarn"; installArgs = ["add", "--dev", "prettier"]; }
-      else if (await exists("bun.lock") || await exists("bun.lockb")) { executable = "bun"; installArgs = ["add", "--dev", "prettier"]; }
+      const packageManager = await readFile(resolve("package.json"), "utf8")
+        .then((source) => (JSON.parse(source) as { packageManager?: string }).packageManager ?? "")
+        .catch(() => "");
+      if (packageManager.startsWith("pnpm@") || await exists("pnpm-lock.yaml")) { executable = "pnpm"; installArgs = ["add", "-D", "prettier"]; }
+      else if (packageManager.startsWith("yarn@") || await exists("yarn.lock")) { executable = "yarn"; installArgs = ["add", "--dev", "prettier"]; }
+      else if (packageManager.startsWith("bun@") || await exists("bun.lock") || await exists("bun.lockb")) { executable = "bun"; installArgs = ["add", "--dev", "prettier"]; }
       else { executable = "npm"; installArgs = ["install", "--save-dev", "prettier"]; }
       description = `Install Prettier as a project development dependency using ${executable}.`;
     } else if (requested === "php-cs-fixer") {
@@ -263,7 +285,9 @@ async function main(): Promise<void> {
         blade: { formatter: "prettier" }, php: { formatter: "php-cs-fixer" },
         rust: { formatter: "rustfmt" }, go: { formatter: "gofmt" },
         python: { formatter: "ruff" }, c: { formatter: "clang-format" },
-        cpp: { formatter: "clang-format" },
+        cpp: { formatter: "clang-format" }, java: { formatter: "google-java-format" },
+        ruby: { formatter: "rufo" }, sql: { formatter: "sqlfluff" },
+        kotlin: { formatter: "ktfmt" },
       },
       ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"],
     };
@@ -294,7 +318,14 @@ async function main(): Promise<void> {
       return;
     }
 
-    const result = await runFormatters(resolved.byAdapter, { cwd, mode: command === "format" ? "write" : "check" }, resolved.issues);
+    const result = await runFormatters(resolved.byAdapter, {
+      cwd, mode: command === "format" ? "write" : "check",
+      concurrency: concurrencyValue,
+      onProgress: progress ? (event) => {
+        const prefix = event.status === "started" ? "Running" : event.status === "skipped" ? "Skipped" : event.status === "failed" ? "Failed" : "Completed";
+        process.stderr.write(`[${event.completed}/${event.total}] ${prefix} ${event.adapter}\\n`);
+      } : undefined,
+    }, resolved.issues);
     reportResult(command, result, json, command === "check" && args.includes("--diff"));
     if (!result.success) process.exitCode = 1;
     return;

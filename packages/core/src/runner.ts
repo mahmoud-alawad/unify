@@ -1,11 +1,22 @@
 import type { FormatterAdapter, FormatterMode, FormatResult } from "./types.js";
 import type { ResolutionIssue } from "./resolver.js";
 
+export interface RunnerProgress {
+  completed: number;
+  total: number;
+  adapter: string;
+  status: "started" | "completed" | "failed" | "skipped";
+}
+
 export interface RunnerOptions {
   mode: FormatterMode;
   cwd: string;
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** Maximum number of adapter groups running at once. Defaults to 1. */
+  concurrency?: number;
+  /** Called as adapter groups start and finish. Callback failures are ignored. */
+  onProgress?: (progress: RunnerProgress) => void;
 }
 
 export interface RunnerResult extends FormatResult {
@@ -17,52 +28,83 @@ function emptyResult(): FormatResult {
   return { success: true, formattedFiles: [], unchangedFiles: [], errors: [] };
 }
 
-/** Execute resolved adapter groups and aggregate their results consistently. */
+function notify(options: RunnerOptions, progress: RunnerProgress): void {
+  try { options.onProgress?.(progress); } catch { /* Progress reporting must not interrupt formatting. */ }
+}
+
+/** Execute resolved adapter groups with bounded concurrency and aggregate results. */
 export async function runFormatters(
   groups: ReadonlyMap<FormatterAdapter, readonly string[]>,
   options: RunnerOptions,
   issues: readonly ResolutionIssue[] = [],
 ): Promise<RunnerResult> {
-  const aggregate: RunnerResult = {
-    ...emptyResult(),
-    issues: [...issues],
-    adapterResults: [],
-  };
+  const aggregate: RunnerResult = { ...emptyResult(), issues: [...issues], adapterResults: [] };
   if (issues.length) aggregate.success = false;
 
-  for (const [adapter, files] of groups) {
-    if (options.signal?.aborted) {
-      aggregate.success = false;
-      aggregate.errors.push({ message: "UCF execution was cancelled." });
-      break;
-    }
-    if (!files.length) continue;
+  const tasks = [...groups].filter(([, files]) => files.length > 0);
+  const total = tasks.length;
+  const concurrency = Number.isFinite(options.concurrency)
+    ? Math.max(1, Math.min(32, Math.floor(options.concurrency!)))
+    : 1;
+  let next = 0;
+  let completed = 0;
 
-    try {
-      if (!(await adapter.isAvailable(options.cwd))) {
-        aggregate.success = false;
-        aggregate.errors.push({
-          message: `Formatter "${adapter.name}" is not available. Install it using the tool's official instructions; UCF never installs formatters automatically.`,
-        });
-        continue;
+  const worker = async (): Promise<void> => {
+    while (true) {
+      if (options.signal?.aborted) return;
+      const index = next++;
+      if (index >= tasks.length) return;
+      const [adapter, files] = tasks[index];
+      notify(options, { completed, total, adapter: adapter.name, status: "started" });
+      let taskResult: FormatResult;
+      let status: RunnerProgress["status"] = "completed";
+      try {
+        if (!(await adapter.isAvailable(options.cwd))) {
+          taskResult = {
+            ...emptyResult(), success: false,
+            errors: [{ message: `Formatter "${adapter.name}" is not available. Install it using the tool's official instructions; UCF never installs formatters automatically.` }],
+          };
+          status = "failed";
+        } else {
+          const formatOptions = {
+            cwd: options.cwd, mode: options.mode, write: options.mode === "write",
+            signal: options.signal, timeoutMs: options.timeoutMs,
+          };
+          taskResult = options.mode === "write"
+            ? await adapter.format(files, formatOptions)
+            : await adapter.check(files, formatOptions);
+          if (!taskResult.success) status = "failed";
+        }
+      } catch (error) {
+        taskResult = {
+          ...emptyResult(), success: false,
+          errors: [{ message: `Formatter "${adapter.name}" failed: ${error instanceof Error ? error.message : String(error)}` }],
+        };
+        status = "failed";
       }
-      const formatOptions = { cwd: options.cwd, mode: options.mode, write: options.mode === "write", signal: options.signal, timeoutMs: options.timeoutMs };
-      const result = options.mode === "write"
-        ? await adapter.format(files, formatOptions)
-        : await adapter.check(files, formatOptions);
-      aggregate.adapterResults.push({ adapter: adapter.name, result });
-      aggregate.formattedFiles.push(...result.formattedFiles);
-      aggregate.unchangedFiles.push(...result.unchangedFiles);
-      aggregate.errors.push(...result.errors);
-      if (result.diffs?.length) aggregate.diffs = [...(aggregate.diffs ?? []), ...result.diffs];
-      if (!result.success) aggregate.success = false;
-    } catch (error) {
-      aggregate.success = false;
-      aggregate.errors.push({
-        message: `Formatter "${adapter.name}" failed: ${error instanceof Error ? error.message : String(error)}`,
-      });
+
+      aggregate.adapterResults[index] = { adapter: adapter.name, result: taskResult };
+      aggregate.formattedFiles.push(...taskResult.formattedFiles);
+      aggregate.unchangedFiles.push(...taskResult.unchangedFiles);
+      aggregate.errors.push(...taskResult.errors);
+      if (taskResult.diffs?.length) aggregate.diffs = [...(aggregate.diffs ?? []), ...taskResult.diffs];
+      if (!taskResult.success) aggregate.success = false;
+      completed++;
+      notify(options, { completed, total, adapter: adapter.name, status });
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, total) }, () => worker()));
+  if (options.signal?.aborted && completed < total) {
+    aggregate.success = false;
+    aggregate.errors.push({ message: "UCF execution was cancelled." });
+    for (let index = 0; index < tasks.length; index++) {
+      if (!aggregate.adapterResults[index]) {
+        const [adapter] = tasks[index];
+        notify(options, { completed, total, adapter: adapter.name, status: "skipped" });
+      }
     }
   }
-
+  aggregate.adapterResults = aggregate.adapterResults.filter(Boolean);
   return aggregate;
 }
