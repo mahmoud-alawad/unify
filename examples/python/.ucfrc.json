@@ -1,0 +1,6 @@
+{
+  "languages": {
+    "python": { "formatter": "ruff" },
+    "json": { "formatter": "prettier" }
+  }
+}
