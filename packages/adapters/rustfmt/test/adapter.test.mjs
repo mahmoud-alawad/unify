@@ -74,7 +74,7 @@ testPosix(
       .trim()
       .split("\n")
       .map((line) => JSON.parse(line));
-    assert.deepEqual(calls.slice(1), [[files[0]], [files[1]]]);
+    assert.deepEqual(calls, [[files[0]], [files[1]]]);
   }
 );
 
@@ -95,9 +95,10 @@ testPosix(
       .trim()
       .split("\n")
       .map((line) => JSON.parse(line));
-    assert.deepEqual(calls.slice(1), [
+    assert.deepEqual(calls, [
       ["--check", clean],
       ["--check", dirty],
+      ["--emit", "stdout", dirty],
     ]);
   }
 );
@@ -134,7 +135,7 @@ testPosix("passes paths as arguments without invoking a shell", async (t) => {
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line));
-  assert.deepEqual(calls[1], [resolve(file)]);
+  assert.deepEqual(calls[0], [resolve(file)]);
 });
 
 testPosix(
