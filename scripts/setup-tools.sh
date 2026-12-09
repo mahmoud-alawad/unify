@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Download a local JDK, ktfmt, google-java-format and a Rust toolchain (rustfmt) into <repo>/.tools (git-ignored), shared by all examples, so they
-# can be tested without system-wide installs. Downloads are verified against published SHA-256/SHA-1 sums.
+# Download a local JDK, ktfmt, google-java-format, Rust (rustfmt) and Rufo into <repo>/.tools (git-ignored), shared by all examples.
+# Downloads are verified against published SHA-256/SHA-1 sums where available.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -51,7 +51,7 @@ ktfmt_jar="$JAR_PATH"
 fetch_jar com/google/googlejavaformat google-java-format "$GJF_VERSION" all-deps
 gjf_jar="$JAR_PATH"
 
-# Rust: rustup-init (checksum-verified) installs a minimal stable toolchain with rustfmt, fully inside $TOOLS.
+# Rust: rustup-init installs a minimal stable toolchain with rustfmt, fully inside $TOOLS.
 if [ ! -x "$TOOLS/cargo/bin/rustfmt" ]; then
   rust_tmp="$(mktemp -d)"
   rustup_url="https://static.rust-lang.org/rustup/dist/$rust_target/rustup-init"
@@ -64,6 +64,17 @@ if [ ! -x "$TOOLS/cargo/bin/rustfmt" ]; then
   rm -rf "$rust_tmp"
 fi
 
+# Rufo is a Ruby gem. Keep it project-local; Ruby itself remains a system prerequisite.
+if command -v ruby >/dev/null 2>&1 && command -v gem >/dev/null 2>&1; then
+  if [ ! -x "$TOOLS/gems/bin/rufo" ]; then
+    GEM_HOME="$TOOLS/gems" GEM_PATH="$TOOLS/gems" \
+      gem install --install-dir "$TOOLS/gems" --no-document rufo
+  fi
+  rufo_status="Rufo installed in $TOOLS/gems"
+else
+  rufo_status="Ruby/RubyGems not found (optional): install Ruby to use examples/ruby."
+fi
+
 cat > "$TOOLS/env.sh" <<ENV
 export JAVA_HOME="$TOOLS/jdk"
 export PATH="\$JAVA_HOME/bin:\$PATH"
@@ -72,6 +83,9 @@ export GOOGLE_JAVA_FORMAT_JAR="$gjf_jar"
 export RUSTUP_HOME="$TOOLS/rustup"
 export CARGO_HOME="$TOOLS/cargo"
 export PATH="\$CARGO_HOME/bin:\$PATH"
+export GEM_HOME="$TOOLS/gems"
+export GEM_PATH="$TOOLS/gems"
+export PATH="\$GEM_HOME/bin:\$PATH"
 ENV
 
 # gofmt ships with the Go toolchain; do not download or install a second copy.
@@ -81,4 +95,5 @@ else
   echo "Go formatter not found (optional): install Go to use examples/go."
 fi
 
+echo "$rufo_status"
 echo "Done. Run: source $TOOLS/env.sh"
