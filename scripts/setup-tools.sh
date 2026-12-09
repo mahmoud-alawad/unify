@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download a local JDK, ktfmt, google-java-format, Rust (rustfmt) and Rufo into <repo>/.tools (git-ignored), shared by all examples.
+# Download a local JDK, ktfmt, google-java-format, Rust (rustfmt), Rufo and Ruff into <repo>/.tools (git-ignored), shared by all examples.
 # Downloads are verified against published SHA-256/SHA-1 sums where available.
 set -euo pipefail
 
@@ -8,6 +8,7 @@ JDK_MAJOR="${JDK_MAJOR:-21}"
 KTFMT_VERSION="${KTFMT_VERSION:-0.64}"
 GJF_VERSION="${GJF_VERSION:-2.0.0}"
 RUFO_VERSION="${RUFO_VERSION:-0.18.2}"
+RUFF_VERSION="${RUFF_VERSION:-0.14.10}"
 TOOLS="$PWD/.tools"
 
 case "$(uname -s)-$(uname -m)" in
@@ -65,6 +66,20 @@ if [ ! -x "$TOOLS/cargo/bin/rustfmt" ]; then
   rm -rf "$rust_tmp"
 fi
 
+# Ruff is installed into a project-local Python prefix; Python/pip remain prerequisites.
+if command -v python3 >/dev/null 2>&1 && python3 -m pip --version >/dev/null 2>&1; then
+  if python3 -c 'import sys; exit(0 if sys.version_info >= (3, 7) else 1)'; then
+    if [ ! -x "$TOOLS/python/bin/ruff" ]; then
+      python3 -m pip install --prefix "$TOOLS/python" "ruff==$RUFF_VERSION"
+    fi
+    ruff_status="Ruff $RUFF_VERSION installed in $TOOLS/python"
+  else
+    ruff_status="Python 3.7+ is required for Ruff; skipping examples/python setup."
+  fi
+else
+  ruff_status="Python 3/pip not found (optional): install Python 3.7+ with pip to use examples/python."
+fi
+
 # Rufo is a Ruby gem. Keep it project-local; Ruby itself remains a system prerequisite.
 if command -v ruby >/dev/null 2>&1 && command -v gem >/dev/null 2>&1; then
   if ruby -e 'require "rubygems"; exit(Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.0") ? 0 : 1)'; then
@@ -88,10 +103,18 @@ export GOOGLE_JAVA_FORMAT_JAR="$gjf_jar"
 export RUSTUP_HOME="$TOOLS/rustup"
 export CARGO_HOME="$TOOLS/cargo"
 export PATH="\$CARGO_HOME/bin:\$PATH"
+export PATH="$TOOLS/python/bin:$PATH"
 export GEM_HOME="$TOOLS/gems"
 export GEM_PATH="$TOOLS/gems"
 export PATH="\$GEM_HOME/bin:\$PATH"
 ENV
+
+# clang-format is an external prerequisite; do not download a compiler or formatter.
+if command -v clang-format >/dev/null 2>&1; then
+  echo "C/C++ formatter found: $(command -v clang-format)"
+else
+  echo "clang-format not found (optional): install clang-format to use examples/c."
+fi
 
 # gofmt ships with the Go toolchain; do not download or install a second copy.
 if command -v gofmt >/dev/null 2>&1; then
@@ -101,4 +124,5 @@ else
 fi
 
 echo "$rufo_status"
+echo "$ruff_status"
 echo "Done. Run: source $TOOLS/env.sh"
