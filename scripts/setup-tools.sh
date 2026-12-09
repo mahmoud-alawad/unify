@@ -73,4 +73,12 @@ export RUSTUP_HOME="$TOOLS/rustup"
 export CARGO_HOME="$TOOLS/cargo"
 export PATH="\$CARGO_HOME/bin:\$PATH"
 ENV
+
+# gofmt ships with the Go toolchain; do not download or install a second copy.
+if command -v gofmt >/dev/null 2>&1; then
+  echo "Go formatter found: $(command -v gofmt)"
+else
+  echo "Go formatter not found (optional): install Go to use examples/go."
+fi
+
 echo "Done. Run: source $TOOLS/env.sh"
