@@ -1,0 +1,6 @@
+{
+  "languages": {
+    "c": { "formatter": "clang-format" },
+    "json": { "formatter": "prettier" }
+  }
+}
