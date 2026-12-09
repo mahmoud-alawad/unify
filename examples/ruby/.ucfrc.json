@@ -1,0 +1,6 @@
+{
+  "languages": {
+    "ruby": { "formatter": "rufo" },
+    "json": { "formatter": "prettier" }
+  }
+}
