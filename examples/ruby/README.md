@@ -2,7 +2,7 @@
 
 Formats `.rb`, `.rake` and `.gemspec` files with Rufo through UCF's Ruby adapter.
 
-Ruby is a prerequisite. The setup script installs the Rufo gem into the repository's ignored `.tools/gems` directory, without modifying the global gem installation.
+Ruby 3.0+ is a prerequisite (Rufo's minimum supported version). The setup script installs the Rufo gem into the repository's ignored `.tools/gems` directory, without modifying the global gem installation.
 
 From the repository root:
 
