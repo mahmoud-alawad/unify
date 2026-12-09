@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Download a local JDK, ktfmt, google-java-format and a Rust toolchain (rustfmt) into <repo>/.tools (git-ignored), shared by all examples, so they
+# can be tested without system-wide installs. Downloads are verified against published SHA-256/SHA-1 sums.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+JDK_MAJOR="${JDK_MAJOR:-21}"
+KTFMT_VERSION="${KTFMT_VERSION:-0.64}"
+GJF_VERSION="${GJF_VERSION:-2.0.0}"
+TOOLS="$PWD/.tools"
+
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) os=linux arch=x64 rust_target=x86_64-unknown-linux-gnu ;;
+  Linux-aarch64) os=linux arch=aarch64 rust_target=aarch64-unknown-linux-gnu ;;
+  Darwin-x86_64) os=mac arch=x64 rust_target=x86_64-apple-darwin ;;
+  Darwin-arm64) os=mac arch=aarch64 rust_target=aarch64-apple-darwin ;;
+  *) echo "Unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+esac
+
+mkdir -p "$TOOLS"
+
+if [ ! -d "$TOOLS/jdk" ]; then
+  base="https://api.adoptium.net/v3/binary/latest/$JDK_MAJOR/ga/$os/$arch/jdk/hotspot/normal/eclipse"
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  curl -fsSL -o "$tmp/jdk.tar.gz" "$base"
+  # The Adoptium API redirects to the GitHub release asset, which has a published .sha256.txt next to it.
+  asset="$(curl -fsSI "$base" | awk 'tolower($1)=="location:"{print $2}' | tr -d '\r')"
+  sum="$(curl -fsSL "$asset.sha256.txt" | cut -d' ' -f1)"
+  echo "$sum  $tmp/jdk.tar.gz" | sha256sum -c - 2>/dev/null || echo "$sum  $tmp/jdk.tar.gz" | shasum -a 256 -c -
+  mkdir "$TOOLS/jdk"
+  tar -xzf "$tmp/jdk.tar.gz" -C "$TOOLS/jdk" --strip-components=1
+fi
+
+# Download a Maven Central jar into $TOOLS and verify its published SHA-1.
+fetch_jar() {
+  local group_path="$1" artifact="$2" version="$3" classifier="$4"
+  local jar="$artifact-$version-$classifier.jar"
+  local url="https://repo1.maven.org/maven2/$group_path/$artifact/$version/$jar"
+  if [ ! -f "$TOOLS/$jar" ]; then
+    curl -fsSL -o "$TOOLS/$jar" "$url"
+    local sum
+    sum="$(curl -fsSL "$url.sha1")"
+    echo "$sum  $TOOLS/$jar" | sha1sum -c - 2>/dev/null || echo "$sum  $TOOLS/$jar" | shasum -a 1 -c -
+  fi
+  JAR_PATH="$TOOLS/$jar"
+}
+
+fetch_jar com/facebook ktfmt "$KTFMT_VERSION" with-dependencies
+ktfmt_jar="$JAR_PATH"
+fetch_jar com/google/googlejavaformat google-java-format "$GJF_VERSION" all-deps
+gjf_jar="$JAR_PATH"
+
+# Rust: rustup-init (checksum-verified) installs a minimal stable toolchain with rustfmt, fully inside $TOOLS.
+if [ ! -x "$TOOLS/cargo/bin/rustfmt" ]; then
+  rust_tmp="$(mktemp -d)"
+  rustup_url="https://static.rust-lang.org/rustup/dist/$rust_target/rustup-init"
+  curl -fsSL -o "$rust_tmp/rustup-init" "$rustup_url"
+  sum="$(curl -fsSL "$rustup_url.sha256" | cut -d' ' -f1)"
+  echo "$sum  $rust_tmp/rustup-init" | sha256sum -c - 2>/dev/null || echo "$sum  $rust_tmp/rustup-init" | shasum -a 256 -c -
+  chmod +x "$rust_tmp/rustup-init"
+  RUSTUP_HOME="$TOOLS/rustup" CARGO_HOME="$TOOLS/cargo" \
+    "$rust_tmp/rustup-init" -y --no-modify-path --profile minimal -c rustfmt --default-toolchain "${RUST_TOOLCHAIN:-stable}"
+  rm -rf "$rust_tmp"
+fi
+
+cat > "$TOOLS/env.sh" <<ENV
+export JAVA_HOME="$TOOLS/jdk"
+export PATH="\$JAVA_HOME/bin:\$PATH"
+export KTFMT_JAR="$ktfmt_jar"
+export GOOGLE_JAVA_FORMAT_JAR="$gjf_jar"
+export RUSTUP_HOME="$TOOLS/rustup"
+export CARGO_HOME="$TOOLS/cargo"
+export PATH="\$CARGO_HOME/bin:\$PATH"
+ENV
+echo "Done. Run: source $TOOLS/env.sh"

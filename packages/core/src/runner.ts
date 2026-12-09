@@ -29,16 +29,24 @@ function emptyResult(): FormatResult {
 }
 
 function notify(options: RunnerOptions, progress: RunnerProgress): void {
-  try { options.onProgress?.(progress); } catch { /* Progress reporting must not interrupt formatting. */ }
+  try {
+    options.onProgress?.(progress);
+  } catch {
+    /* Progress reporting must not interrupt formatting. */
+  }
 }
 
 /** Execute resolved adapter groups with bounded concurrency and aggregate results. */
 export async function runFormatters(
   groups: ReadonlyMap<FormatterAdapter, readonly string[]>,
   options: RunnerOptions,
-  issues: readonly ResolutionIssue[] = [],
+  issues: readonly ResolutionIssue[] = []
 ): Promise<RunnerResult> {
-  const aggregate: RunnerResult = { ...emptyResult(), issues: [...issues], adapterResults: [] };
+  const aggregate: RunnerResult = {
+    ...emptyResult(),
+    issues: [...issues],
+    adapterResults: [],
+  };
   if (issues.length) aggregate.success = false;
 
   const tasks = [...groups].filter(([, files]) => files.length > 0);
@@ -55,53 +63,83 @@ export async function runFormatters(
       const index = next++;
       if (index >= tasks.length) return;
       const [adapter, files] = tasks[index];
-      notify(options, { completed, total, adapter: adapter.name, status: "started" });
+      notify(options, {
+        completed,
+        total,
+        adapter: adapter.name,
+        status: "started",
+      });
       let taskResult: FormatResult;
       let status: RunnerProgress["status"] = "completed";
       try {
         if (!(await adapter.isAvailable(options.cwd))) {
           taskResult = {
-            ...emptyResult(), success: false,
-            errors: [{ message: `Formatter "${adapter.name}" is not available. Install it using the tool's official instructions; UCF never installs formatters automatically.` }],
+            ...emptyResult(),
+            success: false,
+            errors: [
+              {
+                message: `Formatter "${adapter.name}" is not available. Install it using the tool's official instructions; UCF never installs formatters automatically.`,
+              },
+            ],
           };
           status = "failed";
         } else {
           const formatOptions = {
-            cwd: options.cwd, mode: options.mode, write: options.mode === "write",
-            signal: options.signal, timeoutMs: options.timeoutMs,
+            cwd: options.cwd,
+            mode: options.mode,
+            write: options.mode === "write",
+            signal: options.signal,
+            timeoutMs: options.timeoutMs,
           };
-          taskResult = options.mode === "write"
-            ? await adapter.format(files, formatOptions)
-            : await adapter.check(files, formatOptions);
+          taskResult =
+            options.mode === "write"
+              ? await adapter.format(files, formatOptions)
+              : await adapter.check(files, formatOptions);
           if (!taskResult.success) status = "failed";
         }
       } catch (error) {
         taskResult = {
-          ...emptyResult(), success: false,
-          errors: [{ message: `Formatter "${adapter.name}" failed: ${error instanceof Error ? error.message : String(error)}` }],
+          ...emptyResult(),
+          success: false,
+          errors: [
+            {
+              message: `Formatter "${adapter.name}" failed: ${error instanceof Error ? error.message : String(error)}`,
+            },
+          ],
         };
         status = "failed";
       }
 
-      aggregate.adapterResults[index] = { adapter: adapter.name, result: taskResult };
+      aggregate.adapterResults[index] = {
+        adapter: adapter.name,
+        result: taskResult,
+      };
       aggregate.formattedFiles.push(...taskResult.formattedFiles);
       aggregate.unchangedFiles.push(...taskResult.unchangedFiles);
       aggregate.errors.push(...taskResult.errors);
-      if (taskResult.diffs?.length) aggregate.diffs = [...(aggregate.diffs ?? []), ...taskResult.diffs];
+      if (taskResult.diffs?.length)
+        aggregate.diffs = [...(aggregate.diffs ?? []), ...taskResult.diffs];
       if (!taskResult.success) aggregate.success = false;
       completed++;
       notify(options, { completed, total, adapter: adapter.name, status });
     }
   };
 
-  await Promise.all(Array.from({ length: Math.min(concurrency, total) }, () => worker()));
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, total) }, () => worker())
+  );
   if (options.signal?.aborted && completed < total) {
     aggregate.success = false;
     aggregate.errors.push({ message: "UCF execution was cancelled." });
     for (let index = 0; index < tasks.length; index++) {
       if (!aggregate.adapterResults[index]) {
         const [adapter] = tasks[index];
-        notify(options, { completed, total, adapter: adapter.name, status: "skipped" });
+        notify(options, {
+          completed,
+          total,
+          adapter: adapter.name,
+          status: "skipped",
+        });
       }
     }
   }

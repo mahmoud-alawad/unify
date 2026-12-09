@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+  <title id="title">UCF — Universal Code Formatter</title>
+  <desc id="desc">A dark rounded square containing a gradient code-bracket mark and three aligned formatting lines.</desc>
+  <defs>
+    <linearGradient id="g" x1="120" y1="110" x2="520" y2="530" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#55D6FF"/>
+      <stop offset="1" stop-color="#8B72FF"/>
+    </linearGradient>
+    <linearGradient id="line" x1="230" y1="250" x2="445" y2="410" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7FAFF"/>
+      <stop offset="1" stop-color="#A9B8D8"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="592" height="592" rx="136" fill="#101827"/>
+  <rect x="25" y="25" width="590" height="590" rx="135" stroke="#FFFFFF" stroke-opacity=".09" stroke-width="2"/>
+  <path d="M258 174 145 320l113 146" fill="none" stroke="url(#g)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m382 174 113 146-113 146" fill="none" stroke="url(#g)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M286 263h111M286 320h78M286 377h111" stroke="url(#line)" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="430" cy="263" r="11" fill="#55D6FF"/>
+</svg>

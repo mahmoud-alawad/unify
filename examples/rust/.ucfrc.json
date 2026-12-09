@@ -1,0 +1,6 @@
+{
+  "languages": {
+    "rust": { "formatter": "rustfmt" },
+    "json": { "formatter": "prettier" }
+  }
+}

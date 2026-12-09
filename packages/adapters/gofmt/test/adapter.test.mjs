@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, chmod, readFile, rm, access } from "node:fs/promises";
+import {
+  mkdtemp,
+  mkdir,
+  writeFile,
+  chmod,
+  readFile,
+  rm,
+  access,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { GofmtAdapter } from "../dist/index.js";
@@ -52,30 +60,50 @@ testPosix("detects Go source files and finds gofmt on PATH", async (t) => {
 testPosix("format invokes gofmt -w for every Go source file", async (t) => {
   const f = await fixture(t);
   const files = [join(f.cwd, "main.go"), join(f.cwd, "lib.go")];
-  const result = await f.adapter.format(files, { cwd: f.cwd, mode: "write", write: true });
+  const result = await f.adapter.format(files, {
+    cwd: f.cwd,
+    mode: "write",
+    write: true,
+  });
   assert.equal(result.success, true);
   assert.deepEqual(result.formattedFiles, files);
   assert.deepEqual(result.unchangedFiles, []);
-  const calls = (await readFile(f.log, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+  const calls = (await readFile(f.log, "utf8"))
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
   assert.deepEqual(calls, [["-h"], ["-w", files[0]], ["-w", files[1]]]);
 });
 
-testPosix("check uses gofmt -d and reports files with a diff as dirty", async (t) => {
-  const f = await fixture(t);
-  const clean = join(f.cwd, "clean.go");
-  const dirty = join(f.cwd, "dirty.go");
-  const result = await f.adapter.check([clean, dirty], { cwd: f.cwd, mode: "check" });
-  assert.equal(result.success, false);
-  assert.deepEqual(result.unchangedFiles, [clean]);
-  assert.deepEqual(result.formattedFiles, [dirty]);
-  const calls = (await readFile(f.log, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
-  assert.deepEqual(calls, [["-h"], ["-d", clean], ["-d", dirty]]);
-});
+testPosix(
+  "check uses gofmt -d and reports files with a diff as dirty",
+  async (t) => {
+    const f = await fixture(t);
+    const clean = join(f.cwd, "clean.go");
+    const dirty = join(f.cwd, "dirty.go");
+    const result = await f.adapter.check([clean, dirty], {
+      cwd: f.cwd,
+      mode: "check",
+    });
+    assert.equal(result.success, false);
+    assert.deepEqual(result.unchangedFiles, [clean]);
+    assert.deepEqual(result.formattedFiles, [dirty]);
+    const calls = (await readFile(f.log, "utf8"))
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    assert.deepEqual(calls, [["-h"], ["-d", clean], ["-d", dirty]]);
+  }
+);
 
 testPosix("reports gofmt diagnostics against the affected file", async (t) => {
   const f = await fixture(t);
   const broken = join(f.cwd, "broken.go");
-  const result = await f.adapter.format([broken], { cwd: f.cwd, mode: "write", write: true });
+  const result = await f.adapter.format([broken], {
+    cwd: f.cwd,
+    mode: "write",
+    write: true,
+  });
   assert.equal(result.success, false);
   assert.equal(result.errors[0].file, broken);
   assert.match(result.errors[0].message, /failed to parse Go source/);
@@ -86,24 +114,45 @@ testPosix("passes paths as arguments without invoking a shell", async (t) => {
   const f = await fixture(t);
   const marker = join(f.cwd, "should-not-exist.go");
   const file = join(f.cwd, `semi;touch ${marker}`);
-  const result = await f.adapter.format([file], { cwd: f.cwd, mode: "write", write: true });
+  const result = await f.adapter.format([file], {
+    cwd: f.cwd,
+    mode: "write",
+    write: true,
+  });
   assert.equal(result.success, true);
   await assert.rejects(access(marker));
-  const calls = (await readFile(f.log, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+  const calls = (await readFile(f.log, "utf8"))
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
   assert.deepEqual(calls[1], ["-w", resolve(file)]);
 });
 
-testPosix("returns an empty successful result without starting gofmt", async (t) => {
-  const f = await fixture(t);
-  const result = await f.adapter.check([], { cwd: f.cwd, mode: "check" });
-  assert.deepEqual(result, { success: true, formattedFiles: [], unchangedFiles: [], errors: [] });
-});
+testPosix(
+  "returns an empty successful result without starting gofmt",
+  async (t) => {
+    const f = await fixture(t);
+    const result = await f.adapter.check([], { cwd: f.cwd, mode: "check" });
+    assert.deepEqual(result, {
+      success: true,
+      formattedFiles: [],
+      unchangedFiles: [],
+      errors: [],
+    });
+  }
+);
 
-testPosix("provides an actionable message when gofmt cannot be started", async (t) => {
-  const f = await fixture(t);
-  await rm(f.executable, { force: true });
-  assert.equal(await f.adapter.isAvailable(f.cwd), false);
-  const result = await f.adapter.format([join(f.cwd, "main.go")], { cwd: f.cwd, mode: "write" });
-  assert.equal(result.success, false);
-  assert.match(result.errors[0].message, /Install the Go toolchain/);
-});
+testPosix(
+  "provides an actionable message when gofmt cannot be started",
+  async (t) => {
+    const f = await fixture(t);
+    await rm(f.executable, { force: true });
+    assert.equal(await f.adapter.isAvailable(f.cwd), false);
+    const result = await f.adapter.format([join(f.cwd, "main.go")], {
+      cwd: f.cwd,
+      mode: "write",
+    });
+    assert.equal(result.success, false);
+    assert.match(result.errors[0].message, /Install the Go toolchain/);
+  }
+);

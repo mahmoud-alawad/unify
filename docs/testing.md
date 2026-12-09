@@ -2,17 +2,17 @@
 
 UCF requires Node.js 20 or newer. The matrix below is the intended manual release-validation matrix; it is a plan, not a claim that every cell has already been executed.
 
-| Operating system | Node.js | Package manager | Status |
-|---|---:|---|---|
-| Windows 10/11 | 20 (minimum) | pnpm 9 | Monorepo build, typecheck, and test previously confirmed by the project maintainer; some POSIX-only adapter tests were skipped |
-| Windows 10/11 | 22 | pnpm 9 | Pending |
-| Windows 10/11 | 24 | pnpm 9 | Pending |
-| macOS | 20 (minimum) | pnpm 9 | Pending |
-| macOS | 22 | pnpm 9 | Pending |
-| macOS | 24 | pnpm 9 | Pending |
-| Linux | 20 (minimum) | pnpm 9 | Pending |
-| Linux | 22 | pnpm 9 | Pending |
-| Linux | 24 | pnpm 9 | Pending |
+| Operating system |      Node.js | Package manager | Status                                                                                                                         |
+| ---------------- | -----------: | --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Windows 10/11    | 20 (minimum) | pnpm 9          | Monorepo build, typecheck, and test previously confirmed by the project maintainer; some POSIX-only adapter tests were skipped |
+| Windows 10/11    |           22 | pnpm 9          | Pending                                                                                                                        |
+| Windows 10/11    |           24 | pnpm 9          | Pending                                                                                                                        |
+| macOS            | 20 (minimum) | pnpm 9          | Pending                                                                                                                        |
+| macOS            |           22 | pnpm 9          | Pending                                                                                                                        |
+| macOS            |           24 | pnpm 9          | Pending                                                                                                                        |
+| Linux            | 20 (minimum) | pnpm 9          | Pending                                                                                                                        |
+| Linux            |           22 | pnpm 9          | Pending                                                                                                                        |
+| Linux            |           24 | pnpm 9          | Pending                                                                                                                        |
 
 ## Automated checks
 

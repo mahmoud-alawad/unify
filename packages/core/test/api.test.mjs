@@ -10,17 +10,31 @@ async function fixture(t) {
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const file = join(cwd, "main.ts");
   await writeFile(file, "const answer=42;\n", "utf8");
-  await writeFile(join(cwd, ".ucfrc.json"), JSON.stringify({
-    languages: { typescript: { formatter: "test-formatter" } },
-  }), "utf8");
+  await writeFile(
+    join(cwd, ".ucfrc.json"),
+    JSON.stringify({
+      languages: { typescript: { formatter: "test-formatter" } },
+    }),
+    "utf8"
+  );
   const adapter = {
     name: "test-formatter",
     languages: ["typescript"],
     extensions: [".ts"],
     isAvailable: async () => true,
     supportsFile: async (path) => path.endsWith(".ts"),
-    format: async (files) => ({ success: true, formattedFiles: [...files], unchangedFiles: [], errors: [] }),
-    check: async (files) => ({ success: true, formattedFiles: [], unchangedFiles: [...files], errors: [] }),
+    format: async (files) => ({
+      success: true,
+      formattedFiles: [...files],
+      unchangedFiles: [],
+      errors: [],
+    }),
+    check: async (files) => ({
+      success: true,
+      formattedFiles: [],
+      unchangedFiles: [...files],
+      errors: [],
+    }),
   };
   return { cwd, file, ucf: createUcf({ cwd, adapters: [adapter] }) };
 }
@@ -28,7 +42,9 @@ async function fixture(t) {
 test("high-level API scans and resolves files using the project config", async (t) => {
   const f = await fixture(t);
   const result = await f.ucf.scan();
-  assert.deepEqual(result.files, [{ file: f.file, formatter: "test-formatter" }]);
+  assert.deepEqual(result.files, [
+    { file: f.file, formatter: "test-formatter" },
+  ]);
   assert.deepEqual(result.issues, []);
   assert.equal(result.config.path, join(f.cwd, ".ucfrc.json"));
 });
@@ -45,13 +61,16 @@ test("high-level API supports format, check, and single-file targets", async (t)
 
 test("high-level API surfaces unknown formatter configuration as an issue", async (t) => {
   const f = await fixture(t);
-  await writeFile(join(f.cwd, ".ucfrc.json"), JSON.stringify({
-    languages: { typescript: { formatter: "not-installed" } },
-  }), "utf8");
+  await writeFile(
+    join(f.cwd, ".ucfrc.json"),
+    JSON.stringify({
+      languages: { typescript: { formatter: "not-installed" } },
+    }),
+    "utf8"
+  );
   const result = await f.ucf.scan();
   assert.equal(result.issues[0].code, "UNKNOWN_FORMATTER");
 });
-
 
 test("API resolves a multi-language workspace, ignores configured paths, and handles spaces and empty files", async (t) => {
   const cwd = await mkdtemp(join(tmpdir(), "ucf api multi language "));
@@ -68,20 +87,36 @@ test("API resolves a multi-language workspace, ignores configured paths, and han
   const ignored = join(cwd, "generated", "skip.sql");
   await mkdir(join(cwd, "generated"), { recursive: true });
   await writeFile(ignored, "select 1", "utf8");
-  await writeFile(join(cwd, ".ucfrc.json"), JSON.stringify({
-    languages: {
-      typescript: { formatter: "test-ts" },
-      python: { formatter: "test-python" },
-      sql: { formatter: "test-sql" },
-    },
-    ignore: ["generated/**"],
-  }), "utf8");
+  await writeFile(
+    join(cwd, ".ucfrc.json"),
+    JSON.stringify({
+      languages: {
+        typescript: { formatter: "test-ts" },
+        python: { formatter: "test-python" },
+        sql: { formatter: "test-sql" },
+      },
+      ignore: ["generated/**"],
+    }),
+    "utf8"
+  );
   const makeAdapter = (name, extension) => ({
-    name, languages: [], extensions: [extension],
+    name,
+    languages: [],
+    extensions: [extension],
     isAvailable: async () => true,
     supportsFile: async (file) => file.toLowerCase().endsWith(extension),
-    format: async (items) => ({ success: true, formattedFiles: [...items], unchangedFiles: [], errors: [] }),
-    check: async (items) => ({ success: true, formattedFiles: [], unchangedFiles: [...items], errors: [] }),
+    format: async (items) => ({
+      success: true,
+      formattedFiles: [...items],
+      unchangedFiles: [],
+      errors: [],
+    }),
+    check: async (items) => ({
+      success: true,
+      formattedFiles: [],
+      unchangedFiles: [...items],
+      errors: [],
+    }),
   });
   const ucf = createUcf({
     cwd,
@@ -93,11 +128,14 @@ test("API resolves a multi-language workspace, ignores configured paths, and han
   });
   const result = await ucf.scan();
   assert.equal(result.files.length, 3);
-  assert.deepEqual(result.files.map((item) => item.formatter).sort(), ["test-python", "test-sql", "test-ts"]);
+  assert.deepEqual(result.files.map((item) => item.formatter).sort(), [
+    "test-python",
+    "test-sql",
+    "test-ts",
+  ]);
   assert.ok(result.files.some((item) => item.file === files[0]));
   assert.ok(!result.files.some((item) => item.file === ignored));
 });
-
 
 test("single-file API calls use the nearest config while keeping the workspace execution root", async (t) => {
   const cwd = await mkdtemp(join(tmpdir(), "ucf-api-nested-config-"));
@@ -106,20 +144,43 @@ test("single-file API calls use the nearest config while keeping the workspace e
   await mkdir(join(nested, "src"), { recursive: true });
   const file = join(nested, "src", "app.ts");
   await writeFile(file, "const x=1;", "utf8");
-  await writeFile(join(cwd, ".ucfrc.json"), JSON.stringify({
-    languages: { typescript: { formatter: "root-formatter" } },
-  }), "utf8");
-  await writeFile(join(nested, ".ucfrc.json"), JSON.stringify({
-    languages: { typescript: { formatter: "nested-formatter" } },
-  }), "utf8");
+  await writeFile(
+    join(cwd, ".ucfrc.json"),
+    JSON.stringify({
+      languages: { typescript: { formatter: "root-formatter" } },
+    }),
+    "utf8"
+  );
+  await writeFile(
+    join(nested, ".ucfrc.json"),
+    JSON.stringify({
+      languages: { typescript: { formatter: "nested-formatter" } },
+    }),
+    "utf8"
+  );
   const makeAdapter = (name) => ({
-    name, languages: ["typescript"], extensions: [".ts"],
+    name,
+    languages: ["typescript"],
+    extensions: [".ts"],
     isAvailable: async (projectCwd) => projectCwd === dirname(file),
     supportsFile: async (path) => path.endsWith(".ts"),
-    format: async (files) => ({ success: true, formattedFiles: [...files], unchangedFiles: [], errors: [] }),
-    check: async (files) => ({ success: true, formattedFiles: [], unchangedFiles: [...files], errors: [] }),
+    format: async (files) => ({
+      success: true,
+      formattedFiles: [...files],
+      unchangedFiles: [],
+      errors: [],
+    }),
+    check: async (files) => ({
+      success: true,
+      formattedFiles: [],
+      unchangedFiles: [...files],
+      errors: [],
+    }),
   });
-  const ucf = createUcf({ cwd, adapters: [makeAdapter("root-formatter"), makeAdapter("nested-formatter")] });
+  const ucf = createUcf({
+    cwd,
+    adapters: [makeAdapter("root-formatter"), makeAdapter("nested-formatter")],
+  });
   const result = await ucf.scan(file);
   assert.equal(result.cwd, dirname(file));
   assert.equal(result.config.path, join(nested, ".ucfrc.json"));

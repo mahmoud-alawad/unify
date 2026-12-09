@@ -23,23 +23,32 @@ test("CLI scans a multi-language workspace with ignored paths and spaces", async
   }
   await mkdir(join(cwd, "generated"), { recursive: true });
   await writeFile(join(cwd, "generated", "skip.sql"), "select 2", "utf8");
-  await writeFile(join(cwd, ".ucfrc.json"), JSON.stringify({
-    languages: {
-      java: { formatter: "google-java-format" },
-      ruby: { formatter: "rufo" },
-      sql: { formatter: "sqlfluff" },
-      kotlin: { formatter: "ktfmt" },
-    },
-    ignore: ["generated/**"],
-  }), "utf8");
+  await writeFile(
+    join(cwd, ".ucfrc.json"),
+    JSON.stringify({
+      languages: {
+        java: { formatter: "google-java-format" },
+        ruby: { formatter: "rufo" },
+        sql: { formatter: "sqlfluff" },
+        kotlin: { formatter: "ktfmt" },
+      },
+      ignore: ["generated/**"],
+    }),
+    "utf8"
+  );
   const result = spawnSync(process.execPath, [cli, "scan", ".", "--json"], {
-    cwd, encoding: "utf8", timeout: 30_000,
+    cwd,
+    encoding: "utf8",
+    timeout: 30_000,
   });
   assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(result.stdout);
   assert.equal(report.files.length, 4);
   assert.deepEqual(report.files.map((item) => item.formatter).sort(), [
-    "google-java-format", "ktfmt", "rufo", "sqlfluff",
+    "google-java-format",
+    "ktfmt",
+    "rufo",
+    "sqlfluff",
   ]);
   assert.ok(report.files.every((item) => !item.file.includes("generated")));
 });

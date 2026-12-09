@@ -8,13 +8,17 @@ import { RubyAdapter } from "../dist/index.js";
 async function fixture(t) {
   const cwd = await mkdtemp(join(tmpdir(), "ucf-rufo-"));
   const mock = join(cwd, "mock.cjs");
-  await writeFile(mock, [
-    'const fs = require("node:fs");',
-    'const args = process.argv.slice(2);',
-    'if (args[0] === "--help") { console.log("rufo usage"); process.exit(0); }',
-    'const file = args[args.length - 1];',
-    'fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/x=1/g, "x = 1"));'
-  ].join("\n"), "utf8");
+  await writeFile(
+    mock,
+    [
+      'const fs = require("node:fs");',
+      "const args = process.argv.slice(2);",
+      'if (args[0] === "--help") { console.log("rufo usage"); process.exit(0); }',
+      "const file = args[args.length - 1];",
+      'fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/x=1/g, "x = 1"));',
+    ].join("\n"),
+    "utf8"
+  );
   t.after(() => rm(cwd, { recursive: true, force: true }));
   return { cwd, adapter: new RubyAdapter(process.execPath, [mock]) };
 }
@@ -35,7 +39,10 @@ test("Rufo check formats a temporary copy and leaves source untouched", async (t
   assert.equal(checked.success, false);
   assert.ok(checked.diffs?.[0]?.diff.includes("x = 1"));
   assert.equal(await readFile(file, "utf8"), "x=1\n");
-  const formatted = await f.adapter.format([file], { cwd: f.cwd, mode: "write" });
+  const formatted = await f.adapter.format([file], {
+    cwd: f.cwd,
+    mode: "write",
+  });
   assert.equal(formatted.success, true);
   assert.equal(await readFile(file, "utf8"), "x = 1\n");
 });

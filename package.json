@@ -12,11 +12,16 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "clean": "pnpm -r clean"
+    "clean": "pnpm -r clean",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
-    "typescript": "^5.7.3",
-    "tsx": "^4.19.3"
-  }
+    "@ucf/prettier-config": "workspace:*",
+    "prettier": "^3.10.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  },
+  "prettier": "@ucf/prettier-config"
 }

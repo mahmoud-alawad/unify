@@ -11,6 +11,7 @@ export interface ScanOptions {
 // defaults must also exclude nested dependency/build directories.
 const DEFAULT_IGNORES = [
   ".git",
+  ".tools",
   "node_modules",
   "vendor",
   "dist",
@@ -43,7 +44,10 @@ function globToRegExp(pattern: string): RegExp {
   return new RegExp(source + "$");
 }
 
-function matchesIgnore(relativePath: string, patterns: readonly string[]): boolean {
+function matchesIgnore(
+  relativePath: string,
+  patterns: readonly string[]
+): boolean {
   const normalized = relativePath.replaceAll("\\", "/").replace(/^\.\//, "");
   return patterns.some((rawPattern) => {
     let pattern = rawPattern.trim().replaceAll("\\", "/").replace(/^\.\//, "");
@@ -53,7 +57,9 @@ function matchesIgnore(relativePath: string, patterns: readonly string[]): boole
 
     // A pattern without a slash applies to any path segment (gitignore-style).
     if (!pattern.includes("/")) {
-      return normalized.split("/").some((segment) => globToRegExp(pattern).test(segment));
+      return normalized
+        .split("/")
+        .some((segment) => globToRegExp(pattern).test(segment));
     }
     const expression = globToRegExp(pattern);
     return expression.test(normalized) || expression.test(normalized + "/");
@@ -61,7 +67,10 @@ function matchesIgnore(relativePath: string, patterns: readonly string[]): boole
 }
 
 /** Check a single absolute or project-relative path against the same ignore rules as scanFiles. */
-export function isIgnoredPath(file: string, options: Pick<ScanOptions, "cwd" | "ignore">): boolean {
+export function isIgnoredPath(
+  file: string,
+  options: Pick<ScanOptions, "cwd" | "ignore">
+): boolean {
   const root = resolve(options.cwd);
   const absolute = resolve(root, file);
   const relativePath = relative(root, absolute).replaceAll("\\", "/");
@@ -89,7 +98,9 @@ export async function scanFiles(options: ScanOptions): Promise<string[]> {
         await visit(absolute);
       } else if (entry.isFile()) {
         const lowerName = entry.name.toLowerCase();
-        const extensionMatches = !allowed || [...allowed].some((extension) => lowerName.endsWith(extension));
+        const extensionMatches =
+          !allowed ||
+          [...allowed].some((extension) => lowerName.endsWith(extension));
         if (extensionMatches) results.push(absolute);
       }
     }

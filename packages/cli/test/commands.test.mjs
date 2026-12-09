@@ -9,7 +9,9 @@ const cli = resolve("dist/index.js");
 
 test("CLI lists the new language adapters in JSON", () => {
   const result = spawnSync(process.execPath, [cli, "languages", "--json"], {
-    cwd: process.cwd(), encoding: "utf8", timeout: 30_000,
+    cwd: process.cwd(),
+    encoding: "utf8",
+    timeout: 30_000,
   });
   assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(result.stdout);
@@ -21,7 +23,9 @@ test("CLI lists the new language adapters in JSON", () => {
 
 test("CLI documents concurrency and progress options", () => {
   const result = spawnSync(process.execPath, [cli, "--help"], {
-    cwd: process.cwd(), encoding: "utf8", timeout: 30_000,
+    cwd: process.cwd(),
+    encoding: "utf8",
+    timeout: 30_000,
   });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /--concurrency N/);
@@ -31,9 +35,15 @@ test("CLI documents concurrency and progress options", () => {
 test("CLI rejects invalid concurrency values", async (t) => {
   const cwd = await mkdtemp(join(tmpdir(), "ucf-cli-concurrency-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
-  const result = spawnSync(process.execPath, [cli, "scan", ".", "--concurrency", "0"], {
-    cwd, encoding: "utf8", timeout: 30_000,
-  });
+  const result = spawnSync(
+    process.execPath,
+    [cli, "scan", ".", "--concurrency", "0"],
+    {
+      cwd,
+      encoding: "utf8",
+      timeout: 30_000,
+    }
+  );
   assert.equal(result.status, 2);
   assert.match(result.stderr, /between 1 and 32/);
 });

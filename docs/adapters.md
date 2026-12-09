@@ -2,24 +2,26 @@
 
 UCF delegates formatting to the tools below. Install each formatter in the environment or project where UCF runs; UCF does not silently download formatter binaries.
 
-| Adapter | Languages | Files | Formatter installation | Check behavior |
-|---|---|---|---|---|
-| `prettier` | Prettier parser discovery | Determined by installed Prettier and plugins | Project dependency: `pnpm add -D prettier` | Formats in memory and compares output; unified diff |
-| `php-cs-fixer` | PHP | `.php`, including Blade PHP files | `composer require --dev friendsofphp/php-cs-fixer` | Native dry-run and diff |
-| `rustfmt` | Rust | `.rs` | `rustup component add rustfmt` | `rustfmt --check`; formatted output used for unified diff |
-| `gofmt` | Go | `.go` | Install the Go toolchain | `gofmt -d` |
-| `ruff` | Python | `.py`, `.pyi` | `python -m pip install ruff` | `ruff format --check --diff` |
-| `clang-format` | C, C++ | `.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hh`, `.hpp`, `.hxx` | Install clang-format and add it to `PATH` | Runs formatter against source and compares output |
-| `google-java-format` | Java | `.java` | Install google-java-format and a compatible JDK; add executable to `PATH` or set `GOOGLE_JAVA_FORMAT_JAR` to the all-dependencies JAR | Formats to stdout and compares output; supports offset/length range formatting |
-| `rufo` | Ruby | `.rb`, `.rake`, `.gemspec` | `gem install rufo` | Formats a temporary sibling copy and compares output |
-| `sqlfluff` | SQL | `.sql` | `python -m pip install sqlfluff` | Formats a temporary sibling copy and compares output |
-| `ktfmt` | Kotlin | `.kt`, `.kts` | Install the ktfmt CLI and add it to `PATH`, or set `KTFMT_JAR` to its all-dependencies JAR | Formats a temporary sibling copy and compares output; supports offset/length range formatting |
+| Adapter              | Languages                 | Files                                                    | Formatter installation                                                                                                                | Check behavior                                                                                |
+| -------------------- | ------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `prettier`           | Prettier parser discovery | Determined by installed Prettier and plugins             | Project dependency: `pnpm add -D prettier`                                                                                            | Formats in memory and compares output; unified diff                                           |
+| `php-cs-fixer`       | PHP                       | `.php` (not `.blade.php`; Blade uses Prettier)           | `composer require --dev friendsofphp/php-cs-fixer`                                                                                    | Native dry-run and diff                                                                       |
+| `pint`               | PHP                       | `.php`                                                   | `composer require --dev laravel/pint`                                                                                                 | `pint --test -v`                                                                              |
+| `phpcs`              | PHP                       | `.php`                                                   | `composer require --dev squizlabs/php_codesniffer`                                                                                    | `phpcbf` to format, `phpcs --report=diff` to check                                            |
+| `rustfmt`            | Rust                      | `.rs`                                                    | `rustup component add rustfmt`                                                                                                        | `rustfmt --check`; formatted output used for unified diff                                     |
+| `gofmt`              | Go                        | `.go`                                                    | Install the Go toolchain                                                                                                              | `gofmt -d`                                                                                    |
+| `ruff`               | Python                    | `.py`, `.pyi`                                            | `python -m pip install ruff`                                                                                                          | `ruff format --check --diff`                                                                  |
+| `clang-format`       | C, C++                    | `.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hh`, `.hpp`, `.hxx` | Install clang-format and add it to `PATH`                                                                                             | Runs formatter against source and compares output                                             |
+| `google-java-format` | Java                      | `.java`                                                  | Install google-java-format and a compatible JDK; add executable to `PATH` or set `GOOGLE_JAVA_FORMAT_JAR` to the all-dependencies JAR | Formats to stdout and compares output; supports offset/length range formatting                |
+| `rufo`               | Ruby                      | `.rb`, `.rake`, `.gemspec`                               | `gem install rufo`                                                                                                                    | Formats a temporary sibling copy and compares output                                          |
+| `sqlfluff`           | SQL                       | `.sql`                                                   | `python -m pip install sqlfluff`                                                                                                      | Formats a temporary sibling copy and compares output                                          |
+| `ktfmt`              | Kotlin                    | `.kt`, `.kts`                                            | Install the ktfmt CLI and add it to `PATH`, or set `KTFMT_JAR` to its all-dependencies JAR                                            | Formats a temporary sibling copy and compares output; supports offset/length range formatting |
 
 ## Prettier plugins
 
 The Prettier adapter optionally loads:
 
-- SVG: `@prettier/plugin-xml`
+- SVG and XML (`.xml`, `.xsd`, `.xsl`, `.plist`, ...): `@prettier/plugin-xml`
 - Twig: `@zackad/prettier-plugin-twig`
 - Laravel Blade: `@shufo/prettier-plugin-blade`
 

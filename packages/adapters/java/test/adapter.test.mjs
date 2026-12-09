@@ -8,15 +8,19 @@ import { JavaAdapter } from "../dist/index.js";
 async function fixture(t) {
   const cwd = await mkdtemp(join(tmpdir(), "ucf-java-"));
   const mock = join(cwd, "mock.cjs");
-  await writeFile(mock, [
-    'const fs = require("node:fs");',
-    'const args = process.argv.slice(2);',
-    'if (args[0] === "--version") { console.log("mock-google-java-format 1.0"); process.exit(0); }',
-    'const file = args[args.length - 1];',
-    'const source = fs.readFileSync(file, "utf8");',
-    'const formatted = source.replace(/class  Main/g, "class Main");',
-    'if (args.includes("--replace")) fs.writeFileSync(file, formatted); else process.stdout.write(formatted);'
-  ].join("\n"), "utf8");
+  await writeFile(
+    mock,
+    [
+      'const fs = require("node:fs");',
+      "const args = process.argv.slice(2);",
+      'if (args[0] === "--version") { console.log("mock-google-java-format 1.0"); process.exit(0); }',
+      "const file = args[args.length - 1];",
+      'const source = fs.readFileSync(file, "utf8");',
+      'const formatted = source.replace(/class  Main/g, "class Main");',
+      'if (args.includes("--replace")) fs.writeFileSync(file, formatted); else process.stdout.write(formatted);',
+    ].join("\n"),
+    "utf8"
+  );
   t.after(() => rm(cwd, { recursive: true, force: true }));
   return { cwd, adapter: new JavaAdapter(process.execPath, [mock]) };
 }
@@ -38,7 +42,10 @@ test("Java adapter checks with a diff and formats in place", async (t) => {
   assert.equal(check.success, false);
   assert.ok(check.diffs?.[0]?.diff.includes("class Main"));
   assert.equal(await readFile(file, "utf8"), source);
-  const formatted = await f.adapter.format([file], { cwd: f.cwd, mode: "write" });
+  const formatted = await f.adapter.format([file], {
+    cwd: f.cwd,
+    mode: "write",
+  });
   assert.equal(formatted.success, true);
   assert.equal(await readFile(file, "utf8"), "class Main {}\n");
 });
@@ -47,9 +54,14 @@ test("google-java-format supports range formatting through source offsets", asyn
   const f = await fixture(t);
   const file = join(f.cwd, "RangeMain.java");
   await writeFile(file, "class  Main {}\n", "utf8");
-  const result = await f.adapter.formatRange(file, { startOffset: 0, endOffset: 10 }, {
-    cwd: f.cwd, mode: "write",
-  });
+  const result = await f.adapter.formatRange(
+    file,
+    { startOffset: 0, endOffset: 10 },
+    {
+      cwd: f.cwd,
+      mode: "write",
+    }
+  );
   assert.equal(result.success, true);
   assert.deepEqual(result.formattedFiles, [file]);
   assert.match(await readFile(file, "utf8"), /class Main/);

@@ -1,0 +1,15 @@
+{
+  "useTabs": true,
+  "tabWidth": 4,
+  "semi": false,
+  "singleQuote": true,
+  "jsxSingleQuote": true,
+  "trailingComma": "all",
+  "printWidth": 100,
+  "arrowParens": "avoid",
+  "overrides": [
+    { "files": "*.css", "options": { "useTabs": false, "tabWidth": 2 } },
+    { "files": ["*.json", ".prettierrc"], "options": { "useTabs": false, "tabWidth": 2 } },
+    { "files": "*.html", "options": { "printWidth": 120, "htmlWhitespaceSensitivity": "ignore" } }
+  ]
+}

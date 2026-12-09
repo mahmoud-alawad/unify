@@ -10,12 +10,19 @@ async function fixture(t, implementation = {}) {
   const prettierDir = join(cwd, "node_modules", "prettier");
   await mkdir(prettierDir, { recursive: true });
   await writeFile(join(cwd, "package.json"), JSON.stringify({ private: true }));
-  await writeFile(join(prettierDir, "package.json"), JSON.stringify({
-    name: "prettier", version: "3.0.0", type: "module", exports: "./index.js"
-  }));
+  await writeFile(
+    join(prettierDir, "package.json"),
+    JSON.stringify({
+      name: "prettier",
+      version: "3.0.0",
+      type: "module",
+      exports: "./index.js",
+    })
+  );
   const mockSource = [
     "export async function format(source, options) {",
-    implementation.formatBody ?? "return source.trimEnd() + String.fromCharCode(10);",
+    implementation.formatBody ??
+      "return source.trimEnd() + String.fromCharCode(10);",
     "}",
     "export async function resolveConfig() { return {}; }",
     "export async function getFileInfo(file) {",
@@ -68,16 +75,21 @@ test("returns a useful diagnostic when project-local Prettier is missing", async
   assert.match(result.errors[0].message, /Prettier is not installed/);
 });
 
-
 test("formats a source range through Prettier's range options", async (t) => {
   const f = await fixture(t, {
-    formatBody: 'return source.slice(0, options.rangeStart) + "FORMATTED" + source.slice(options.rangeEnd);',
+    formatBody:
+      'return source.slice(0, options.rangeStart) + "FORMATTED" + source.slice(options.rangeEnd);',
   });
   const file = join(f.cwd, "app.ts");
   await writeFile(file, "const first = 1; const second = 2;", "utf8");
-  const result = await f.adapter.formatRange(file, { startOffset: 0, endOffset: 16 }, {
-    cwd: f.cwd, mode: "write",
-  });
+  const result = await f.adapter.formatRange(
+    file,
+    { startOffset: 0, endOffset: 16 },
+    {
+      cwd: f.cwd,
+      mode: "write",
+    }
+  );
   assert.equal(result.success, true);
   assert.deepEqual(result.formattedFiles, [file]);
   assert.equal(await readFile(file, "utf8"), "FORMATTED const second = 2;");

@@ -1,0 +1,16 @@
+{
+  "languages": {
+    "php": {
+      "formatter": "php-cs-fixer"
+    },
+    "javascript": {
+      "formatter": "prettier"
+    },
+    "json": {
+      "formatter": "prettier"
+    },
+    "twig": {
+      "formatter": "prettier"
+    }
+  }
+}

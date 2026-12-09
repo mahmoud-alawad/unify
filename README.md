@@ -35,7 +35,7 @@ pnpm --filter @ucf/cli dev -- format .
 - `packages/core` — config loading/validation, language and adapter resolution, glob-aware scanning, adapter registry, and the central runner.
 - `packages/cli` — command-line interface built on the core.
 - `packages/adapters/prettier` — Prettier integration with dynamic parser discovery (no hard-coded extension allowlist).
-- `packages/adapters/php-cs-fixer` — PHP-CS-Fixer integration using the project Composer binary.
+- `packages/adapters/php-tools` — PHP-CS-Fixer, Laravel Pint, and PHP_CodeSniffer integrations using project Composer binaries.
 - `packages/adapters/rustfmt` — Rust formatting through the active Rust toolchain.
 - `packages/adapters/gofmt` — Go formatting through the Go toolchain.
 - `packages/adapters/ruff` — Python formatting through Ruff.
@@ -79,7 +79,7 @@ Create `.ucfrc.json` in the project root. UCF loads the nearest config while wal
 
 ### Template language plugins
 
-SVG, Twig, and Laravel Blade use optional Prettier plugins. The XML plugin handles SVG; the other two handle their respective template syntaxes:
+SVG, Twig, and Laravel Blade use optional Prettier plugins. The XML plugin handles SVG and XML files; the other two handle their respective template syntaxes:
 
 ```bash
 pnpm add -D @prettier/plugin-xml @zackad/prettier-plugin-twig @shufo/prettier-plugin-blade
@@ -157,6 +157,7 @@ await ucf.format();
 ```
 
 The API supports `scan`, `format`, and `check`, accepts a target path, and passes optional `AbortSignal`, timeout, concurrency, and progress callback settings through to the Core runner.
+
 ## License
 
 MIT

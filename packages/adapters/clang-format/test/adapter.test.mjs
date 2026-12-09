@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, chmod, readFile, rm } from "node:fs/promises";
+import {
+  mkdtemp,
+  mkdir,
+  writeFile,
+  chmod,
+  readFile,
+  rm,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { ClangFormatAdapter } from "../dist/index.js";
@@ -26,18 +33,27 @@ else process.stdout.write(formatted);
   await chmod(executable, 0o755);
   const oldPath = process.env.PATH;
   process.env.PATH = bin + delimiter + oldPath;
-  t.after(async () => { process.env.PATH = oldPath; await rm(cwd, { recursive: true, force: true }); });
+  t.after(async () => {
+    process.env.PATH = oldPath;
+    await rm(cwd, { recursive: true, force: true });
+  });
   return { cwd, adapter: new ClangFormatAdapter() };
 }
 
-testPosix("detects C and C++ source/header files and reports clang-format version", async (t) => {
-  const f = await fixture(t);
-  assert.equal(await f.adapter.supportsFile("src/main.c", f.cwd), true);
-  assert.equal(await f.adapter.supportsFile("include/main.hpp", f.cwd), true);
-  assert.equal(await f.adapter.supportsFile("src/main.ts", f.cwd), false);
-  assert.equal(await f.adapter.isAvailable(f.cwd), true);
-  assert.equal(await f.adapter.getVersion(f.cwd), "clang-format version 19.1.0");
-});
+testPosix(
+  "detects C and C++ source/header files and reports clang-format version",
+  async (t) => {
+    const f = await fixture(t);
+    assert.equal(await f.adapter.supportsFile("src/main.c", f.cwd), true);
+    assert.equal(await f.adapter.supportsFile("include/main.hpp", f.cwd), true);
+    assert.equal(await f.adapter.supportsFile("src/main.ts", f.cwd), false);
+    assert.equal(await f.adapter.isAvailable(f.cwd), true);
+    assert.equal(
+      await f.adapter.getVersion(f.cwd),
+      "clang-format version 19.1.0"
+    );
+  }
+);
 
 testPosix("formats source files in place", async (t) => {
   const f = await fixture(t);

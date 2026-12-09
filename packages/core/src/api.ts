@@ -51,31 +51,74 @@ export class Ucf {
     const info = await stat(absolute);
     const cwd = info.isDirectory() ? absolute : dirname(absolute);
     const configSearchCwd = info.isDirectory() ? absolute : dirname(absolute);
-    const configPath = this.configPath ? resolve(this.cwd, this.configPath) : undefined;
+    const configPath = this.configPath
+      ? resolve(this.cwd, this.configPath)
+      : undefined;
     const config = await loadConfig({ cwd: configSearchCwd, configPath });
     const configRoot = config.path ? dirname(config.path) : this.cwd;
     const candidates = info.isDirectory()
       ? await scanFiles({ cwd: absolute, ignore: config.config.ignore })
-      : (isIgnoredPath(absolute, { cwd: configRoot, ignore: config.config.ignore }) ? [] : [absolute]);
-    const resolved = await resolveFiles(candidates, this.adapters, config.config, cwd);
-    const files = [...resolved.byAdapter].flatMap(([adapter, adapterFiles]) =>
-      adapterFiles.map((file) => ({ file, formatter: adapter.name })),
+      : isIgnoredPath(absolute, {
+            cwd: configRoot,
+            ignore: config.config.ignore,
+          })
+        ? []
+        : [absolute];
+    const resolved = await resolveFiles(
+      candidates,
+      this.adapters,
+      config.config,
+      cwd
     );
-    return { path: absolute, cwd, config, files, issues: resolved.issues, byAdapter: resolved.byAdapter };
+    const files = [...resolved.byAdapter].flatMap(([adapter, adapterFiles]) =>
+      adapterFiles.map((file) => ({ file, formatter: adapter.name }))
+    );
+    return {
+      path: absolute,
+      cwd,
+      config,
+      files,
+      issues: resolved.issues,
+      byAdapter: resolved.byAdapter,
+    };
   }
 
-  async format(target: string = this.cwd, options: UcfOperationOptions = {}): Promise<FormatResult> {
+  async format(
+    target: string = this.cwd,
+    options: UcfOperationOptions = {}
+  ): Promise<FormatResult> {
     const scanned = await this.scan(target);
-    return runFormatters(scanned.byAdapter, {
-      cwd: scanned.cwd, mode: "write", signal: options.signal, timeoutMs: options.timeoutMs, concurrency: options.concurrency, onProgress: options.onProgress,
-    }, scanned.issues);
+    return runFormatters(
+      scanned.byAdapter,
+      {
+        cwd: scanned.cwd,
+        mode: "write",
+        signal: options.signal,
+        timeoutMs: options.timeoutMs,
+        concurrency: options.concurrency,
+        onProgress: options.onProgress,
+      },
+      scanned.issues
+    );
   }
 
-  async check(target: string = this.cwd, options: UcfOperationOptions = {}): Promise<FormatResult> {
+  async check(
+    target: string = this.cwd,
+    options: UcfOperationOptions = {}
+  ): Promise<FormatResult> {
     const scanned = await this.scan(target);
-    return runFormatters(scanned.byAdapter, {
-      cwd: scanned.cwd, mode: "check", signal: options.signal, timeoutMs: options.timeoutMs, concurrency: options.concurrency, onProgress: options.onProgress,
-    }, scanned.issues);
+    return runFormatters(
+      scanned.byAdapter,
+      {
+        cwd: scanned.cwd,
+        mode: "check",
+        signal: options.signal,
+        timeoutMs: options.timeoutMs,
+        concurrency: options.concurrency,
+        onProgress: options.onProgress,
+      },
+      scanned.issues
+    );
   }
 }
 

@@ -1,0 +1,6 @@
+{
+  "languages": {
+    "kotlin": { "formatter": "ktfmt" },
+    "json": { "formatter": "prettier" }
+  }
+}

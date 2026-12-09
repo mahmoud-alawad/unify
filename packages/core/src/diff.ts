@@ -1,5 +1,9 @@
 /** Create a compact unified diff for a whole-file replacement. */
-export function createUnifiedDiff(file: string, before: string, after: string): string {
+export function createUnifiedDiff(
+  file: string,
+  before: string,
+  after: string
+): string {
   if (before === after) return "";
   const oldLines = before.replace(/\r\n/g, "\n").split("\n");
   const newLines = after.replace(/\r\n/g, "\n").split("\n");

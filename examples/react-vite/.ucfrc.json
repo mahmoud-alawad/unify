@@ -1,0 +1,9 @@
+{
+  "languages": {
+    "typescript": { "formatter": "prettier" },
+    "javascript": { "formatter": "prettier" },
+    "css": { "formatter": "prettier" },
+    "json": { "formatter": "prettier" },
+    "html": { "formatter": "prettier" }
+  }
+}

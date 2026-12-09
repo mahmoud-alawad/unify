@@ -40,10 +40,20 @@ export interface FormatterAdapter {
   isAvailable(cwd: string): Promise<boolean>;
   /** Optional installed formatter version for diagnostics. */
   getVersion?(cwd: string): Promise<string | null>;
-  format(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
-  check(files: readonly string[], options: FormatOptions): Promise<FormatResult>;
+  format(
+    files: readonly string[],
+    options: FormatOptions
+  ): Promise<FormatResult>;
+  check(
+    files: readonly string[],
+    options: FormatOptions
+  ): Promise<FormatResult>;
   /** Optional in-memory editor range capability, implemented by adapters that support it. */
-  formatRange?(file: string, range: FormatterRange, options: FormatOptions): Promise<FormatResult>;
+  formatRange?(
+    file: string,
+    range: FormatterRange,
+    options: FormatOptions
+  ): Promise<FormatResult>;
   /** Optional dynamic file capability check. */
   supportsFile?(file: string, cwd: string): Promise<boolean>;
 }

@@ -1,0 +1,57 @@
+{
+  "[typescript]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[twig]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[blade]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[php]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[ucf-config]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "ucf.environment": {
+    "JAVA_HOME": "${workspaceFolder}/.tools/jdk",
+    "KTFMT_JAR": "${workspaceFolder}/.tools/ktfmt-0.64-with-dependencies.jar",
+    "GOOGLE_JAVA_FORMAT_JAR": "${workspaceFolder}/.tools/google-java-format-2.0.0-all-deps.jar",
+    "CARGO_HOME": "${workspaceFolder}/.tools/cargo",
+    "RUSTUP_HOME": "${workspaceFolder}/.tools/rustup"
+  },
+  "[kotlin]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[java]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  },
+  "[rust]": {
+    "editor.defaultFormatter": "ucf.ucf-vscode"
+  }
+}

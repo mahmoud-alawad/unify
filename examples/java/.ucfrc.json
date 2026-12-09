@@ -1,0 +1,6 @@
+{
+  "languages": {
+    "java": { "formatter": "google-java-format" },
+    "json": { "formatter": "prettier" }
+  }
+}

@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { join } from "node:path";
 
 export interface ProcessOptions {
   cwd: string;
@@ -24,10 +25,16 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 export function runProcess(
   command: string,
   args: readonly string[],
-  options: ProcessOptions,
+  options: ProcessOptions
 ): Promise<ProcessResult> {
   if (options.signal?.aborted) {
-    return Promise.resolve({ code: null, stdout: "", stderr: "Process cancelled before start.", timedOut: false, aborted: true });
+    return Promise.resolve({
+      code: null,
+      stdout: "",
+      stderr: "Process cancelled before start.",
+      timedOut: false,
+      aborted: true,
+    });
   }
 
   return new Promise((resolvePromise) => {
@@ -62,22 +69,44 @@ export function runProcess(
       if (settled) return;
       if (reason === "timeout") timedOut = true;
       else aborted = true;
-      try { child.kill("SIGTERM"); } catch { /* The process may already have exited. */ }
+      try {
+        child.kill("SIGTERM");
+      } catch {
+        /* The process may already have exited. */
+      }
       killTimer = setTimeout(() => {
         if (!settled) {
-          try { child.kill("SIGKILL"); } catch { /* Best effort hard stop. */ }
+          try {
+            child.kill("SIGKILL");
+          } catch {
+            /* Best effort hard stop. */
+          }
         }
       }, 1_000);
     };
     const onAbort = () => terminate("abort");
-    const timeout = setTimeout(() => terminate("timeout"), timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS);
+    const timeout = setTimeout(
+      () => terminate("timeout"),
+      timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS
+    );
 
-    child.stdout.setEncoding("utf8").on("data", (chunk: string) => { stdout += chunk; });
-    child.stderr.setEncoding("utf8").on("data", (chunk: string) => { stderr += chunk; });
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      stdout += chunk;
+    });
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+      stderr += chunk;
+    });
     child.once("error", (error) => finish(null, error));
     child.once("close", (code) => finish(code));
 
     options.signal?.addEventListener("abort", onAbort, { once: true });
     if (options.signal?.aborted) onAbort();
   });
+}
+
+export function javaExecutable(): string {
+  const home = process.env.JAVA_HOME;
+  return home
+    ? join(home, "bin", process.platform === "win32" ? "java.exe" : "java")
+    : "java";
 }

@@ -1,13 +1,26 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { createUnifiedDiff, type FormatterAdapter, type FormatterRange, type FormatOptions, type FormatResult } from "@ucf/core";
+import {
+  createUnifiedDiff,
+  fileExtension,
+  type FormatterAdapter,
+  type FormatterRange,
+  type FormatOptions,
+  type FormatResult,
+} from "@ucf/core";
 
 type PrettierApi = {
   format(source: string, options: Record<string, unknown>): Promise<string>;
-  resolveConfig?(filePath: string, options?: Record<string, unknown>): Promise<Record<string, unknown> | null>;
-  getFileInfo(filePath: string, options?: Record<string, unknown>): Promise<{ inferredParser: string | null; ignored: boolean }>;
+  resolveConfig?(
+    filePath: string,
+    options?: Record<string, unknown>
+  ): Promise<Record<string, unknown> | null>;
+  getFileInfo(
+    filePath: string,
+    options?: Record<string, unknown>
+  ): Promise<{ inferredParser: string | null; ignored: boolean }>;
   version?: string;
 };
 
@@ -19,14 +32,19 @@ function assertNotAborted(signal?: AbortSignal): void {
   }
 }
 
-async function withTimeout<T>(operation: Promise<T>, timeoutMs: number): Promise<T> {
+async function withTimeout<T>(
+  operation: Promise<T>,
+  timeoutMs: number
+): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       operation,
       new Promise<T>((_, reject) => {
         timer = setTimeout(() => {
-          const error = new Error(`Prettier operation timed out after ${timeoutMs} ms.`);
+          const error = new Error(
+            `Prettier operation timed out after ${timeoutMs} ms.`
+          );
           error.name = "TimeoutError";
           reject(error);
         }, timeoutMs);
@@ -36,18 +54,28 @@ async function withTimeout<T>(operation: Promise<T>, timeoutMs: number): Promise
     if (timer) clearTimeout(timer);
   }
 }
-function extensionOf(file: string): string {
-  const lower = file.toLowerCase();
-  if (lower.endsWith(".blade.php")) return ".blade.php";
-  return lower.slice(lower.lastIndexOf("."));
-}
+const XML_EXTENSIONS = new Set([
+  ".xml",
+  ".svg",
+  ".xsd",
+  ".xsl",
+  ".xslt",
+  ".wsdl",
+  ".plist",
+  ".rss",
+  ".atom",
+  ".csproj",
+  ".props",
+  ".targets",
+]);
 
-function pluginFor(file: string): string | undefined {
-  const extension = extensionOf(file);
-  if (extension === ".svg") return "@prettier/plugin-xml";
-  if (extension === ".twig") return "@zackad/prettier-plugin-twig";
-  if (extension === ".blade.php") return "@shufo/prettier-plugin-blade";
-  return undefined;
+function pluginCandidatesFor(file: string): string[] {
+  const extension = fileExtension(file);
+  if (XML_EXTENSIONS.has(extension)) return ["@prettier/plugin-xml"];
+  if (extension === ".twig") return ["@zackad/prettier-plugin-twig"];
+  if (extension === ".blade.php")
+    return ["@shufo/prettier-plugin-blade", "prettier-plugin-blade"];
+  return [];
 }
 
 /**
@@ -75,7 +103,11 @@ export class PrettierAdapter implements FormatterAdapter {
   }
 
   async getVersion(cwd: string): Promise<string | null> {
-    try { return (await this.loadPrettier(cwd)).version ?? null; } catch { return null; }
+    try {
+      return (await this.loadPrettier(cwd)).version ?? null;
+    } catch {
+      return null;
+    }
   }
 
   private async loadPrettier(cwd: string): Promise<PrettierApi> {
@@ -84,50 +116,112 @@ export class PrettierAdapter implements FormatterAdapter {
     try {
       entry = requireFromProject.resolve("prettier");
     } catch {
-      throw new Error('Prettier is not installed in this project. Install it with "pnpm add -D prettier" (or your package manager).');
+      throw new Error(
+        'Prettier is not installed in this project. Install it with "pnpm add -D prettier" (or your package manager).'
+      );
     }
-    const loaded = await import(pathToFileURL(entry).href) as { default?: PrettierApi } & PrettierApi;
+    const loaded = (await import(pathToFileURL(entry).href)) as {
+      default?: PrettierApi;
+    } & PrettierApi;
     return loaded.default ?? loaded;
   }
 
-  private async loadPlugin(name: string, cwd: string): Promise<unknown> {
-    const requireFromProject = this.resolveFromProject(cwd);
-    try {
-      const entry = requireFromProject.resolve(name);
-      const loaded = await import(pathToFileURL(entry).href) as { default?: unknown };
+  private async loadPlugin(
+    name: string,
+    cwd: string,
+    file?: string
+  ): Promise<unknown> {
+    // Prettier resolves string plugins from process.cwd(), which is wrong when UCF runs
+    // inside an editor host. Resolve from the file's project instead.
+    const bases = [...(file ? [dirname(resolve(cwd, file))] : []), cwd];
+    for (const base of bases) {
+      let entry: string;
+      try {
+        entry = this.resolveFromProject(base).resolve(name);
+      } catch {
+        continue;
+      }
+      const loaded = (await import(pathToFileURL(entry).href)) as {
+        default?: unknown;
+      };
       return loaded.default ?? loaded;
-    } catch {
-      throw new Error(`The file requires the optional plugin "${name}". Install it with your package manager, for example: pnpm add -D ${name}`);
     }
+    throw new Error(
+      `The file requires the plugin "${name}". Install it with your package manager, for example: pnpm add -D ${name}`
+    );
+  }
+
+  /** Plugins from the Prettier config (resolved from the project) plus the built-in optional one for this file type. */
+  private async pluginsFor(
+    config: Record<string, unknown>,
+    file: string,
+    cwd: string
+  ): Promise<unknown[]> {
+    const configured = Array.isArray(config.plugins)
+      ? (config.plugins as unknown[])
+      : [];
+    const names = new Set(
+      configured.filter((item): item is string => typeof item === "string")
+    );
+    const candidates = pluginCandidatesFor(file);
+    const entries: unknown[] = await Promise.all(
+      configured.map((item) =>
+        typeof item === "string" ? this.loadPlugin(item, cwd, file) : item
+      )
+    );
+    if (candidates.length && !candidates.some((name) => names.has(name))) {
+      let failure: unknown;
+      for (const name of candidates) {
+        try {
+          entries.push(await this.loadPlugin(name, cwd, file));
+          return entries;
+        } catch (error) {
+          failure = error;
+        }
+      }
+      throw failure;
+    }
+    return entries;
   }
 
   async supportsFile(file: string, cwd: string): Promise<boolean> {
     const prettier = await this.loadPrettier(cwd);
-    const config = await prettier.resolveConfig?.(file, { editorconfig: true }) ?? {};
-    const pluginName = pluginFor(file);
-    const plugins = pluginName ? [await this.loadPlugin(pluginName, cwd)] : [];
-    const configuredPlugins = Array.isArray(config.plugins) ? config.plugins : [];
+    const config =
+      (await prettier.resolveConfig?.(file, { editorconfig: true })) ?? {};
     const info = await prettier.getFileInfo(file, {
       resolveConfig: true,
-      plugins: [...configuredPlugins, ...plugins],
+      plugins: await this.pluginsFor(config, file, cwd),
     });
     return !info.ignored && info.inferredParser !== null;
   }
 
-  async formatRange(file: string, range: FormatterRange, options: FormatOptions): Promise<FormatResult> {
-    const result: FormatResult = { success: true, formattedFiles: [], unchangedFiles: [], errors: [] };
+  async formatRange(
+    file: string,
+    range: FormatterRange,
+    options: FormatOptions
+  ): Promise<FormatResult> {
+    const result: FormatResult = {
+      success: true,
+      formattedFiles: [],
+      unchangedFiles: [],
+      errors: [],
+    };
     try {
       assertNotAborted(options.signal);
       const prettier = await this.loadPrettier(options.cwd);
-      const pluginName = pluginFor(file);
-      const plugins = pluginName ? [await this.loadPlugin(pluginName, options.cwd)] : [];
       const source = await readFile(file, "utf8");
-      const config = await prettier.resolveConfig?.(file, { editorconfig: true }) ?? {};
-      const configuredPlugins = Array.isArray(config.plugins) ? config.plugins : [];
-      const formatted = await withTimeout(prettier.format(source, {
-        ...config, filepath: file, plugins: [...configuredPlugins, ...plugins],
-        rangeStart: range.startOffset, rangeEnd: range.endOffset,
-      }), options.timeoutMs ?? 30_000);
+      const config =
+        (await prettier.resolveConfig?.(file, { editorconfig: true })) ?? {};
+      const formatted = await withTimeout(
+        prettier.format(source, {
+          ...config,
+          filepath: file,
+          plugins: await this.pluginsFor(config, file, options.cwd),
+          rangeStart: range.startOffset,
+          rangeEnd: range.endOffset,
+        }),
+        options.timeoutMs ?? 30_000
+      );
       assertNotAborted(options.signal);
       if (formatted === source) result.unchangedFiles.push(file);
       else {
@@ -137,25 +231,35 @@ export class PrettierAdapter implements FormatterAdapter {
     } catch (error) {
       result.success = false;
       result.errors.push({
-        file, message: error instanceof Error ? error.message : String(error),
-        code: error instanceof Error && error.name === "TimeoutError" ? "TIMEOUT" : undefined,
+        file,
+        message: error instanceof Error ? error.message : String(error),
+        code:
+          error instanceof Error && error.name === "TimeoutError"
+            ? "TIMEOUT"
+            : undefined,
       });
     }
     return result;
   }
 
-  async format(files: readonly string[], options: FormatOptions): Promise<FormatResult> {
+  async format(
+    files: readonly string[],
+    options: FormatOptions
+  ): Promise<FormatResult> {
     return this.run(files, options, true);
   }
 
-  async check(files: readonly string[], options: FormatOptions): Promise<FormatResult> {
+  async check(
+    files: readonly string[],
+    options: FormatOptions
+  ): Promise<FormatResult> {
     return this.run(files, options, false);
   }
 
   private async run(
     files: readonly string[],
     options: FormatOptions,
-    write: boolean,
+    write: boolean
   ): Promise<FormatResult> {
     const result: FormatResult = {
       success: true,
@@ -171,23 +275,26 @@ export class PrettierAdapter implements FormatterAdapter {
       return {
         ...result,
         success: false,
-        errors: [{ message: error instanceof Error ? error.message : String(error) }],
+        errors: [
+          { message: error instanceof Error ? error.message : String(error) },
+        ],
       };
     }
 
     for (const file of files) {
       try {
         assertNotAborted(options.signal);
-        const pluginName = pluginFor(file);
-        const plugins = pluginName ? [await this.loadPlugin(pluginName, options.cwd)] : [];
         const source = await readFile(file, "utf8");
-        const config = await prettier.resolveConfig?.(file, { editorconfig: true }) ?? {};
-        const configuredPlugins = Array.isArray(config.plugins) ? config.plugins : [];
-        const output = await withTimeout(prettier.format(source, {
-          ...config,
-          filepath: file,
-          plugins: [...configuredPlugins, ...plugins],
-        }), options.timeoutMs ?? 30_000);
+        const config =
+          (await prettier.resolveConfig?.(file, { editorconfig: true })) ?? {};
+        const output = await withTimeout(
+          prettier.format(source, {
+            ...config,
+            filepath: file,
+            plugins: await this.pluginsFor(config, file, options.cwd),
+          }),
+          options.timeoutMs ?? 30_000
+        );
         assertNotAborted(options.signal);
 
         if (output === source) {
@@ -206,7 +313,10 @@ export class PrettierAdapter implements FormatterAdapter {
         result.errors.push({
           file,
           message: error instanceof Error ? error.message : String(error),
-          code: error instanceof Error && error.name === "TimeoutError" ? "TIMEOUT" : undefined,
+          code:
+            error instanceof Error && error.name === "TimeoutError"
+              ? "TIMEOUT"
+              : undefined,
         });
         if (error instanceof Error && error.name === "AbortError") break;
       }
@@ -215,4 +325,3 @@ export class PrettierAdapter implements FormatterAdapter {
     return result;
   }
 }
-

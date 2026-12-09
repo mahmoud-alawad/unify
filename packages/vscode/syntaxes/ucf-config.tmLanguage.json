@@ -1,0 +1,4 @@
+{
+  "scopeName": "source.ucf-config",
+  "patterns": [{ "include": "source.json" }]
+}

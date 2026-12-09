@@ -1,0 +1,9 @@
+{
+  "languages": {
+    "php": { "formatter": "pint" },
+    "blade": { "formatter": "prettier" },
+    "javascript": { "formatter": "prettier" },
+    "css": { "formatter": "prettier" },
+    "json": { "formatter": "prettier" }
+  }
+}

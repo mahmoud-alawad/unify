@@ -34,22 +34,54 @@
           "type": "boolean",
           "default": true,
           "description": "Enable UCF formatting providers."
+        },
+        "ucf.environment": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          },
+          "markdownDescription": "Environment variables for formatter tools, e.g. `JAVA_HOME`, `KTFMT_JAR`, `GOOGLE_JAVA_FORMAT_JAR`. `${workspaceFolder}` is expanded."
         }
       }
-    }
+    },
+    "languages": [
+      {
+        "id": "ucf-config",
+        "aliases": [
+          "UCF Config"
+        ],
+        "filenames": [
+          ".ucfrc.json"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./media/ucf-file.svg",
+          "dark": "./media/ucf-file.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ucf-config",
+        "scopeName": "source.ucf-config",
+        "path": "./syntaxes/ucf-config.tmLanguage.json"
+      }
+    ]
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs --alias:@ucf/core=../core/src/index.ts --alias:@ucf/adapter-prettier=../adapters/prettier/src/index.ts --alias:@ucf/adapter-php-cs-fixer=../adapters/php-cs-fixer/src/index.ts --alias:@ucf/adapter-rustfmt=../adapters/rustfmt/src/index.ts --alias:@ucf/adapter-gofmt=../adapters/gofmt/src/index.ts --alias:@ucf/adapter-ruff=../adapters/ruff/src/index.ts --alias:@ucf/adapter-clang-format=../adapters/clang-format/src/index.ts --alias:@ucf/adapter-java=../adapters/java/src/index.ts --alias:@ucf/adapter-ruby=../adapters/ruby/src/index.ts --alias:@ucf/adapter-sql=../adapters/sql/src/index.ts --alias:@ucf/adapter-kotlin=../adapters/kotlin/src/index.ts",
+    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs --alias:@ucf/core=../core/src/index.ts --alias:@ucf/adapter-prettier=../adapters/prettier/src/index.ts --alias:@ucf/adapter-php-tools=../adapters/php-tools/src/index.ts --alias:@ucf/adapter-rustfmt=../adapters/rustfmt/src/index.ts --alias:@ucf/adapter-gofmt=../adapters/gofmt/src/index.ts --alias:@ucf/adapter-ruff=../adapters/ruff/src/index.ts --alias:@ucf/adapter-clang-format=../adapters/clang-format/src/index.ts --alias:@ucf/adapter-java=../adapters/java/src/index.ts --alias:@ucf/adapter-ruby=../adapters/ruby/src/index.ts --alias:@ucf/adapter-sql=../adapters/sql/src/index.ts --alias:@ucf/adapter-kotlin=../adapters/kotlin/src/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "vscode:prepublish": "pnpm build",
     "package": "vsce package",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "install:local": "bash scripts/install-local.sh"
   },
   "dependencies": {},
   "devDependencies": {
     "@ucf/core": "workspace:*",
     "@ucf/adapter-prettier": "workspace:*",
-    "@ucf/adapter-php-cs-fixer": "workspace:*",
+    "@ucf/adapter-php-tools": "workspace:*",
     "@ucf/adapter-rustfmt": "workspace:*",
     "@ucf/adapter-gofmt": "workspace:*",
     "@ucf/adapter-ruff": "workspace:*",
