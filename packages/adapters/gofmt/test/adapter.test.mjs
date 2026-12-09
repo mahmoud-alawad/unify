@@ -72,7 +72,7 @@ testPosix("format invokes gofmt -w for every Go source file", async (t) => {
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line));
-  assert.deepEqual(calls, [["-h"], ["-w", files[0]], ["-w", files[1]]]);
+  assert.deepEqual(calls, [["-w", files[0]], ["-w", files[1]]]);
 });
 
 testPosix(
@@ -92,7 +92,7 @@ testPosix(
       .trim()
       .split("\n")
       .map((line) => JSON.parse(line));
-    assert.deepEqual(calls, [["-h"], ["-d", clean], ["-d", dirty]]);
+    assert.deepEqual(calls, [["-d", clean], ["-d", dirty]]);
   }
 );
 
