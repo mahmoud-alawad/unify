@@ -34,11 +34,15 @@ process.exit(0);
   await writeFile(executable, script, "utf8");
   await chmod(executable, 0o755);
   const oldPath = process.env.PATH;
+  const oldCargoHome = process.env.CARGO_HOME;
   const oldLog = process.env.UCF_RUSTFMT_TEST_LOG;
+  delete process.env.CARGO_HOME;
   process.env.PATH = bin + delimiter + oldPath;
   process.env.UCF_RUSTFMT_TEST_LOG = log;
   t.after(async () => {
     process.env.PATH = oldPath;
+    if (oldCargoHome === undefined) delete process.env.CARGO_HOME;
+    else process.env.CARGO_HOME = oldCargoHome;
     if (oldLog === undefined) delete process.env.UCF_RUSTFMT_TEST_LOG;
     else process.env.UCF_RUSTFMT_TEST_LOG = oldLog;
     await rm(cwd, { recursive: true, force: true });
