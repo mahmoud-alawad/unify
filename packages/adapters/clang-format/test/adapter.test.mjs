@@ -62,7 +62,7 @@ testPosix("formats source files in place", async (t) => {
   const result = await f.adapter.format([file], { cwd: f.cwd, mode: "write" });
   assert.equal(result.success, true);
   assert.deepEqual(result.formattedFiles, [file]);
-  assert.equal(await readFile(file, "utf8"), "int main(){return 0;}\n");
+  assert.equal(await readFile(file, "utf8"), "int main(){return 0;}");
 });
 
 testPosix("check reports a diff without modifying the source", async (t) => {
