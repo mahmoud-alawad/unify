@@ -1,48 +1,32 @@
 # Testing and compatibility matrix
 
-UCF requires Node.js 20 or newer. The matrix below is the intended manual release-validation matrix; it is a plan, not a claim that every cell has already been executed.
-
-| Operating system |      Node.js | Package manager | Status                                                                                                                         |
-| ---------------- | -----------: | --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Windows 10/11    | 20 (minimum) | pnpm 9          | Monorepo build, typecheck, and test previously confirmed by the project maintainer; some POSIX-only adapter tests were skipped |
-| Windows 10/11    |           22 | pnpm 9          | Pending                                                                                                                        |
-| Windows 10/11    |           24 | pnpm 9          | Pending                                                                                                                        |
-| macOS            | 20 (minimum) | pnpm 9          | Pending                                                                                                                        |
-| macOS            |           22 | pnpm 9          | Pending                                                                                                                        |
-| macOS            |           24 | pnpm 9          | Pending                                                                                                                        |
-| Linux            | 20 (minimum) | pnpm 9          | Pending                                                                                                                        |
-| Linux            |           22 | pnpm 9          | Pending                                                                                                                        |
-| Linux            |           24 | pnpm 9          | Pending                                                                                                                        |
+UCF requires Node.js 20 or newer. The GitHub Actions workflow verifies the monorepo on Windows, macOS, and Linux with Node.js 20, 22, and 24. A separate Ubuntu job runs the integration suite against real formatter executables. A green CI run is the evidence that a matrix cell passed; local/manual checks are not represented as CI results.
 
 ## Automated checks
 
-From the repository root. Build first: package test scripts assume the compiled workspace packages are present, allowing the recursive test run to execute without racing multiple package builds.
+From the repository root:
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
 pnpm typecheck
 pnpm test
 pnpm --filter ucf-vscode typecheck
 ```
 
-The CLI end-to-end suite creates temporary multi-language and pnpm-workspace projects, configures Java, Ruby, SQL, and Kotlin adapters, and checks discovery from a package subdirectory, ignored paths, and paths containing spaces without requiring those formatter binaries to be installed.
+GitHub Actions runs these commands for each OS/Node combination.
 
-Adapter unit tests use injected mock executables where possible. Real formatter smoke tests remain necessary because mock processes cannot validate third-party CLI exit codes or platform packaging.
+## Real formatter integration tests
 
-## Real formatter smoke tests
-
-Install the tools relevant to the test project, then run:
+The real-binary smoke test exercises the actual adapter implementations for Prettier, Ruff, gofmt, rustfmt, and clang-format:
 
 ```bash
-ucf doctor
-ucf languages
-ucf scan .
-ucf format .
-ucf check . --diff
+node scripts/test-real-formatters.mjs
 ```
 
-For each installed formatter, include at least one valid file, one empty file, one file requiring formatting, and one path containing spaces. Verify that `check` leaves source files unchanged and `format` changes only files assigned to that adapter.
+The test skips an adapter when its executable is not installed and fails if no supported real formatter is available. For each available tool it verifies a dirty file is rejected by `check`, the source remains unchanged after `check`, `format` succeeds, the formatted file passes `check`, a valid empty/minimal source file is accepted, and paths containing spaces work.
+
+The dedicated Ubuntu CI job installs Node dependencies, Python/Ruff, Go/gofmt, Rust/rustfmt, and clang-format before running this test. Additional formatters (PHP-CS-Fixer, Pint, PHPCS, google-java-format, Rufo, SQLFluff, and ktfmt) can be tested locally by extending the same fixture pattern when their runtimes are installed.
 
 ## External project and workspace checks
 
@@ -60,4 +44,4 @@ Build and package locally; do not publish a release as part of this validation:
 pnpm --filter ucf-vscode package
 ```
 
-The CLI and adapter package manifests expose their compiled `dist` entry points. A registry publish is deliberately outside this roadmap step and requires explicit approval.
+The CLI and adapter package manifests expose their compiled `dist` entry points. A registry publish is deliberately outside this validation and requires explicit approval.
