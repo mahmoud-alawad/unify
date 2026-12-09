@@ -1,0 +1,17 @@
+# Ruby example
+
+Formats `.rb`, `.rake` and `.gemspec` files with Rufo through UCF's Ruby adapter.
+
+Ruby is a prerequisite. The setup script installs the Rufo gem into the repository's ignored `.tools/gems` directory, without modifying the global gem installation.
+
+From the repository root:
+
+```bash
+bash scripts/setup-tools.sh
+source .tools/env.sh
+node packages/cli/dist/index.js check examples/ruby --diff
+node packages/cli/dist/index.js format examples/ruby
+node packages/cli/dist/index.js check examples/ruby
+```
+
+`main.rb` is intentionally unformatted so the first `check --diff` demonstrates the changes UCF delegates to Rufo.
