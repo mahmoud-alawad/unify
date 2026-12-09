@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 JDK_MAJOR="${JDK_MAJOR:-21}"
 KTFMT_VERSION="${KTFMT_VERSION:-0.64}"
 GJF_VERSION="${GJF_VERSION:-2.0.0}"
+RUFO_VERSION="${RUFO_VERSION:-0.18.2}"
 TOOLS="$PWD/.tools"
 
 case "$(uname -s)-$(uname -m)" in
@@ -66,13 +67,17 @@ fi
 
 # Rufo is a Ruby gem. Keep it project-local; Ruby itself remains a system prerequisite.
 if command -v ruby >/dev/null 2>&1 && command -v gem >/dev/null 2>&1; then
-  if [ ! -x "$TOOLS/gems/bin/rufo" ]; then
-    GEM_HOME="$TOOLS/gems" GEM_PATH="$TOOLS/gems" \
-      gem install --install-dir "$TOOLS/gems" --no-document rufo
+  if ruby -e 'require "rubygems"; exit(Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.0") ? 0 : 1)'; then
+    if [ ! -x "$TOOLS/gems/bin/rufo" ]; then
+      GEM_HOME="$TOOLS/gems" GEM_PATH="$TOOLS/gems" \
+        gem install --install-dir "$TOOLS/gems" --no-document rufo --version "$RUFO_VERSION"
+    fi
+    rufo_status="Rufo $RUFO_VERSION installed in $TOOLS/gems"
+  else
+    rufo_status="Ruby 3.0+ is required for Rufo; skipping examples/ruby setup."
   fi
-  rufo_status="Rufo installed in $TOOLS/gems"
 else
-  rufo_status="Ruby/RubyGems not found (optional): install Ruby to use examples/ruby."
+  rufo_status="Ruby/RubyGems not found (optional): install Ruby 3.0+ to use examples/ruby."
 fi
 
 cat > "$TOOLS/env.sh" <<ENV
