@@ -78,7 +78,6 @@ testPosix(
       .split("\n")
       .map((line) => JSON.parse(line));
     assert.deepEqual(calls, [
-      ["--version"],
       ["format", files[0]],
       ["format", files[1]],
     ]);
@@ -86,7 +85,7 @@ testPosix(
 );
 
 testPosix(
-  "check uses ruff format --check and reports files that need formatting",
+  "check uses ruff format --check --diff and reports files that need formatting",
   async (t) => {
     const f = await fixture(t);
     const clean = join(f.cwd, "clean.py");
@@ -103,9 +102,8 @@ testPosix(
       .split("\n")
       .map((line) => JSON.parse(line));
     assert.deepEqual(calls, [
-      ["--version"],
-      ["format", "--check", clean],
-      ["format", "--check", dirty],
+      ["format", "--check", "--diff", clean],
+      ["format", "--check", "--diff", dirty],
     ]);
   }
 );
@@ -139,7 +137,7 @@ testPosix("passes paths as arguments without invoking a shell", async (t) => {
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line));
-  assert.deepEqual(calls[1], ["format", resolve(file)]);
+  assert.deepEqual(calls[0], ["format", resolve(file)]);
 });
 
 testPosix(
