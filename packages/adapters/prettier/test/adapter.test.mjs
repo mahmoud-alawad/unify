@@ -94,3 +94,73 @@ test("formats a source range through Prettier's range options", async (t) => {
   assert.deepEqual(result.formattedFiles, [file]);
   assert.equal(await readFile(file, "utf8"), "FORMATTED const second = 2;");
 });
+
+test("falls back to a shared Prettier only when the project has none", async (t) => {
+  const shared = await fixture(t);
+  const empty = await mkdtemp(join(tmpdir(), "ucf-prettier-empty-"));
+  t.after(() => rm(empty, { recursive: true, force: true }));
+  await writeFile(
+    join(empty, "package.json"),
+    JSON.stringify({ private: true })
+  );
+  assert.equal(await new PrettierAdapter().isAvailable(empty), false);
+  const adapter = new PrettierAdapter(() => [shared.cwd]);
+  assert.equal(await adapter.isAvailable(empty), true);
+});
+
+test("falls back to a globally installed Prettier when the project has none", async (t) => {
+  const project = await mkdtemp(join(tmpdir(), "ucf-prettier-noproj-"));
+  const globalParent = await mkdtemp(join(tmpdir(), "ucf-prettier-global-"));
+  const globalRoot = join(globalParent, "node_modules");
+  t.after(() => rm(project, { recursive: true, force: true }));
+  t.after(() => rm(globalParent, { recursive: true, force: true }));
+  await writeFile(join(project, "package.json"), "{}");
+  const dir = join(globalRoot, "prettier");
+  await mkdir(dir, { recursive: true });
+  await writeFile(
+    join(dir, "package.json"),
+    JSON.stringify({
+      name: "prettier",
+      version: "9.9.9",
+      type: "module",
+      exports: "./index.js",
+    })
+  );
+  await writeFile(
+    join(dir, "index.js"),
+    "export async function format(s){return s}\nexport async function resolveConfig(){return {}}\nexport async function getFileInfo(){return {inferredParser:'babel',ignored:false}}\nexport const version='9.9.9';\n"
+  );
+  const previous = process.env.NODE_PATH;
+  t.after(() => {
+    if (previous === undefined) delete process.env.NODE_PATH;
+    else process.env.NODE_PATH = previous;
+  });
+  const adapter = new PrettierAdapter();
+  process.env.NODE_PATH = globalRoot;
+  assert.equal(await adapter.isAvailable(project), true);
+  assert.equal(await adapter.getVersion(project), "9.9.9");
+});
+
+test("honors the nearest .prettierignore", async (t) => {
+  const f = await fixture(t);
+  // The mock getFileInfo only reports `ignored` for names containing "ignored";
+  // assert the adapter forwards the discovered ignore file to Prettier.
+  const { writeFile: write } = await import("node:fs/promises");
+  await write(join(f.cwd, ".prettierignore"), "gen/\n");
+  await write(
+    join(f.cwd, "node_modules", "prettier", "index.js"),
+    "export async function format(s){return s}\nexport async function resolveConfig(){return {}}\nexport async function getFileInfo(file,o){return {inferredParser:'babel',ignored:o.ignorePath?.endsWith('.prettierignore')&&file.includes('gen')}}\n"
+  );
+  assert.equal(
+    await f.adapter.isIgnored(join(f.cwd, "gen", "x.js"), f.cwd),
+    true
+  );
+  assert.equal(
+    await f.adapter.supportsFile(join(f.cwd, "gen", "x.js"), f.cwd),
+    false
+  );
+  assert.equal(
+    await f.adapter.isIgnored(join(f.cwd, "src", "x.js"), f.cwd),
+    false
+  );
+});

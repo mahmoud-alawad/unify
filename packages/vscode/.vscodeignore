@@ -1,7 +1,9 @@
-src/**
-test/**
-tsconfig.json
-*.tsbuildinfo
-node_modules/**
-.vscode/**
-.gitignore
+**
+!dist/extension.js
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!language-configuration.json
+!media/**
+!syntaxes/**

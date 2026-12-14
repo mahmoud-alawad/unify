@@ -6,29 +6,18 @@ import { stdin, stdout } from "node:process";
 import {
   FormatterRegistry,
   scanFiles,
+  detectConfig,
   fileExtension,
   findAdapter,
   loadConfig,
   resolveFiles,
-  runFormatters,
+  runResolved,
+  starterConfig,
   type FormatterAdapter,
   type FormatResult,
   runProcess,
 } from "@ucf/core";
-import { PrettierAdapter } from "@ucf/adapter-prettier";
-import {
-  PhpCsFixerAdapter,
-  PintAdapter,
-  PhpcsAdapter,
-} from "@ucf/adapter-php-tools";
-import { RustfmtAdapter } from "@ucf/adapter-rustfmt";
-import { GofmtAdapter } from "@ucf/adapter-gofmt";
-import { RuffAdapter } from "@ucf/adapter-ruff";
-import { ClangFormatAdapter } from "@ucf/adapter-clang-format";
-import { JavaAdapter } from "@ucf/adapter-java";
-import { RubyAdapter } from "@ucf/adapter-ruby";
-import { SqlAdapter } from "@ucf/adapter-sql";
-import { KotlinAdapter } from "@ucf/adapter-kotlin";
+import { createBundledAdapters } from "@ucf/bundled";
 
 const VERSION = "0.1.0";
 
@@ -39,7 +28,7 @@ Usage:
   ucf <command> [path] [options]
 
 Commands:
-  init              Create a starter .ucfrc.json
+  init [--autodetect]  Create .ucfrc.json (autodetect: from project files and frameworks)
   list              List registered formatter adapters
   languages         List languages and file types supported by adapters
   config [validate] Show or validate the active .ucfrc.json
@@ -157,30 +146,7 @@ async function main(): Promise<void> {
   }
 
   const registry = new FormatterRegistry();
-  const prettier = new PrettierAdapter();
-  const phpCsFixer = new PhpCsFixerAdapter();
-  const rustfmt = new RustfmtAdapter();
-  const gofmt = new GofmtAdapter();
-  const ruff = new RuffAdapter();
-  const clangFormat = new ClangFormatAdapter();
-  const java = new JavaAdapter();
-  const ruby = new RubyAdapter();
-  const sql = new SqlAdapter();
-  const kotlin = new KotlinAdapter();
-  for (const adapter of [
-    prettier,
-    phpCsFixer,
-    new PintAdapter(),
-    new PhpcsAdapter(),
-    rustfmt,
-    gofmt,
-    ruff,
-    clangFormat,
-    java,
-    ruby,
-    sql,
-    kotlin,
-  ])
+  for (const adapter of createBundledAdapters())
     registry.register(adapter);
   const adapters = registry.list();
 
@@ -364,7 +330,11 @@ async function main(): Promise<void> {
         const configuredLanguages = Object.entries(
           configResult.loaded.config.languages ?? {}
         )
-          .filter(([, rule]) => findAdapter([adapter], rule.formatter))
+          .filter(([, rule]) =>
+            [rule.formatter, ...(rule.fix ?? [])].some((name) =>
+              findAdapter([adapter], name)
+            )
+          )
           .map(([language]) => language);
         return {
           name: adapter.name,
@@ -379,9 +349,11 @@ async function main(): Promise<void> {
 
     const unknownFormatters = Object.entries(
       configResult.loaded.config.languages ?? {}
-    )
-      .filter(([, rule]) => !findAdapter(adapters, rule.formatter))
-      .map(([language, rule]) => ({ language, formatter: rule.formatter }));
+    ).flatMap(([language, rule]) =>
+      [rule.formatter, ...(rule.fix ?? [])]
+        .filter((name) => !findAdapter(adapters, name))
+        .map((formatter) => ({ language, formatter }))
+    );
     const requireFromProject = (await import("node:module")).createRequire(
       resolve(cwd, "package.json")
     );
@@ -502,32 +474,24 @@ async function main(): Promise<void> {
     } catch {
       /* Create starter configuration. */
     }
-    const config = {
-      languages: {
-        html: { formatter: "prettier" },
-        css: { formatter: "prettier" },
-        scss: { formatter: "prettier" },
-        javascript: { formatter: "prettier" },
-        typescript: { formatter: "prettier" },
-        svg: { formatter: "prettier" },
-        json: { formatter: "prettier" },
-        twig: { formatter: "prettier" },
-        blade: { formatter: "prettier" },
-        php: { formatter: "php-cs-fixer" },
-        rust: { formatter: "rustfmt" },
-        go: { formatter: "gofmt" },
-        python: { formatter: "ruff" },
-        c: { formatter: "clang-format" },
-        cpp: { formatter: "clang-format" },
-        java: { formatter: "google-java-format" },
-        ruby: { formatter: "rufo" },
-        sql: { formatter: "sqlfluff" },
-        kotlin: { formatter: "ktfmt" },
-      },
-      ignore: ["node_modules/**", "vendor/**", "dist/**", "build/**"],
-    };
+    const detected = args.includes("--autodetect")
+      ? await detectConfig(process.cwd())
+      : undefined;
+    const config = detected?.config ?? starterConfig();
     await writeFile(path, JSON.stringify(config, null, 2) + "\n", "utf8");
-    output(json ? { created: path } : "Created .ucfrc.json", json);
+    output(
+      json
+        ? {
+            created: path,
+            ...(detected && { frameworks: detected.frameworks }),
+          }
+        : detected
+          ? `Created .ucfrc.json (${detected.languages.join(", ") || "no supported languages"}${detected.frameworks.length ? `; ${detected.frameworks.join(", ")}` : ""})`
+          : "Created .ucfrc.json",
+      json
+    );
+    if (!json)
+      for (const hint of detected?.hints ?? []) console.error(`Note: ${hint}`);
     return;
   }
 
@@ -571,30 +535,26 @@ async function main(): Promise<void> {
       return;
     }
 
-    const result = await runFormatters(
-      resolved.byAdapter,
-      {
-        cwd,
-        mode: command === "format" ? "write" : "check",
-        concurrency: concurrencyValue,
-        onProgress: progress
-          ? (event) => {
-              const prefix =
-                event.status === "started"
-                  ? "Running"
-                  : event.status === "skipped"
-                    ? "Skipped"
-                    : event.status === "failed"
-                      ? "Failed"
-                      : "Completed";
-              process.stderr.write(
-                `[${event.completed}/${event.total}] ${prefix} ${event.adapter}\\n`
-              );
-            }
-          : undefined,
-      },
-      resolved.issues
-    );
+    const result = await runResolved(resolved, {
+      cwd,
+      mode: command === "format" ? "write" : "check",
+      concurrency: concurrencyValue,
+      onProgress: progress
+        ? (event) => {
+            const prefix =
+              event.status === "started"
+                ? "Running"
+                : event.status === "skipped"
+                  ? "Skipped"
+                  : event.status === "failed"
+                    ? "Failed"
+                    : "Completed";
+            process.stderr.write(
+              `[${event.completed}/${event.total}] ${prefix} ${event.adapter}\\n`
+            );
+          }
+        : undefined,
+    });
     reportResult(
       command,
       result,

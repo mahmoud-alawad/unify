@@ -1,6 +1,7 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { access, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
+import { homedir } from "node:os";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   createUnifiedDiff,
@@ -9,6 +10,7 @@ import {
   type FormatterRange,
   type FormatOptions,
   type FormatResult,
+  runProcess,
 } from "@ucf/core";
 
 type PrettierApi = {
@@ -78,8 +80,63 @@ function pluginCandidatesFor(file: string): string[] {
   return [];
 }
 
+/** Nearest `name` in `directory` or a parent; Prettier's API does not look for .prettierignore on its own. */
+async function findUp(directory: string, name: string): Promise<string | null> {
+  for (let current = directory; ; current = dirname(current)) {
+    const candidate = join(current, name);
+    if (
+      await access(candidate).then(
+        () => true,
+        () => false
+      )
+    )
+      return candidate;
+    if (dirname(current) === current) return null;
+  }
+}
+
+let npmGlobalRoot: Promise<string[]> | undefined;
+
+/** Ask npm where global packages live; slow (spawns a process), so cached and used last. */
+function npmGlobalRoots(): Promise<string[]> {
+  npmGlobalRoot ??= runProcess(
+    process.platform === "win32" ? "npm.cmd" : "npm",
+    ["root", "-g"],
+    { cwd: homedir(), timeoutMs: 10_000 }
+  ).then((outcome) =>
+    outcome.code === 0 && outcome.stdout.trim() ? [outcome.stdout.trim()] : []
+  );
+  return npmGlobalRoot;
+}
+
+/** Well-known global `node_modules` locations, derived from the environment without spawning anything. */
+function globalNodeModules(): string[] {
+  const env = process.env;
+  const home = homedir();
+  const prefixes = [env.npm_config_prefix, env.PREFIX].filter(
+    (item): item is string => !!item
+  );
+  return [
+    ...(env.NODE_PATH ?? "").split(delimiter).filter(Boolean),
+    ...prefixes.map((prefix) =>
+      process.platform === "win32"
+        ? join(prefix, "node_modules")
+        : join(prefix, "lib", "node_modules")
+    ),
+    ...(env.NVM_BIN ? [join(env.NVM_BIN, "..", "lib", "node_modules")] : []),
+    ...(env.PNPM_HOME
+      ? [join(env.PNPM_HOME, "global", "5", "node_modules")]
+      : []),
+    ...(env.APPDATA ? [join(env.APPDATA, "npm", "node_modules")] : []),
+    join(home, ".npm-global", "lib", "node_modules"),
+    "/usr/local/lib/node_modules",
+    "/usr/lib/node_modules",
+    "/opt/homebrew/lib/node_modules",
+  ];
+}
+
 /**
- * Uses the project's own Prettier installation and configuration.
+ * Uses the project's own Prettier installation and configuration, falling back to a shared install when configured.
  * Twig and Blade are supported through their optional community plugins.
  */
 export class PrettierAdapter implements FormatterAdapter {
@@ -89,17 +146,46 @@ export class PrettierAdapter implements FormatterAdapter {
   /** Empty means file support is discovered from the installed Prettier parsers. */
   readonly extensions: readonly string[] = [];
 
+  /**
+   * @param fallbackDirs Directories whose `node_modules` may provide Prettier when the project has none
+   * (for example the VS Code Prettier extension's install directory). Evaluated lazily on each lookup.
+   */
+  constructor(private readonly fallbackDirs: () => string[] = () => []) {}
+
   private resolveFromProject(cwd: string) {
     return createRequire(resolve(cwd, "package.json"));
   }
 
-  async isAvailable(cwd: string): Promise<boolean> {
-    try {
-      this.resolveFromProject(cwd).resolve("prettier");
-      return true;
-    } catch {
-      return false;
+  private resolveFrom(
+    name: string,
+    bases: readonly string[]
+  ): string | undefined {
+    for (const base of bases) {
+      try {
+        return this.resolveFromProject(base).resolve(name);
+      } catch {
+        // try next location
+      }
     }
+    return undefined;
+  }
+
+  private async resolveGlobal(name: string): Promise<string | undefined> {
+    return (
+      this.resolveFrom(name, globalNodeModules()) ??
+      this.resolveFrom(name, await npmGlobalRoots())
+    );
+  }
+
+  private async resolvePrettier(cwd: string): Promise<string | undefined> {
+    return (
+      this.resolveFrom("prettier", [cwd, ...this.fallbackDirs()]) ??
+      (await this.resolveGlobal("prettier"))
+    );
+  }
+
+  async isAvailable(cwd: string): Promise<boolean> {
+    return (await this.resolvePrettier(cwd)) !== undefined;
   }
 
   async getVersion(cwd: string): Promise<string | null> {
@@ -111,13 +197,10 @@ export class PrettierAdapter implements FormatterAdapter {
   }
 
   private async loadPrettier(cwd: string): Promise<PrettierApi> {
-    const requireFromProject = this.resolveFromProject(cwd);
-    let entry: string;
-    try {
-      entry = requireFromProject.resolve("prettier");
-    } catch {
+    const entry = await this.resolvePrettier(cwd);
+    if (!entry) {
       throw new Error(
-        'Prettier is not installed in this project. Install it with "pnpm add -D prettier" (or your package manager).'
+        'Prettier is not installed in this project or globally. Install it with "pnpm add -D prettier" (or your package manager).'
       );
     }
     const loaded = (await import(pathToFileURL(entry).href)) as {
@@ -134,20 +217,16 @@ export class PrettierAdapter implements FormatterAdapter {
     // Prettier resolves string plugins from process.cwd(), which is wrong when UCF runs
     // inside an editor host. Resolve from the file's project instead.
     const bases = [...(file ? [dirname(resolve(cwd, file))] : []), cwd];
-    for (const base of bases) {
-      let entry: string;
-      try {
-        entry = this.resolveFromProject(base).resolve(name);
-      } catch {
-        continue;
-      }
+    const entry =
+      this.resolveFrom(name, bases) ?? (await this.resolveGlobal(name));
+    if (entry) {
       const loaded = (await import(pathToFileURL(entry).href)) as {
         default?: unknown;
       };
       return loaded.default ?? loaded;
     }
     throw new Error(
-      `The file requires the plugin "${name}". Install it with your package manager, for example: pnpm add -D ${name}`
+      `The file requires the plugin "${name}". Install it in the project or globally, for example: pnpm add -D ${name}`
     );
   }
 
@@ -184,15 +263,28 @@ export class PrettierAdapter implements FormatterAdapter {
     return entries;
   }
 
-  async supportsFile(file: string, cwd: string): Promise<boolean> {
+  private async fileInfo(file: string, cwd: string) {
     const prettier = await this.loadPrettier(cwd);
     const config =
       (await prettier.resolveConfig?.(file, { editorconfig: true })) ?? {};
-    const info = await prettier.getFileInfo(file, {
+    const ignorePath = await findUp(
+      dirname(resolve(cwd, file)),
+      ".prettierignore"
+    );
+    return prettier.getFileInfo(file, {
       resolveConfig: true,
       plugins: await this.pluginsFor(config, file, cwd),
+      ...(ignorePath ? { ignorePath } : {}),
     });
+  }
+
+  async supportsFile(file: string, cwd: string): Promise<boolean> {
+    const info = await this.fileInfo(file, cwd);
     return !info.ignored && info.inferredParser !== null;
+  }
+
+  async isIgnored(file: string, cwd: string): Promise<boolean> {
+    return (await this.fileInfo(file, cwd)).ignored;
   }
 
   async formatRange(

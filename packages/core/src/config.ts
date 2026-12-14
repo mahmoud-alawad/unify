@@ -59,9 +59,20 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
         );
       }
       const rule = rawRule as Record<string, unknown>;
-      if (Object.keys(rule).some((key) => key !== "formatter")) {
+      if (
+        Object.keys(rule).some((key) => !["formatter", "fix"].includes(key))
+      ) {
         throw new UcfConfigError(
-          `Invalid UCF config at ${filePath}: languages.${language} only supports "formatter".`
+          `Invalid UCF config at ${filePath}: languages.${language} only supports "formatter" and "fix".`
+        );
+      }
+      if (
+        rule.fix !== undefined &&
+        (!Array.isArray(rule.fix) ||
+          rule.fix.some((item) => typeof item !== "string" || !item.trim()))
+      ) {
+        throw new UcfConfigError(
+          `Invalid UCF config at ${filePath}: languages.${language}.fix must be an array of non-empty strings.`
         );
       }
       if (typeof rule.formatter !== "string" || !rule.formatter.trim()) {
@@ -69,7 +80,12 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
           `Invalid UCF config at ${filePath}: languages.${language}.formatter must be a non-empty string.`
         );
       }
-      languages[language.toLowerCase()] = { formatter: rule.formatter.trim() };
+      languages[language.toLowerCase()] = {
+        formatter: rule.formatter.trim(),
+        ...(rule.fix
+          ? { fix: (rule.fix as string[]).map((item) => item.trim()) }
+          : {}),
+      };
     }
     config.languages = languages;
   }

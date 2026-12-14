@@ -8,7 +8,7 @@ import type {
 import {
   composerInvocation,
   fileExtension,
-  findComposerBin,
+  findPhpTool,
   runProcess,
 } from "@ucf/core";
 
@@ -33,13 +33,13 @@ abstract class ComposerPhpAdapter implements FormatterAdapter {
 
   async isAvailable(cwd: string): Promise<boolean> {
     return (
-      (await findComposerBin(cwd, this.formatBin)) !== null &&
-      (await findComposerBin(cwd, this.checkBin)) !== null
+      (await findPhpTool(cwd, this.formatBin)) !== null &&
+      (await findPhpTool(cwd, this.checkBin)) !== null
     );
   }
 
   async getVersion(cwd: string): Promise<string | null> {
-    const script = await findComposerBin(cwd, this.checkBin);
+    const script = await findPhpTool(cwd, this.checkBin);
     if (!script) return null;
     const call = composerInvocation(script, ["--version"]);
     const outcome = await runProcess(call.command, call.args, {
@@ -79,7 +79,7 @@ abstract class ComposerPhpAdapter implements FormatterAdapter {
       errors: [],
     };
     if (!files.length) return result;
-    const script = await findComposerBin(
+    const script = await findPhpTool(
       options.cwd,
       checkOnly ? this.checkBin : this.formatBin
     );
@@ -89,7 +89,7 @@ abstract class ComposerPhpAdapter implements FormatterAdapter {
         success: false,
         errors: [
           {
-            message: `Could not start ${this.label} because its project executable is missing. ${this.installHint}`,
+            message: `Could not start ${this.label} because it was found neither in the project (vendor/bin) nor installed globally. ${this.installHint}`,
           },
         ],
       };

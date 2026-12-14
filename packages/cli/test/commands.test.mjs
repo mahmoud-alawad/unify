@@ -47,3 +47,47 @@ test("CLI rejects invalid concurrency values", async (t) => {
   assert.equal(result.status, 2);
   assert.match(result.stderr, /between 1 and 32/);
 });
+
+test("init --autodetect configures only detected languages and frameworks", async (t) => {
+  const { writeFile } = await import("node:fs/promises");
+  const cwd = await mkdtemp(join(tmpdir(), "ucf-cli-init-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  await writeFile(join(cwd, "artisan"), "");
+  await writeFile(join(cwd, "a.php"), "<?php\n");
+  await writeFile(join(cwd, "main.go"), "package main\n");
+  const result = spawnSync(process.execPath, [cli, "init", "--autodetect"], {
+    cwd,
+    encoding: "utf8",
+    timeout: 30_000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const { readFile } = await import("node:fs/promises");
+  const config = JSON.parse(await readFile(join(cwd, ".ucfrc.json"), "utf8"));
+  assert.deepEqual(config.languages, {
+    go: { formatter: "gofmt" },
+    php: { formatter: "pint" },
+  });
+  assert.ok(config.ignore.includes("storage/**"));
+});
+
+test("init --autodetect covers vue/tsx/astro and hints at missing plugins", async (t) => {
+  const { writeFile, readFile } = await import("node:fs/promises");
+  const cwd = await mkdtemp(join(tmpdir(), "ucf-cli-init-web-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  for (const name of ["a.vue", "b.tsx", "c.jsx", "d.astro"])
+    await writeFile(join(cwd, name), "");
+  const result = spawnSync(process.execPath, [cli, "init", "--autodetect"], {
+    cwd,
+    encoding: "utf8",
+    timeout: 30_000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const config = JSON.parse(await readFile(join(cwd, ".ucfrc.json"), "utf8"));
+  assert.deepEqual(Object.keys(config.languages), [
+    "astro",
+    "javascript",
+    "typescript",
+    "vue",
+  ]);
+  assert.match(result.stderr, /prettier-plugin-astro/);
+});

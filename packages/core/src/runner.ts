@@ -1,5 +1,5 @@
 import type { FormatterAdapter, FormatterMode, FormatResult } from "./types.js";
-import type { ResolutionIssue } from "./resolver.js";
+import type { ResolutionIssue, ResolvedFiles } from "./resolver.js";
 
 export interface RunnerProgress {
   completed: number;
@@ -145,4 +145,40 @@ export async function runFormatters(
   }
   aggregate.adapterResults = aggregate.adapterResults.filter(Boolean);
   return aggregate;
+}
+
+/**
+ * Run a resolution: fixers first (so the formatter has the last word on layout), then formatters.
+ * In check mode both run and a file needing either is reported.
+ */
+export async function runResolved(
+  resolved: Pick<ResolvedFiles, "byAdapter" | "fixers" | "issues">,
+  options: RunnerOptions
+): Promise<RunnerResult> {
+  const fixed = resolved.fixers.size
+    ? await runFormatters(resolved.fixers, options)
+    : undefined;
+  const formatted = await runFormatters(
+    resolved.byAdapter,
+    options,
+    resolved.issues
+  );
+  if (!fixed) return formatted;
+  const needing = new Set([
+    ...fixed.formattedFiles,
+    ...formatted.formattedFiles,
+  ]);
+  return {
+    ...formatted,
+    success: formatted.success && fixed.success,
+    formattedFiles: [...needing],
+    unchangedFiles: [
+      ...new Set([...fixed.unchangedFiles, ...formatted.unchangedFiles]),
+    ].filter((file) => !needing.has(file)),
+    errors: [...fixed.errors, ...formatted.errors],
+    ...(fixed.diffs || formatted.diffs
+      ? { diffs: [...(fixed.diffs ?? []), ...(formatted.diffs ?? [])] }
+      : {}),
+    adapterResults: [...fixed.adapterResults, ...formatted.adapterResults],
+  };
 }

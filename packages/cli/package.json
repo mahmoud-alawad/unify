@@ -16,15 +16,6 @@
   },
   "dependencies": {
     "@ucf/core": "workspace:*",
-    "@ucf/adapter-prettier": "workspace:*",
-    "@ucf/adapter-php-tools": "workspace:*",
-    "@ucf/adapter-rustfmt": "workspace:*",
-    "@ucf/adapter-gofmt": "workspace:*",
-    "@ucf/adapter-ruff": "workspace:*",
-    "@ucf/adapter-clang-format": "workspace:*",
-    "@ucf/adapter-java": "workspace:*",
-    "@ucf/adapter-ruby": "workspace:*",
-    "@ucf/adapter-sql": "workspace:*",
-    "@ucf/adapter-kotlin": "workspace:*"
+    "@ucf/bundled": "workspace:*"
   }
 }

@@ -30,6 +30,12 @@ importers:
         specifier: workspace:*
         version: link:../../core
 
+  packages/adapters/extra-tools:
+    dependencies:
+      '@ucf/core':
+        specifier: workspace:*
+        version: link:../../core
+
   packages/adapters/gofmt:
     dependencies:
       '@ucf/core':
@@ -87,11 +93,14 @@ importers:
         specifier: workspace:*
         version: link:../../core
 
-  packages/cli:
+  packages/bundled:
     dependencies:
       '@ucf/adapter-clang-format':
         specifier: workspace:*
         version: link:../adapters/clang-format
+      '@ucf/adapter-extra-tools':
+        specifier: workspace:*
+        version: link:../adapters/extra-tools
       '@ucf/adapter-gofmt':
         specifier: workspace:*
         version: link:../adapters/gofmt
@@ -123,6 +132,15 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  packages/cli:
+    dependencies:
+      '@ucf/bundled':
+        specifier: workspace:*
+        version: link:../bundled
+      '@ucf/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/core: {}
 
   packages/prettier-config: {}
@@ -135,36 +153,9 @@ importers:
       '@types/vscode':
         specifier: ^1.94.0
         version: 1.146.0
-      '@ucf/adapter-clang-format':
+      '@ucf/bundled':
         specifier: workspace:*
-        version: link:../adapters/clang-format
-      '@ucf/adapter-gofmt':
-        specifier: workspace:*
-        version: link:../adapters/gofmt
-      '@ucf/adapter-java':
-        specifier: workspace:*
-        version: link:../adapters/java
-      '@ucf/adapter-kotlin':
-        specifier: workspace:*
-        version: link:../adapters/kotlin
-      '@ucf/adapter-php-tools':
-        specifier: workspace:*
-        version: link:../adapters/php-tools
-      '@ucf/adapter-prettier':
-        specifier: workspace:*
-        version: link:../adapters/prettier
-      '@ucf/adapter-ruby':
-        specifier: workspace:*
-        version: link:../adapters/ruby
-      '@ucf/adapter-ruff':
-        specifier: workspace:*
-        version: link:../adapters/ruff
-      '@ucf/adapter-rustfmt':
-        specifier: workspace:*
-        version: link:../adapters/rustfmt
-      '@ucf/adapter-sql':
-        specifier: workspace:*
-        version: link:../adapters/sql
+        version: link:../bundled
       '@ucf/core':
         specifier: workspace:*
         version: link:../core

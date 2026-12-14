@@ -17,6 +17,35 @@ UCF delegates formatting to the tools below. Install each formatter in the envir
 | `sqlfluff`           | SQL                       | `.sql`                                                   | `python -m pip install sqlfluff`                                                                                                      | Formats a temporary sibling copy and compares output                                          |
 | `ktfmt`              | Kotlin                    | `.kt`, `.kts`                                            | Install the ktfmt CLI and add it to `PATH`, or set `KTFMT_JAR` to its all-dependencies JAR                                            | Formats a temporary sibling copy and compares output; supports offset/length range formatting |
 
+## Opt-in tools
+
+These adapters never run automatically; name them in `.ucfrc.json`. `ucf init --autodetect` does so when it finds `biome.json` or `@biomejs/biome`, `eslint` in `package.json`, or `.sh` / `.toml` files.
+
+| Adapter  | Languages                         | Files                                                     | Installation                                                        |
+| -------- | --------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------- |
+| `biome`  | JavaScript, TypeScript, JSON, CSS | `.js .jsx .mjs .cjs .ts .tsx .mts .cts .json .jsonc .css` | `pnpm add -D @biomejs/biome` (project `node_modules/.bin`, or PATH) |
+| `shfmt`  | Shell                             | `.sh`, `.bash`                                            | Install shfmt and add it to `PATH`                                  |
+| `taplo`  | TOML                              | `.toml`                                                   | `cargo install taplo-cli --locked`                                  |
+| `eslint` | JavaScript, TypeScript, Vue (fix) | `.js .jsx .mjs .cjs .ts .tsx .mts .cts .vue`              | `pnpm add -D eslint` (project `node_modules/.bin`, or PATH)         |
+
+### Fixers (`fix`)
+
+A language may list extra tools that run **before** the formatter, so the formatter keeps the last word on layout:
+
+```json
+{
+  "languages": {
+    "typescript": { "formatter": "prettier", "fix": ["eslint"] }
+  }
+}
+```
+
+- `ucf format` runs `eslint --fix`, then Prettier. `ucf check` runs both without writing and fails if either would change the file.
+- Only autofixable rule fixes are applied. Remaining lint problems are not reported or treated as errors; a failed ESLint run (bad config, crash) is.
+- ESLint is not a linter integration: use ESLint's own editor extension for diagnostics.
+- In VS Code, fixers run on a temporary copy of the buffer, so ESLint rules that depend on the exact file name may not apply.
+- Project-local `node_modules/.bin` lookup is POSIX-only; on Windows these tools must be on `PATH`.
+
 ## Prettier plugins
 
 The Prettier adapter optionally loads:

@@ -2,7 +2,7 @@
 
 ## `Formatter "<name>" is not available`
 
-Install the formatter with its native package manager and ensure the executable or project-local dependency is visible from the project root. Run:
+Install the formatter with its native package manager and ensure the executable (project-local, or global for PHP tools) is visible from the project root. Run:
 
 ```bash
 ucf doctor

@@ -9,3 +9,4 @@ export * from "./composer.js";
 
 export * from "./diff.js";
 export * from "./api.js";
+export * from "./init.js";

@@ -3,7 +3,7 @@ import { stat } from "node:fs/promises";
 import { loadConfig, type LoadedConfig } from "./config.js";
 import { resolveFiles, type ResolutionIssue } from "./resolver.js";
 import { isIgnoredPath, scanFiles } from "./scanner.js";
-import { runFormatters } from "./runner.js";
+import { runResolved } from "./runner.js";
 import type { FormatResult, FormatterAdapter } from "./types.js";
 
 export interface UcfOptions {
@@ -22,6 +22,7 @@ export interface UcfScanResult {
   files: Array<{ file: string; formatter: string }>;
   issues: ResolutionIssue[];
   byAdapter: Map<FormatterAdapter, string[]>;
+  fixers: Map<FormatterAdapter, string[]>;
 }
 
 export interface UcfOperationOptions {
@@ -80,6 +81,7 @@ export class Ucf {
       files,
       issues: resolved.issues,
       byAdapter: resolved.byAdapter,
+      fixers: resolved.fixers,
     };
   }
 
@@ -88,18 +90,14 @@ export class Ucf {
     options: UcfOperationOptions = {}
   ): Promise<FormatResult> {
     const scanned = await this.scan(target);
-    return runFormatters(
-      scanned.byAdapter,
-      {
-        cwd: scanned.cwd,
-        mode: "write",
-        signal: options.signal,
-        timeoutMs: options.timeoutMs,
-        concurrency: options.concurrency,
-        onProgress: options.onProgress,
-      },
-      scanned.issues
-    );
+    return runResolved(scanned, {
+      cwd: scanned.cwd,
+      mode: "write",
+      signal: options.signal,
+      timeoutMs: options.timeoutMs,
+      concurrency: options.concurrency,
+      onProgress: options.onProgress,
+    });
   }
 
   async check(
@@ -107,18 +105,14 @@ export class Ucf {
     options: UcfOperationOptions = {}
   ): Promise<FormatResult> {
     const scanned = await this.scan(target);
-    return runFormatters(
-      scanned.byAdapter,
-      {
-        cwd: scanned.cwd,
-        mode: "check",
-        signal: options.signal,
-        timeoutMs: options.timeoutMs,
-        concurrency: options.concurrency,
-        onProgress: options.onProgress,
-      },
-      scanned.issues
-    );
+    return runResolved(scanned, {
+      cwd: scanned.cwd,
+      mode: "check",
+      signal: options.signal,
+      timeoutMs: options.timeoutMs,
+      concurrency: options.concurrency,
+      onProgress: options.onProgress,
+    });
   }
 }
 

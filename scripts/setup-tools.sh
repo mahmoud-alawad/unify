@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download a local JDK, ktfmt, google-java-format, Rust (rustfmt), Rufo and Ruff into <repo>/.tools (git-ignored), shared by all examples.
+# Download a local JDK, ktfmt, google-java-format, Rust (rustfmt), Rufo (via JRuby), Ruff and Go (gofmt) into <repo>/.tools (git-ignored), shared by all examples.
 # Downloads are verified against published SHA-256/SHA-1 sums where available.
 set -euo pipefail
 
@@ -9,13 +9,15 @@ KTFMT_VERSION="${KTFMT_VERSION:-0.64}"
 GJF_VERSION="${GJF_VERSION:-2.0.0}"
 RUFO_VERSION="${RUFO_VERSION:-0.18.2}"
 RUFF_VERSION="${RUFF_VERSION:-0.14.10}"
+JRUBY_VERSION="${JRUBY_VERSION:-9.4.14.0}"
+GO_VERSION="${GO_VERSION:-1.24.6}"
 TOOLS="$PWD/.tools"
 
 case "$(uname -s)-$(uname -m)" in
-  Linux-x86_64) os=linux arch=x64 rust_target=x86_64-unknown-linux-gnu ;;
-  Linux-aarch64) os=linux arch=aarch64 rust_target=aarch64-unknown-linux-gnu ;;
-  Darwin-x86_64) os=mac arch=x64 rust_target=x86_64-apple-darwin ;;
-  Darwin-arm64) os=mac arch=aarch64 rust_target=aarch64-apple-darwin ;;
+  Linux-x86_64) os=linux arch=x64 go_target=linux-amd64 rust_target=x86_64-unknown-linux-gnu ;;
+  Linux-aarch64) os=linux arch=aarch64 go_target=linux-arm64 rust_target=aarch64-unknown-linux-gnu ;;
+  Darwin-x86_64) os=mac arch=x64 go_target=darwin-amd64 rust_target=x86_64-apple-darwin ;;
+  Darwin-arm64) os=mac arch=aarch64 go_target=darwin-arm64 rust_target=aarch64-apple-darwin ;;
   *) echo "Unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
 esac
 
@@ -66,34 +68,40 @@ if [ ! -x "$TOOLS/cargo/bin/rustfmt" ]; then
   rm -rf "$rust_tmp"
 fi
 
-# Ruff is installed into a project-local Python prefix; Python/pip remain prerequisites.
-if command -v python3 >/dev/null 2>&1 && python3 -m pip --version >/dev/null 2>&1; then
-  if python3 -c 'import sys; exit(0 if sys.version_info >= (3, 7) else 1)'; then
-    if [ ! -x "$TOOLS/python/bin/ruff" ]; then
-      python3 -m pip install --prefix "$TOOLS/python" "ruff==$RUFF_VERSION"
-    fi
-    ruff_status="Ruff $RUFF_VERSION installed in $TOOLS/python"
-  else
-    ruff_status="Python 3.7+ is required for Ruff; skipping examples/python setup."
-  fi
-else
-  ruff_status="Python 3/pip not found (optional): install Python 3.7+ with pip to use examples/python."
+# Ruff ships as a standalone binary; no Python/pip needed. Verified against the published SHA-256.
+if [ ! -x "$TOOLS/ruff/ruff" ]; then
+  ruff_tmp="$(mktemp -d)"
+  ruff_asset="ruff-$rust_target.tar.gz"
+  ruff_url="https://github.com/astral-sh/ruff/releases/download/$RUFF_VERSION/$ruff_asset"
+  curl -fsSL -o "$ruff_tmp/$ruff_asset" "$ruff_url"
+  sum="$(curl -fsSL "$ruff_url.sha256" | cut -d' ' -f1)"
+  echo "$sum  $ruff_tmp/$ruff_asset" | sha256sum -c - 2>/dev/null || echo "$sum  $ruff_tmp/$ruff_asset" | shasum -a 256 -c -
+  mkdir -p "$TOOLS/ruff"
+  tar -xzf "$ruff_tmp/$ruff_asset" -C "$TOOLS/ruff" --strip-components=1
+  rm -rf "$ruff_tmp"
 fi
+ruff_status="Ruff $RUFF_VERSION installed in $TOOLS/ruff"
 
-# Rufo is a Ruby gem. Keep it project-local; Ruby itself remains a system prerequisite.
-if command -v ruby >/dev/null 2>&1 && command -v gem >/dev/null 2>&1; then
-  if ruby -e 'require "rubygems"; exit(Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.0") ? 0 : 1)'; then
-    if [ ! -x "$TOOLS/gems/bin/rufo" ]; then
-      GEM_HOME="$TOOLS/gems" GEM_PATH="$TOOLS/gems" \
-        gem install --install-dir "$TOOLS/gems" --no-document rufo --version "$RUFO_VERSION"
-    fi
-    rufo_status="Rufo $RUFO_VERSION installed in $TOOLS/gems"
-  else
-    rufo_status="Ruby 3.0+ is required for Rufo; skipping examples/ruby setup."
-  fi
-else
-  rufo_status="Ruby/RubyGems not found (optional): install Ruby 3.0+ to use examples/ruby."
+# Rufo runs on JRuby (a single jar on the local JDK), so no system Ruby is needed.
+jruby_jar="$TOOLS/jruby-complete-$JRUBY_VERSION.jar"
+if [ ! -f "$jruby_jar" ]; then
+  url="https://repo1.maven.org/maven2/org/jruby/jruby-complete/$JRUBY_VERSION/jruby-complete-$JRUBY_VERSION.jar"
+  curl -fsSL -o "$jruby_jar" "$url"
+  sum="$(curl -fsSL "$url.sha1")"
+  echo "$sum  $jruby_jar" | sha1sum -c - 2>/dev/null || echo "$sum  $jruby_jar" | shasum -a 1 -c -
 fi
+if [ ! -d "$TOOLS/gems/gems/rufo-$RUFO_VERSION" ]; then
+  GEM_HOME="$TOOLS/gems" GEM_PATH="$TOOLS/gems" JAVA_HOME="$TOOLS/jdk" \
+    "$TOOLS/jdk/bin/java" -jar "$jruby_jar" -S gem install --no-document rufo --version "$RUFO_VERSION"
+fi
+mkdir -p "$TOOLS/bin"
+cat > "$TOOLS/bin/rufo" <<WRAP
+#!/usr/bin/env bash
+export GEM_HOME="$TOOLS/gems" GEM_PATH="$TOOLS/gems"
+exec "$TOOLS/jdk/bin/java" -jar "$jruby_jar" "$TOOLS/gems/bin/rufo" "\$@"
+WRAP
+chmod +x "$TOOLS/bin/rufo"
+rufo_status="Rufo $RUFO_VERSION installed in $TOOLS/gems (via JRuby $JRUBY_VERSION)"
 
 cat > "$TOOLS/env.sh" <<ENV
 export JAVA_HOME="$TOOLS/jdk"
@@ -103,10 +111,9 @@ export GOOGLE_JAVA_FORMAT_JAR="$gjf_jar"
 export RUSTUP_HOME="$TOOLS/rustup"
 export CARGO_HOME="$TOOLS/cargo"
 export PATH="\$CARGO_HOME/bin:\$PATH"
-export PATH="$TOOLS/python/bin:$PATH"
-export GEM_HOME="$TOOLS/gems"
-export GEM_PATH="$TOOLS/gems"
-export PATH="\$GEM_HOME/bin:\$PATH"
+export PATH="$TOOLS/ruff:\$PATH"
+export PATH="$TOOLS/bin:\$PATH"
+export PATH="$TOOLS/go/bin:\$PATH"
 ENV
 
 # clang-format is an external prerequisite; do not download a compiler or formatter.
@@ -116,11 +123,17 @@ else
   echo "clang-format not found (optional): install clang-format to use examples/c."
 fi
 
-# gofmt ships with the Go toolchain; do not download or install a second copy.
-if command -v gofmt >/dev/null 2>&1; then
-  echo "Go formatter found: $(command -v gofmt)"
-else
-  echo "Go formatter not found (optional): install Go to use examples/go."
+# Go toolchain (provides gofmt), kept inside $TOOLS and verified against the published SHA-256.
+if [ ! -x "$TOOLS/go/bin/gofmt" ]; then
+  go_tmp="$(mktemp -d)"
+  go_asset="go$GO_VERSION.$go_target.tar.gz"
+  go_url="https://dl.google.com/go/$go_asset"
+  curl -fsSL -o "$go_tmp/$go_asset" "$go_url"
+  sum="$(curl -fsSL "$go_url.sha256" | cut -d' ' -f1)"
+  echo "$sum  $go_tmp/$go_asset" | sha256sum -c - 2>/dev/null || echo "$sum  $go_tmp/$go_asset" | shasum -a 256 -c -
+  mkdir -p "$TOOLS/go"
+  tar -xzf "$go_tmp/$go_asset" -C "$TOOLS/go" --strip-components=1
+  rm -rf "$go_tmp"
 fi
 
 echo "$rufo_status"

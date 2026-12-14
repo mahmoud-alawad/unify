@@ -1,42 +1,26 @@
 import * as vscode from "vscode";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import {
   createUcf,
+  detectConfig,
+  starterConfig,
   fileExtension,
   type FormatterAdapter,
   type FormatterRange,
   type Ucf,
 } from "@ucf/core";
-import { PrettierAdapter } from "@ucf/adapter-prettier";
-import {
-  PhpCsFixerAdapter,
-  PintAdapter,
-  PhpcsAdapter,
-} from "@ucf/adapter-php-tools";
-import { RustfmtAdapter } from "@ucf/adapter-rustfmt";
-import { GofmtAdapter } from "@ucf/adapter-gofmt";
-import { RuffAdapter } from "@ucf/adapter-ruff";
-import { ClangFormatAdapter } from "@ucf/adapter-clang-format";
-import { JavaAdapter } from "@ucf/adapter-java";
-import { RubyAdapter } from "@ucf/adapter-ruby";
-import { SqlAdapter } from "@ucf/adapter-sql";
-import { KotlinAdapter } from "@ucf/adapter-kotlin";
+import { createBundledAdapters } from "@ucf/bundled";
 
-const adapters: FormatterAdapter[] = [
-  new PrettierAdapter(),
-  new PhpCsFixerAdapter(),
-  new PintAdapter(),
-  new PhpcsAdapter(),
-  new RustfmtAdapter(),
-  new GofmtAdapter(),
-  new RuffAdapter(),
-  new ClangFormatAdapter(),
-  new JavaAdapter(),
-  new RubyAdapter(),
-  new SqlAdapter(),
-  new KotlinAdapter(),
-];
+function prettierExtensionDirs(): string[] {
+  const extension = vscode.extensions.getExtension("esbenp.prettier-vscode");
+  return extension ? [extension.extensionPath] : [];
+}
+
+const adapters: FormatterAdapter[] = createBundledAdapters({
+  prettierExtensionDirs,
+});
 
 interface TemporaryFile {
   directory: string;
@@ -62,7 +46,9 @@ async function makeTemporaryFile(
 ): Promise<TemporaryFile> {
   const source = document.fileName;
   const suffix = fileExtension(source) || ".txt";
-  const directory = await mkdtemp(join(dirname(source), ".ucf-vscode-"));
+  const directory = await mkdtemp(join(dirname(source), ".ucf-vscode-")).catch(
+    () => mkdtemp(join(tmpdir(), "ucf-vscode-"))
+  );
   const file = join(directory, `buffer${suffix}`);
   await writeFile(file, document.getText(), "utf8");
   return { directory, file };
@@ -90,13 +76,6 @@ function setDiagnostic(
     .then((choice) => {
       if (choice === "Show Output") output.show();
     });
-}
-
-function fullDocumentRange(document: vscode.TextDocument): vscode.Range {
-  return new vscode.Range(
-    document.positionAt(0),
-    document.positionAt(document.getText().length)
-  );
 }
 
 function minimalEdit(
@@ -162,11 +141,15 @@ async function formatDocument(
     );
     return [];
   }
+  const version = document.version;
   let temporary: TemporaryFile | undefined;
   try {
     temporary = await makeTemporaryFile(document);
     const ucf = ucfFor(folder.uri.fsPath);
-    const resolved = await resolveFormatter(ucf, temporary.file);
+    const resolved = await resolveFormatter(
+      ucf,
+      document.isUntitled ? temporary.file : document.fileName
+    );
     if (resolved.issues.length) {
       const message = resolved.issues.join("\n");
       setDiagnostic(document, message, true);
@@ -200,8 +183,13 @@ async function formatDocument(
     output.appendLine(
       `${document.fileName}: ${formatted === document.getText() ? "already formatted" : "applied formatting"}.`
     );
-    if (formatted === document.getText()) return [];
-    return [vscode.TextEdit.replace(fullDocumentRange(document), formatted)];
+    if (document.version !== version) {
+      output.appendLine(
+        `${document.fileName}: document changed while formatting; discarded result.`
+      );
+      return [];
+    }
+    return minimalEdit(document, formatted);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     setDiagnostic(document, message, true);
@@ -225,11 +213,15 @@ async function formatRange(
     !vscode.workspace.getConfiguration("ucf").get<boolean>("enable", true)
   )
     return [];
+  const version = document.version;
   let temporary: TemporaryFile | undefined;
   try {
     temporary = await makeTemporaryFile(document);
     const ucf = ucfFor(folder.uri.fsPath);
-    const resolved = await resolveFormatter(ucf, temporary.file);
+    const resolved = await resolveFormatter(
+      ucf,
+      document.isUntitled ? temporary.file : document.fileName
+    );
     if (resolved.issues.length) {
       const message = resolved.issues.join("\n");
       setDiagnostic(document, message, true);
@@ -254,8 +246,8 @@ async function formatRange(
       return [];
     }
     const formatted = await readFile(temporary.file, "utf8");
-    if (formatted === document.getText()) return [];
     diagnostics.delete(document.uri);
+    if (document.version !== version) return [];
     return minimalEdit(document, formatted);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -285,7 +277,7 @@ async function updateStatus(
     const resolved = await resolveFormatter(ucf, editor.document.fileName);
     if (resolved.issues.length) {
       status.text = "$(warning) UCF: config";
-      status.tooltip = resolved.issues.join("\\n");
+      status.tooltip = resolved.issues.join("\n");
       setDiagnostic(editor.document, status.tooltip);
       return;
     }
@@ -304,19 +296,78 @@ async function updateStatus(
   }
 }
 
-const appliedEnvironment = new Set<string>();
+/** Keys set from `ucf.environment`, mapped to the value they replaced (undefined = was unset). */
+const appliedEnvironment = new Map<string, string | undefined>();
 
 /** Apply `ucf.environment` to the extension host so formatter tools (java, ktfmt, ...) can find their runtimes. */
 function applyEnvironment(): void {
-  for (const key of appliedEnvironment) delete process.env[key];
+  for (const [key, original] of appliedEnvironment) {
+    if (original === undefined) delete process.env[key];
+    else process.env[key] = original;
+  }
   appliedEnvironment.clear();
   const values = vscode.workspace
     .getConfiguration("ucf")
     .get<Record<string, string>>("environment", {});
   const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "";
   for (const [key, value] of Object.entries(values)) {
+    appliedEnvironment.set(key, process.env[key]);
     process.env[key] = value.replaceAll("${workspaceFolder}", root);
-    appliedEnvironment.add(key);
+  }
+}
+
+async function initConfig(): Promise<void> {
+  const folders = vscode.workspace.workspaceFolders ?? [];
+  const folder =
+    folders.length > 1
+      ? await vscode.window.showWorkspaceFolderPick()
+      : folders[0];
+  if (!folder) {
+    void vscode.window.showErrorMessage("UCF: open a folder first.");
+    return;
+  }
+  const target = vscode.Uri.joinPath(folder.uri, ".ucfrc.json");
+  const exists = await vscode.workspace.fs.stat(target).then(
+    () => true,
+    () => false
+  );
+  if (exists) {
+    void vscode.window.showWarningMessage("UCF: .ucfrc.json already exists.");
+    await vscode.window.showTextDocument(target);
+    return;
+  }
+  const mode = await vscode.window.showQuickPick(
+    [
+      {
+        label: "Autodetect",
+        description: "Use project languages and frameworks",
+        autodetect: true,
+      },
+      {
+        label: "Starter",
+        description: "All supported languages",
+        autodetect: false,
+      },
+    ],
+    { placeHolder: "How should .ucfrc.json be generated?" }
+  );
+  if (!mode) return;
+  const detected = mode.autodetect
+    ? await detectConfig(folder.uri.fsPath)
+    : undefined;
+  const config = detected?.config ?? starterConfig();
+  await vscode.workspace.fs.writeFile(
+    target,
+    Buffer.from(JSON.stringify(config, null, 2) + "\n", "utf8")
+  );
+  instances.clear();
+  await vscode.window.showTextDocument(target);
+  if (detected) {
+    void vscode.window.showInformationMessage(
+      `UCF: configured ${detected.languages.join(", ") || "no languages"}${detected.frameworks.length ? ` (${detected.frameworks.join(", ")})` : ""}.`
+    );
+    for (const hint of detected.hints)
+      void vscode.window.showWarningMessage(`UCF: ${hint}`);
   }
 }
 
@@ -342,6 +393,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("ucf.showDiagnostics", () => output.show())
   );
   context.subscriptions.push(
+    vscode.commands.registerCommand("ucf.init", initConfig)
+  );
+  context.subscriptions.push(
     vscode.commands.registerCommand("ucf.formatDocument", () =>
       vscode.commands.executeCommand("editor.action.formatDocument")
     )
@@ -365,6 +419,18 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.window.onDidChangeActiveTextEditor((editor) => {
       void updateStatus(editor);
+    })
+  );
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration("ucf"))
+        void updateStatus(vscode.window.activeTextEditor);
+    }),
+    vscode.workspace.onDidSaveTextDocument((document) => {
+      if (document.fileName.endsWith(".ucfrc.json")) {
+        instances.clear();
+        void updateStatus(vscode.window.activeTextEditor);
+      }
     })
   );
   void updateStatus(vscode.window.activeTextEditor);

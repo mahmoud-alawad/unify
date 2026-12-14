@@ -70,3 +70,30 @@ testPosix("reports missing executable", async (t) => {
     /laravel\/pint/
   );
 });
+
+testPosix(
+  "falls back to a global binary on PATH when vendor/bin lacks it",
+  async (t) => {
+    const cwd = await mkdtemp(join(tmpdir(), "ucf-php-empty-"));
+    const globalDir = await mkdtemp(join(tmpdir(), "ucf-php-global-"));
+    t.after(() => rm(cwd, { recursive: true, force: true }));
+    t.after(() => rm(globalDir, { recursive: true, force: true }));
+    const path = join(globalDir, "pint");
+    await writeFile(
+      path,
+      '#!/usr/bin/env node\nconsole.log("global pint 1.0");\n'
+    );
+    await chmod(path, 0o755);
+    const previous = process.env.PATH;
+    t.after(() => {
+      process.env.PATH = previous;
+    });
+    const pint = new PintAdapter();
+    process.env.PATH = "/nonexistent";
+    assert.equal(await pint.isAvailable(cwd), false);
+    process.env.PATH = `${globalDir}:${previous}`;
+    assert.equal(await pint.isAvailable(cwd), true);
+    assert.equal(await pint.getVersion(cwd), "global pint 1.0");
+    assert.equal((await pint.format(["a.php"], { cwd })).success, true);
+  }
+);

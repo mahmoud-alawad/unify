@@ -56,9 +56,16 @@ export interface FormatterAdapter {
   ): Promise<FormatResult>;
   /** Optional dynamic file capability check. */
   supportsFile?(file: string, cwd: string): Promise<boolean>;
+  /**
+   * When false, the adapter is never picked automatically for a file; it only runs when
+   * `.ucfrc.json` names it. Use for tools that overlap with another adapter or that a project may not have.
+   */
+  readonly implicit?: boolean;
+  /** Optional: true when the tool's own ignore file (e.g. .prettierignore) excludes the file. Such files are skipped silently. */
+  isIgnored?(file: string, cwd: string): Promise<boolean>;
 }
 
 export interface UcfConfig {
-  languages?: Record<string, { formatter: string }>;
+  languages?: Record<string, { formatter: string; fix?: string[] }>;
   ignore?: string[];
 }

@@ -2,6 +2,29 @@
   "name": "ucf-vscode",
   "displayName": "Universal Code Formatter",
   "description": "Multi-language formatting powered by the UCF core and existing formatter tools.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mahmoud-alawad/ucf.git",
+    "directory": "packages/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/mahmoud-alawad/ucf/issues"
+  },
+  "homepage": "https://github.com/mahmoud-alawad/ucf#readme",
+  "keywords": [
+    "formatter",
+    "format",
+    "prettier",
+    "ruff",
+    "rustfmt",
+    "gofmt",
+    "clang-format",
+    "php",
+    "java",
+    "kotlin",
+    "sql",
+    "ruby"
+  ],
   "version": "0.1.0",
   "publisher": "ucf",
   "license": "MIT",
@@ -13,14 +36,17 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
-    "onStartupFinished",
-    "onCommand:ucf.showDiagnostics"
+    "onStartupFinished"
   ],
   "contributes": {
     "commands": [
       {
         "command": "ucf.showDiagnostics",
         "title": "UCF: Show Diagnostics"
+      },
+      {
+        "command": "ucf.init",
+        "title": "UCF: Init"
       },
       {
         "command": "ucf.formatDocument",
@@ -41,7 +67,8 @@
           "additionalProperties": {
             "type": "string"
           },
-          "markdownDescription": "Environment variables for formatter tools, e.g. `JAVA_HOME`, `KTFMT_JAR`, `GOOGLE_JAVA_FORMAT_JAR`. `${workspaceFolder}` is expanded."
+          "markdownDescription": "Environment variables for formatter tools, e.g. `JAVA_HOME`, `KTFMT_JAR`, `GOOGLE_JAVA_FORMAT_JAR`. `${workspaceFolder}` is expanded.",
+          "scope": "machine-overridable"
         }
       }
     },
@@ -70,30 +97,31 @@
     ]
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs --alias:@ucf/core=../core/src/index.ts --alias:@ucf/adapter-prettier=../adapters/prettier/src/index.ts --alias:@ucf/adapter-php-tools=../adapters/php-tools/src/index.ts --alias:@ucf/adapter-rustfmt=../adapters/rustfmt/src/index.ts --alias:@ucf/adapter-gofmt=../adapters/gofmt/src/index.ts --alias:@ucf/adapter-ruff=../adapters/ruff/src/index.ts --alias:@ucf/adapter-clang-format=../adapters/clang-format/src/index.ts --alias:@ucf/adapter-java=../adapters/java/src/index.ts --alias:@ucf/adapter-ruby=../adapters/ruby/src/index.ts --alias:@ucf/adapter-sql=../adapters/sql/src/index.ts --alias:@ucf/adapter-kotlin=../adapters/kotlin/src/index.ts",
+    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs --alias:@ucf/core=../core/src/index.ts --alias:@ucf/adapter-prettier=../adapters/prettier/src/index.ts --alias:@ucf/adapter-php-tools=../adapters/php-tools/src/index.ts --alias:@ucf/adapter-rustfmt=../adapters/rustfmt/src/index.ts --alias:@ucf/adapter-gofmt=../adapters/gofmt/src/index.ts --alias:@ucf/adapter-ruff=../adapters/ruff/src/index.ts --alias:@ucf/adapter-clang-format=../adapters/clang-format/src/index.ts --alias:@ucf/adapter-java=../adapters/java/src/index.ts --alias:@ucf/adapter-ruby=../adapters/ruby/src/index.ts --alias:@ucf/adapter-sql=../adapters/sql/src/index.ts --alias:@ucf/adapter-kotlin=../adapters/kotlin/src/index.ts --alias:@ucf/adapter-extra-tools=../adapters/extra-tools/src/index.ts --alias:@ucf/bundled=../bundled/src/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "vscode:prepublish": "pnpm build",
-    "package": "vsce package",
+    "vscode:prepublish": "pnpm clean && pnpm build",
+    "package": "vsce package --no-dependencies",
     "clean": "rm -rf dist",
-    "install:local": "bash scripts/install-local.sh"
+    "install:local": "bash scripts/install-local.sh",
+    "prepackage": "pnpm typecheck"
   },
-  "dependencies": {},
   "devDependencies": {
     "@ucf/core": "workspace:*",
-    "@ucf/adapter-prettier": "workspace:*",
-    "@ucf/adapter-php-tools": "workspace:*",
-    "@ucf/adapter-rustfmt": "workspace:*",
-    "@ucf/adapter-gofmt": "workspace:*",
-    "@ucf/adapter-ruff": "workspace:*",
-    "@ucf/adapter-clang-format": "workspace:*",
-    "@ucf/adapter-java": "workspace:*",
-    "@ucf/adapter-ruby": "workspace:*",
-    "@ucf/adapter-sql": "workspace:*",
-    "@ucf/adapter-kotlin": "workspace:*",
     "@types/vscode": "^1.94.0",
     "@vscode/vsce": "^3.2.1",
     "typescript": "^5.7.3",
     "esbuild": "^0.24.2",
-    "@types/node": "^22.13.4"
+    "@types/node": "^22.13.4",
+    "@ucf/bundled": "workspace:*"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "UCF runs formatter tools and configuration from the workspace (node_modules, .ucfrc.json, toolchains); it is disabled in untrusted workspaces."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "UCF requires a real file system to run formatter tools."
+    }
   }
 }

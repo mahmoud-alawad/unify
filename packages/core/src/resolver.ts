@@ -9,6 +9,8 @@ export interface ResolutionIssue {
 
 export interface ResolvedFiles {
   byAdapter: Map<FormatterAdapter, string[]>;
+  /** Extra tools (e.g. ESLint) configured through `fix`, run before the formatter. */
+  fixers: Map<FormatterAdapter, string[]>;
   issues: ResolutionIssue[];
 }
 
@@ -44,6 +46,7 @@ const EXTENSION_LANGUAGES: Record<string, string> = {
   ".plist": "xml",
   ".vue": "vue",
   ".svelte": "svelte",
+  ".astro": "astro",
   ".php": "php",
   ".rs": "rust",
   ".go": "go",
@@ -53,6 +56,7 @@ const EXTENSION_LANGUAGES: Record<string, string> = {
   ".bash": "shell",
   ".zsh": "shell",
   ".sql": "sql",
+  ".toml": "toml",
   ".java": "java",
   ".kt": "kotlin",
   ".kts": "kotlin",
@@ -137,6 +141,7 @@ export async function resolveFiles(
   cwd: string
 ): Promise<ResolvedFiles> {
   const byAdapter = new Map<FormatterAdapter, string[]>();
+  const fixers = new Map<FormatterAdapter, string[]>();
   const issues: ResolutionIssue[] = [];
 
   for (const file of files) {
@@ -157,6 +162,7 @@ export async function resolveFiles(
       }
       let supported = false;
       try {
+        if (await adapter.isIgnored?.(file, cwd)) continue;
         supported = await adapterSupports(adapter, file, cwd);
       } catch (error) {
         issues.push({
@@ -177,11 +183,32 @@ export async function resolveFiles(
       const group = byAdapter.get(adapter) ?? [];
       group.push(file);
       byAdapter.set(adapter, group);
+      for (const name of config.languages?.[language!]?.fix ?? []) {
+        const fixer = findAdapter(adapters, name);
+        if (!fixer) {
+          issues.push({
+            file,
+            code: "UNKNOWN_FORMATTER",
+            message: `Language "${language}" lists unknown fixer "${name}".`,
+          });
+          continue;
+        }
+        try {
+          if (await fixer.isIgnored?.(file, cwd)) continue;
+          if (!(await adapterSupports(fixer, file, cwd))) continue;
+        } catch {
+          continue;
+        }
+        const fixerGroup = fixers.get(fixer) ?? [];
+        fixerGroup.push(file);
+        fixers.set(fixer, fixerGroup);
+      }
       continue;
     }
 
     const candidates: FormatterAdapter[] = [];
     for (const adapter of adapters) {
+      if (adapter.implicit === false) continue;
       try {
         if (await adapterSupports(adapter, file, cwd)) candidates.push(adapter);
       } catch {
@@ -202,5 +229,5 @@ export async function resolveFiles(
     }
   }
 
-  return { byAdapter, issues };
+  return { byAdapter, fixers, issues };
 }
