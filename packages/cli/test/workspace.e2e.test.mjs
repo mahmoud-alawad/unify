@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, rm, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -53,6 +53,6 @@ test("CLI resolves the workspace-root config when invoked from a pnpm package", 
   assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(result.stdout);
   assert.equal(report.files.length, 1);
-  assert.equal(report.files[0].file, file);
+  assert.equal(await realpath(report.files[0].file), await realpath(file));
   assert.equal(report.files[0].formatter, "google-java-format");
 });

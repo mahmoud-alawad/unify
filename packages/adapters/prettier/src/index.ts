@@ -10,7 +10,6 @@ import {
   type FormatterRange,
   type FormatOptions,
   type FormatResult,
-  runProcess,
 } from "@ucf/core";
 
 type PrettierApi = {
@@ -93,20 +92,6 @@ async function findUp(directory: string, name: string): Promise<string | null> {
       return candidate;
     if (dirname(current) === current) return null;
   }
-}
-
-let npmGlobalRoot: Promise<string[]> | undefined;
-
-/** Ask npm where global packages live; slow (spawns a process), so cached and used last. */
-function npmGlobalRoots(): Promise<string[]> {
-  npmGlobalRoot ??= runProcess(
-    process.platform === "win32" ? "npm.cmd" : "npm",
-    ["root", "-g"],
-    { cwd: homedir(), timeoutMs: 10_000 }
-  ).then((outcome) =>
-    outcome.code === 0 && outcome.stdout.trim() ? [outcome.stdout.trim()] : []
-  );
-  return npmGlobalRoot;
 }
 
 /** Well-known global `node_modules` locations, derived from the environment without spawning anything. */
@@ -210,8 +195,7 @@ export class PrettierAdapter implements FormatterAdapter {
 
   private async resolveGlobal(name: string): Promise<string | undefined> {
     return (
-      this.resolveFrom(name, globalNodeModules()) ??
-      this.resolveFrom(name, await npmGlobalRoots())
+      this.resolveFrom(name, globalNodeModules())
     );
   }
 
