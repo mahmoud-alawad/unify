@@ -18,7 +18,7 @@ GitHub Actions runs these commands for each OS/Node combination.
 
 ## Real formatter integration tests
 
-The real-binary smoke test exercises the actual adapter implementations for Prettier, Ruff, gofmt, rustfmt, and clang-format:
+The real-binary smoke test exercises the actual adapter implementations for Prettier, Ruff, gofmt, rustfmt, clang-format, PHP-CS-Fixer, Laravel Pint, PHP_CodeSniffer, google-java-format, Rufo, SQLFluff, and ktfmt:
 
 ```bash
 node scripts/test-real-formatters.mjs
@@ -26,7 +26,7 @@ node scripts/test-real-formatters.mjs
 
 The test skips an adapter when its executable is not installed and fails if no supported real formatter is available. For each available tool it verifies a dirty file is rejected by `check`, the source remains unchanged after `check`, `format` succeeds, the formatted file passes `check`, a valid empty/minimal source file is accepted, and paths containing spaces work.
 
-The dedicated Ubuntu CI job installs Node dependencies, Python/Ruff, Go/gofmt, Rust/rustfmt, and clang-format before running this test. Additional formatters (PHP-CS-Fixer, Pint, PHPCS, google-java-format, Rufo, SQLFluff, and ktfmt) can be tested locally by extending the same fixture pattern when their runtimes are installed.
+The dedicated Ubuntu CI job installs the required PHP, Ruby, Java, Python, Go, and Rust runtimes and formatter executables before running this test. PHP tools are installed globally through Composer; google-java-format and ktfmt are run from pinned JAR versions. The script skips an individual formatter only when its executable cannot be detected.
 
 ## External project and workspace checks
 
