@@ -9,6 +9,7 @@ import {
   detectConfig,
   fileExtension,
   findAdapter,
+  resolveFormatter,
   loadConfig,
   resolveFiles,
   runResolved,
@@ -146,8 +147,7 @@ async function main(): Promise<void> {
   }
 
   const registry = new FormatterRegistry();
-  for (const adapter of createBundledAdapters())
-    registry.register(adapter);
+  for (const adapter of createBundledAdapters()) registry.register(adapter);
   const adapters = registry.list();
 
   if (command === "list") {
@@ -350,8 +350,8 @@ async function main(): Promise<void> {
     const unknownFormatters = Object.entries(
       configResult.loaded.config.languages ?? {}
     ).flatMap(([language, rule]) =>
-      [rule.formatter, ...(rule.fix ?? [])]
-        .filter((name) => !findAdapter(adapters, name))
+      [...(rule.command ? [] : [rule.formatter]), ...(rule.fix ?? [])]
+        .filter((name) => !resolveFormatter(adapters, name))
         .map((formatter) => ({ language, formatter }))
     );
     const requireFromProject = (await import("node:module")).createRequire(

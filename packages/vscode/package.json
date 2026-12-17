@@ -1,5 +1,5 @@
 {
-  "name": "ucf-vscode",
+  "name": "vscode",
   "displayName": "Universal Code Formatter",
   "description": "Multi-language formatting powered by the UCF core and existing formatter tools.",
   "repository": {

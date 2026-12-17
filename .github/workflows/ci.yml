@@ -31,7 +31,7 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm --filter ucf-vscode typecheck
+      - run: pnpm --filter vscode typecheck
 
   real-formatters:
     name: Real formatter integration (Ubuntu)

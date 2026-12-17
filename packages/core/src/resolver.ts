@@ -1,4 +1,5 @@
 import { extname } from "node:path";
+import { CommandAdapter } from "./command.js";
 import type { FormatterAdapter, UcfConfig } from "./types.js";
 
 export interface ResolutionIssue {
@@ -120,6 +121,31 @@ export function findAdapter<T extends { name: string }>(
   return adapters.find((item) => item.name === name);
 }
 
+const commandAdapters = new Map<string, CommandAdapter>();
+
+/**
+ * `findAdapter`, plus custom commands: a configured value containing whitespace
+ * (for example `vendor/bin/php-cs-fixer fix --config .cs.php {file}`) runs as-is, once per file.
+ * Single-word values stay strict so typos are still reported as unknown formatters.
+ */
+export function resolveFormatter(
+  adapters: readonly FormatterAdapter[],
+  formatter: string,
+  args?: readonly string[]
+): FormatterAdapter | undefined {
+  if (!args) {
+    const found = findAdapter(adapters, formatter);
+    if (found || !/\s/.test(formatter)) return found;
+  }
+  const key = JSON.stringify([formatter, args]);
+  let custom = commandAdapters.get(key);
+  if (!custom) {
+    custom = new CommandAdapter(formatter, args);
+    commandAdapters.set(key, custom);
+  }
+  return custom;
+}
+
 async function adapterSupports(
   adapter: FormatterAdapter,
   file: string,
@@ -146,12 +172,13 @@ export async function resolveFiles(
 
   for (const file of files) {
     const language = detectLanguage(file);
-    const configuredName = language
-      ? config.languages?.[language]?.formatter
-      : undefined;
+    const rule = language ? config.languages?.[language] : undefined;
+    const configuredName = rule?.formatter;
 
     if (configuredName) {
-      const adapter = findAdapter(adapters, configuredName);
+      const adapter = rule?.command
+        ? resolveFormatter(adapters, rule.command, rule.args ?? [])
+        : resolveFormatter(adapters, configuredName);
       if (!adapter) {
         issues.push({
           file,
@@ -184,7 +211,7 @@ export async function resolveFiles(
       group.push(file);
       byAdapter.set(adapter, group);
       for (const name of config.languages?.[language!]?.fix ?? []) {
-        const fixer = findAdapter(adapters, name);
+        const fixer = resolveFormatter(adapters, name);
         if (!fixer) {
           issues.push({
             file,

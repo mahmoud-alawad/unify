@@ -116,8 +116,8 @@ Build it from the repository root:
 ```bash
 pnpm install
 pnpm build
-pnpm --filter ucf-vscode typecheck
-pnpm --filter ucf-vscode package
+pnpm --filter vscode typecheck
+pnpm --filter vscode package
 ```
 
 The extension writes the editor buffer to a short-lived temporary file beside the document, formats that temporary file, and returns a VS Code edit. It does not ask an adapter to modify the original document on disk. Range formatting is exposed only for adapters that implement the optional range capability; Prettier, google-java-format, and ktfmt versions that advertise offset/length support currently provide it.

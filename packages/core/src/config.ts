@@ -60,10 +60,12 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
       }
       const rule = rawRule as Record<string, unknown>;
       if (
-        Object.keys(rule).some((key) => !["formatter", "fix"].includes(key))
+        Object.keys(rule).some(
+          (key) => !["formatter", "command", "args", "fix"].includes(key)
+        )
       ) {
         throw new UcfConfigError(
-          `Invalid UCF config at ${filePath}: languages.${language} only supports "formatter" and "fix".`
+          `Invalid UCF config at ${filePath}: languages.${language} only supports "formatter", "command", "args" and "fix".`
         );
       }
       if (
@@ -75,13 +77,45 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
           `Invalid UCF config at ${filePath}: languages.${language}.fix must be an array of non-empty strings.`
         );
       }
-      if (typeof rule.formatter !== "string" || !rule.formatter.trim()) {
+      const nonEmpty = (item: unknown) =>
+        typeof item === "string" && item.trim() !== "";
+      if (rule.command !== undefined) {
+        if (rule.formatter !== undefined || !nonEmpty(rule.command)) {
+          throw new UcfConfigError(
+            `Invalid UCF config at ${filePath}: languages.${language}.command must be a non-empty string and cannot be combined with "formatter".`
+          );
+        }
+        if (
+          rule.args !== undefined &&
+          (!Array.isArray(rule.args) ||
+            rule.args.some((item) => typeof item !== "string"))
+        ) {
+          throw new UcfConfigError(
+            `Invalid UCF config at ${filePath}: languages.${language}.args must be an array of strings.`
+          );
+        }
+        languages[language.toLowerCase()] = {
+          formatter: (rule.command as string).trim(),
+          command: (rule.command as string).trim(),
+          ...(rule.args ? { args: rule.args as string[] } : {}),
+          ...(rule.fix
+            ? { fix: (rule.fix as string[]).map((item) => item.trim()) }
+            : {}),
+        };
+        continue;
+      }
+      if (rule.args !== undefined) {
+        throw new UcfConfigError(
+          `Invalid UCF config at ${filePath}: languages.${language}.args requires "command".`
+        );
+      }
+      if (!nonEmpty(rule.formatter)) {
         throw new UcfConfigError(
           `Invalid UCF config at ${filePath}: languages.${language}.formatter must be a non-empty string.`
         );
       }
       languages[language.toLowerCase()] = {
-        formatter: rule.formatter.trim(),
+        formatter: (rule.formatter as string).trim(),
         ...(rule.fix
           ? { fix: (rule.fix as string[]).map((item) => item.trim()) }
           : {}),

@@ -7,7 +7,7 @@ UCF is an orchestration layer. It delegates formatting to existing tools and doe
 - `@ucf/core`: configuration loading, scanning, ignore matching, language detection, adapter resolution, process execution, diff generation, bounded runner, and the public `createUcf()` API.
 - `@ucf/cli`: command-line interface. It registers the bundled adapters and delegates discovery and execution to Core.
 - `@ucf/adapter-*`: thin integrations around external formatter CLIs or libraries.
-- `ucf-vscode`: editor integration. It uses the Core API and the same adapter packages; it does not duplicate language detection or formatter selection.
+- `vscode`: editor integration. It uses the Core API and the same adapter packages; it does not duplicate language detection or formatter selection.
 
 ## Formatting flow
 

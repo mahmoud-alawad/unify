@@ -143,8 +143,46 @@ export class PrettierAdapter implements FormatterAdapter {
   readonly name = "prettier";
   /** Empty means language support is delegated to Prettier parser discovery. */
   readonly languages: readonly string[] = [];
-  /** Empty means file support is discovered from the installed Prettier parsers. */
-  readonly extensions: readonly string[] = [];
+  /**
+   * Mainstream extensions Prettier formats out of the box (see `src/language-*\/languages.evaluate.js`
+   * in the Prettier repo), plus those handled through the optional plugins. Informational only:
+   * `supportsFile` still decides per file from the installed Prettier and its config.
+   */
+  readonly extensions: readonly string[] = [
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".mts",
+    ".cts",
+    ".json",
+    ".jsonc",
+    ".json5",
+    ".css",
+    ".scss",
+    ".less",
+    ".pcss",
+    ".postcss",
+    ".html",
+    ".htm",
+    ".vue",
+    ".hbs",
+    ".handlebars",
+    ".mjml",
+    ".md",
+    ".markdown",
+    ".mdx",
+    ".yaml",
+    ".yml",
+    ".graphql",
+    ".gql",
+    ".graphqls",
+    ...XML_EXTENSIONS,
+    ".twig",
+    ".blade.php",
+  ];
 
   /**
    * @param fallbackDirs Directories whose `node_modules` may provide Prettier when the project has none

@@ -1,42 +1,42 @@
 {
   "[typescript]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[typescriptreact]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[javascript]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[javascriptreact]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[css]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[scss]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[html]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[json]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[jsonc]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[twig]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[blade]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[php]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[ucf-config]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "ucf.environment": {
     "JAVA_HOME": "${workspaceFolder}/.tools/jdk",
@@ -46,12 +46,12 @@
     "RUSTUP_HOME": "${workspaceFolder}/.tools/rustup"
   },
   "[kotlin]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[java]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   },
   "[rust]": {
-    "editor.defaultFormatter": "ucf.ucf-vscode"
+    "editor.defaultFormatter": "ucf.vscode"
   }
 }

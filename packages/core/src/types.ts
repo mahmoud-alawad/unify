@@ -66,6 +66,16 @@ export interface FormatterAdapter {
 }
 
 export interface UcfConfig {
-  languages?: Record<string, { formatter: string; fix?: string[] }>;
+  languages?: Record<
+    string,
+    {
+      /** Adapter name, executable path, or (when it contains whitespace) a custom command line. With `command`, a display label. */
+      formatter: string;
+      /** Custom executable run once per file; `args` may use `{file}` (appended when absent). */
+      command?: string;
+      args?: string[];
+      fix?: string[];
+    }
+  >;
   ignore?: string[];
 }

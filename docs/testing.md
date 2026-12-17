@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm typecheck
 pnpm test
-pnpm --filter ucf-vscode typecheck
+pnpm --filter vscode typecheck
 ```
 
 GitHub Actions runs these commands for each OS/Node combination.
@@ -33,7 +33,7 @@ The dedicated Ubuntu CI job installs Node dependencies, Python/Ruff, Go/gofmt, R
 1. Install UCF packages in a pnpm workspace and run the CLI from a package subdirectory.
 2. Link or install the CLI into a separate fixture project and verify local formatter resolution from that project's root.
 3. Run `ucf init`, inspect the generated `.ucfrc.json`, then run `ucf doctor`, `ucf scan`, `ucf format`, and `ucf check`.
-4. Package the VS Code extension with `pnpm --filter ucf-vscode package` and install the generated VSIX into a disposable VS Code profile.
+4. Package the VS Code extension with `pnpm --filter vscode package` and install the generated VSIX into a disposable VS Code profile.
 5. Verify document formatting, `editor.formatOnSave`, Prettier range formatting, diagnostics, multi-root workspaces, and cleanup of temporary files.
 
 ## Packaging
@@ -41,7 +41,7 @@ The dedicated Ubuntu CI job installs Node dependencies, Python/Ruff, Go/gofmt, R
 Build and package locally; do not publish a release as part of this validation:
 
 ```bash
-pnpm --filter ucf-vscode package
+pnpm --filter vscode package
 ```
 
 The CLI and adapter package manifests expose their compiled `dist` entry points. A registry publish is deliberately outside this validation and requires explicit approval.
