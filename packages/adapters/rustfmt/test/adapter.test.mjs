@@ -10,7 +10,7 @@ import {
   access,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { RustfmtAdapter } from "../dist/index.js";
 
 const testPosix = process.platform === "win32" ? test.skip : test;
@@ -21,7 +21,7 @@ async function fixture(t) {
   await mkdir(bin, { recursive: true });
   const log = join(cwd, "calls.jsonl");
   const executable = join(bin, "rustfmt");
-  const script = `#!/usr/bin/env node
+  const script = `#!${process.execPath}
 const fs = require("node:fs");
 const args = process.argv.slice(2);
 fs.appendFileSync(process.env.UCF_RUSTFMT_TEST_LOG, JSON.stringify(args) + "\\n");
@@ -37,10 +37,11 @@ process.exit(0);
   const oldCargoHome = process.env.CARGO_HOME;
   const oldLog = process.env.UCF_RUSTFMT_TEST_LOG;
   delete process.env.CARGO_HOME;
-  process.env.PATH = bin + delimiter + oldPath;
+  process.env.PATH = bin;
   process.env.UCF_RUSTFMT_TEST_LOG = log;
   t.after(async () => {
-    process.env.PATH = oldPath;
+    if (oldPath === undefined) delete process.env.PATH;
+    else process.env.PATH = oldPath;
     if (oldCargoHome === undefined) delete process.env.CARGO_HOME;
     else process.env.CARGO_HOME = oldCargoHome;
     if (oldLog === undefined) delete process.env.UCF_RUSTFMT_TEST_LOG;
