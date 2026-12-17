@@ -10,7 +10,7 @@ import {
   access,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { GofmtAdapter } from "../dist/index.js";
 
 const testPosix = process.platform === "win32" ? test.skip : test;
