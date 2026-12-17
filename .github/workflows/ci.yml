@@ -52,8 +52,31 @@ jobs:
         with:
           go-version: "stable"
       - uses: dtolnay/rust-toolchain@stable
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
       - run: sudo apt-get update && sudo apt-get install -y clang-format
-      - run: python -m pip install ruff==0.14.10
+      - run: python -m pip install ruff==0.14.10 sqlfluff==3.4.2
+      - run: gem install rufo --no-document
+      - name: Install PHP formatters
+        run: |
+          composer global require --no-interaction friendsofphp/php-cs-fixer:^3 laravel/pint:^1 squizlabs/php_codesniffer:^3
+          echo "$(composer global config bin-dir --absolute)" >> "$GITHUB_PATH"
+      - name: Install Java and Kotlin formatter jars
+        run: |
+          mkdir -p "$RUNNER_TEMP/ucf-formatters"
+          curl --fail --location --silent --show-error https://repo.maven.apache.org/maven2/com/google/googlejavaformat/google-java-format/1.25.2/google-java-format-1.25.2-all-deps.jar --output "$RUNNER_TEMP/ucf-formatters/google-java-format.jar"
+          curl --fail --location --silent --show-error https://repo.maven.apache.org/maven2/com/facebook/ktfmt/0.54/ktfmt-0.54-jar-with-dependencies.jar --output "$RUNNER_TEMP/ucf-formatters/ktfmt.jar"
+          echo "GOOGLE_JAVA_FORMAT_JAR=$RUNNER_TEMP/ucf-formatters/google-java-format.jar" >> "$GITHUB_ENV"
+          echo "KTFMT_JAR=$RUNNER_TEMP/ucf-formatters/ktfmt.jar" >> "$GITHUB_ENV"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: node scripts/test-real-formatters.mjs
