@@ -21,7 +21,7 @@ async function fixture(t) {
   await mkdir(bin, { recursive: true });
   const log = join(cwd, "calls.jsonl");
   const executable = join(bin, "gofmt");
-  const script = `#!/usr/bin/env node
+  const script = `#!${process.execPath}
 const fs = require("node:fs");
 const args = process.argv.slice(2);
 fs.appendFileSync(process.env.UCF_GOFMT_TEST_LOG, JSON.stringify(args) + "\\n");
@@ -35,10 +35,11 @@ process.exit(0);
   await chmod(executable, 0o755);
   const oldPath = process.env.PATH;
   const oldLog = process.env.UCF_GOFMT_TEST_LOG;
-  process.env.PATH = bin + delimiter + oldPath;
+  process.env.PATH = bin;
   process.env.UCF_GOFMT_TEST_LOG = log;
   t.after(async () => {
-    process.env.PATH = oldPath;
+    if (oldPath === undefined) delete process.env.PATH;
+    else process.env.PATH = oldPath;
     if (oldLog === undefined) delete process.env.UCF_GOFMT_TEST_LOG;
     else process.env.UCF_GOFMT_TEST_LOG = oldLog;
     await rm(cwd, { recursive: true, force: true });
