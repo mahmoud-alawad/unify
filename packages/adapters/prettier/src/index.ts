@@ -10,7 +10,6 @@ import {
   type FormatterRange,
   type FormatOptions,
   type FormatResult,
-  runProcess,
 } from "@ucf/core";
 
 type PrettierApi = {
