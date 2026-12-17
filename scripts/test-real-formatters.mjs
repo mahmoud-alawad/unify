@@ -102,7 +102,7 @@ const fixtures = [
 
 let passed = 0;
 let skipped = 0;
-const tempRoot = await mkdtemp(join(tmpdir(), "ucf real formatter tests "));
+const tempRoot = await mkdtemp(join(root, ".ucf-real-formatter-tests-"));
 
 try {
   for (const fixture of fixtures) {
@@ -120,7 +120,7 @@ try {
     await writeFile(file, fixture.source, "utf8");
     await writeFile(emptyFile, fixture.empty, "utf8");
 
-    const runOptions = { ...options, cwd: dir };
+    const runOptions = options;
     const original = await readFile(file, "utf8");
     const check = await fixture.adapter.check([file], runOptions);
     assert.equal(check.success, false, `${fixture.name}: dirty source must fail check`);
