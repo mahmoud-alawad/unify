@@ -126,7 +126,7 @@ testPosix("passes paths as arguments without invoking a shell", async (t) => {
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line));
-  assert.deepEqual(calls[1], ["-w", resolve(file)]);
+  assert.deepEqual(calls[0], ["-w", resolve(file)]);
 });
 
 testPosix(
