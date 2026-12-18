@@ -1,6 +1,6 @@
 # Testing and compatibility matrix
 
-UCF requires Node.js 20 or newer. The GitHub Actions workflow verifies the monorepo on Windows, macOS, and Linux with Node.js 20, 22, and 24. A separate Ubuntu job runs the integration suite against real formatter executables. A green CI run is the evidence that a matrix cell passed; local/manual checks are not represented as CI results.
+UCF requires Node.js 20 or newer. The GitHub Actions workflow verifies the monorepo on Windows, macOS, and Linux with Node.js 20, 22, and 24. A separate Ubuntu job runs the integration suite against real formatter executables. A distribution job builds the workspace, packages the VS Code extension, and verifies that the VSIX contains its extension manifest and bundled entry point. A green CI run is the evidence that a matrix cell passed; local/manual checks are not represented as CI results.
 
 ## Automated checks
 
@@ -12,9 +12,10 @@ pnpm build
 pnpm typecheck
 pnpm test
 pnpm --filter vscode typecheck
+pnpm --filter vscode package
 ```
 
-GitHub Actions runs these commands for each OS/Node combination.
+GitHub Actions runs the build, typecheck, and tests for each OS/Node combination. The distribution job additionally creates the VSIX and inspects its archive entries.
 
 ## Real formatter integration tests
 
@@ -44,4 +45,4 @@ Build and package locally; do not publish a release as part of this validation:
 pnpm --filter vscode package
 ```
 
-The CLI and adapter package manifests expose their compiled `dist` entry points. A registry publish is deliberately outside this validation and requires explicit approval.
+CI verifies that the generated VSIX contains `extension/package.json` and `extension/dist/extension.js`. This is a packaging smoke test, not a full VS Code runtime test. The CLI and adapter package manifests expose their compiled `dist` entry points. A registry publish is deliberately outside this validation and requires explicit approval.
