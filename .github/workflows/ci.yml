@@ -72,6 +72,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Smoke test pnpm workspace consumer
+        run: node scripts/test-workspace-consumer.mjs
       - name: Package VS Code extension
         run: pnpm --filter vscode package
       - name: Verify VSIX contents
