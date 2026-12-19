@@ -1,5 +1,5 @@
  <div align="center">
-  <img src="./assets/unify-logo.svg" alt="Unify — Unify" width="180" />
+  <img src="./assets/unify-logo.svg" alt="Unify logo" width="180" />
   <h1>Unify</h1>
   <p><strong>One formatter interface for every language and project.</strong></p>
 </div>
