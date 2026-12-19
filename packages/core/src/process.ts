@@ -119,7 +119,7 @@ export async function runProcess(
   const executable = process.platform === "win32"
     ? await resolveWindowsCommand(command, options.cwd, env)
     : command;
-  const batchFile = process.platform === "win32" && /\.(bat|cmd)$/i.test(executable);
+  if (options.signal?.aborted) {\n    return {\n      code: null,\n      stdout: "",\n      stderr: "Process cancelled before start.",\n      timedOut: false,\n      aborted: true,\n    };\n  }\n\n  const batchFile = process.platform === "win32" && /\.(bat|cmd)$/i.test(executable);
   const invocation = batchFile
     ? windowsBatchInvocation(executable, args, env)
     : { command: executable, args: [...args] };
