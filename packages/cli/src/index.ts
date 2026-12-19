@@ -478,7 +478,10 @@ async function main(): Promise<void> {
       ? await detectConfig(process.cwd())
       : undefined;
     const config = detected?.config ?? starterConfig();
-    await writeFile(path, JSON.stringify(config, null, 2) + "\n", "utf8");
+    const serializedConfig = `${JSON.stringify(config, null, 2)}\n`;
+    // Validate before writing so a future serializer change cannot create a broken config.
+    JSON.parse(serializedConfig);
+    await writeFile(path, serializedConfig, "utf8");
     output(
       json
         ? {
