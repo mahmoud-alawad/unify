@@ -119,7 +119,17 @@ export async function runProcess(
   const executable = process.platform === "win32"
     ? await resolveWindowsCommand(command, options.cwd, env)
     : command;
-  if (options.signal?.aborted) {\n    return {\n      code: null,\n      stdout: "",\n      stderr: "Process cancelled before start.",\n      timedOut: false,\n      aborted: true,\n    };\n  }\n\n  const batchFile = process.platform === "win32" && /\.(bat|cmd)$/i.test(executable);
+  if (options.signal?.aborted) {
+    return {
+      code: null,
+      stdout: "",
+      stderr: "Process cancelled before start.",
+      timedOut: false,
+      aborted: true,
+    };
+  }
+
+  const batchFile = process.platform === "win32" && /\.(bat|cmd)$/i.test(executable);
   const invocation = batchFile
     ? windowsBatchInvocation(executable, args, env)
     : { command: executable, args: [...args] };
@@ -149,7 +159,7 @@ export async function runProcess(
       if (settled) return;
       settled = true;
       cleanup();
-      if (error) stderr = [stderr, error.message].filter(Boolean).join("\\n");
+      if (error) stderr = [stderr, error.message].filter(Boolean).join("\n");
       resolvePromise({ code, stdout, stderr, timedOut, aborted });
     };
     const terminate = (reason: "timeout" | "abort") => {
