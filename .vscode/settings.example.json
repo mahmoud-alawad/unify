@@ -1,6 +1,6 @@
 {
   "[javascript][typescript][javascriptreact][typescriptreact][json][jsonc][json5][markdown][yaml][css][html][vue][github-actions-workflow]": {
-    "editor.defaultFormatter": "ucf.vscode",
+    "editor.defaultFormatter": "unify.unify",
     "editor.formatOnSave": true
   },
   "[javascript][typescript][javascriptreact][typescriptreact]": {

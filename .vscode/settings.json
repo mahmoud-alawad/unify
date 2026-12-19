@@ -1,42 +1,42 @@
 {
   "[typescript]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[typescriptreact]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[javascript]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[javascriptreact]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[css]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[scss]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[html]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[json]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[jsonc]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[twig]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[blade]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[php]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[unify-config]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "unify.environment": {
     "JAVA_HOME": "${workspaceFolder}/.tools/jdk",
@@ -46,12 +46,12 @@
     "RUSTUP_HOME": "${workspaceFolder}/.tools/rustup"
   },
   "[kotlin]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[java]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   },
   "[rust]": {
-    "editor.defaultFormatter": "ucf.vscode"
+    "editor.defaultFormatter": "unify.unify"
   }
 }
