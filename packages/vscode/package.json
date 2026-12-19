@@ -1,5 +1,5 @@
 {
-  "name": "vscode",
+  "name": "unify",
   "displayName": "Unify",
   "description": "Multi-language formatting powered by the Unify core and existing formatter tools.",
   "repository": {
@@ -26,7 +26,7 @@
     "ruby"
   ],
   "version": "0.1.0",
-  "publisher": "ucf",
+  "publisher": "unify",
   "license": "MIT",
   "engines": {
     "vscode": "^1.94.0"
