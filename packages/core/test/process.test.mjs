@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, chmod, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { runProcess } from "../dist/index.js";
 
 const testPosix = process.platform === "win32" ? test.skip : test;
+const testWindows = process.platform === "win32" ? test : test.skip;
 
 async function fixture(t) {
   const cwd = await mkdtemp(join(tmpdir(), "unify-process-"));
@@ -13,7 +14,7 @@ async function fixture(t) {
   await mkdir(bin, { recursive: true });
   const executable = join(bin, "fake-formatter");
   t.after(() => rm(cwd, { recursive: true, force: true }));
-  return { cwd, executable };
+  return { cwd, bin, executable };
 }
 
 testPosix(
@@ -35,6 +36,35 @@ testPosix(
     assert.equal(result.aborted, false);
   }
 );
+
+testWindows("resolves PATH batch shims and preserves argument boundaries", async (t) => {
+  const f = await fixture(t);
+  await writeFile(
+    join(f.bin, "php.bat"),
+    "@echo off\r\necho %~1\r\nexit /b 0\r\n"
+  );
+  const result = await runProcess("php", ["two words"], {
+    cwd: f.cwd,
+    env: { ...process.env, PATH: `${f.bin}${delimiter}${process.env.PATH ?? ""}` },
+  });
+  assert.equal(result.code, 0);
+  assert.match(result.stdout, /two words/);
+});
+
+testWindows("runs project-local .cmd tool shims", async (t) => {
+  const f = await fixture(t);
+  const localBin = join(f.cwd, "node_modules", ".bin");
+  await mkdir(localBin, { recursive: true });
+  await writeFile(
+    join(localBin, "local-tool.cmd"),
+    "@echo off\r\necho %~1\r\nexit /b 0\r\n"
+  );
+  const result = await runProcess("local-tool", ["local argument"], {
+    cwd: f.cwd,
+  });
+  assert.equal(result.code, 0);
+  assert.match(result.stdout, /local argument/);
+});
 
 testPosix("terminates a process when its timeout expires", async (t) => {
   const f = await fixture(t);
