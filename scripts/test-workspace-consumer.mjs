@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const fixture = await mkdtemp(join(root, "packages", ".ucf-pnpm-consumer-"));
+const fixture = join(root, "packages", "ucf-pnpm-consumer-fixture");
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -25,6 +25,8 @@ function run(command, args, options = {}) {
 }
 
 try {
+  await rm(fixture, { recursive: true, force: true });
+  await mkdir(fixture, { recursive: true });
   await writeFile(
     join(fixture, "package.json"),
     JSON.stringify({
@@ -40,8 +42,13 @@ try {
     "const answer={meaning:42};\nconsole.log(answer)\n"
   );
 
-  // This is a separate workspace consumer package, not the CLI package itself.
-  run("pnpm", ["install", "--no-frozen-lockfile", "--filter", "ucf-p2-consumer-fixture..."]);
+  // The fixture is a visible package/* workspace member and consumes the local CLI.
+  run("pnpm", [
+    "install",
+    "--no-frozen-lockfile",
+    "--filter",
+    "./packages/ucf-pnpm-consumer-fixture...",
+  ]);
   const version = run("pnpm", ["exec", "ucf", "--version"], { cwd: fixture });
   assert.equal(version, "0.1.0");
 
