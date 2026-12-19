@@ -102,7 +102,7 @@
     "vscode:prepublish": "pnpm clean && pnpm build",
     "package": "vsce package --no-dependencies",
     "clean": "rm -rf dist",
-    "install:local": "bash scripts/install-local.sh",
+    "install:local": "node scripts/install-local.mjs",
     "prepackage": "pnpm typecheck"
   },
   "devDependencies": {
