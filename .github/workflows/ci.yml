@@ -57,3 +57,30 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: node scripts/test-real-formatters.mjs
+
+  distribution:
+    name: Distribution packaging (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Smoke test pnpm workspace consumer
+        run: node scripts/test-workspace-consumer.mjs
+      - name: Package VS Code extension
+        run: pnpm --filter vscode package
+      - name: Verify VSIX contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          vsix="$(find packages/vscode -maxdepth 1 -name '*.vsix' -print -quit)"
+          test -n "$vsix"
+          unzip -Z1 "$vsix" | grep -Fx 'extension/package.json'
+          unzip -Z1 "$vsix" | grep -Fx 'extension/dist/extension.js'

@@ -1,6 +1,6 @@
 # Testing and compatibility matrix
 
-UCF requires Node.js 20 or newer. The GitHub Actions workflow verifies the monorepo on Windows, macOS, and Linux with Node.js 20, 22, and 24. A separate Ubuntu job runs the integration suite against real formatter executables. A green CI run is the evidence that a matrix cell passed; local/manual checks are not represented as CI results.
+UCF requires Node.js 20 or newer. The GitHub Actions workflow verifies the monorepo on Windows, macOS, and Linux with Node.js 20, 22, and 24. A separate Ubuntu job runs the integration suite against real formatter executables. A distribution job builds the workspace, exercises the CLI from a separate pnpm workspace consumer package, packages the VS Code extension, and verifies that the VSIX contains its manifest and bundled entry point. A green CI run is the evidence that a matrix cell passed; local/manual checks are not represented as CI results.
 
 ## Automated checks
 
@@ -12,9 +12,11 @@ pnpm build
 pnpm typecheck
 pnpm test
 pnpm --filter vscode typecheck
+pnpm --filter vscode package
+node scripts/test-workspace-consumer.mjs
 ```
 
-GitHub Actions runs these commands for each OS/Node combination.
+GitHub Actions runs the build, typecheck, and tests for each OS/Node combination. The distribution job additionally installs the CLI as a dependency of a separate pnpm workspace consumer fixture and exercises its version, init, config validation, scan, format, and check commands. It then creates the VSIX and inspects its archive entries.
 
 ## Real formatter integration tests
 
@@ -30,11 +32,12 @@ The dedicated Ubuntu CI job installs Node dependencies, Python/Ruff, Go/gofmt, R
 
 ## External project and workspace checks
 
-1. Install UCF packages in a pnpm workspace and run the CLI from a package subdirectory.
-2. Link or install the CLI into a separate fixture project and verify local formatter resolution from that project's root.
-3. Run `ucf init`, inspect the generated `.ucfrc.json`, then run `ucf doctor`, `ucf scan`, `ucf format`, and `ucf check`.
-4. Package the VS Code extension with `pnpm --filter vscode package` and install the generated VSIX into a disposable VS Code profile.
-5. Verify document formatting, `editor.formatOnSave`, Prettier range formatting, diagnostics, multi-root workspaces, and cleanup of temporary files.
+The automated consumer smoke test covers CLI installation through the pnpm workspace protocol and the main project bootstrap/formatting commands. The following broader scenarios remain manual follow-up coverage:
+
+1. Install the CLI from a packed/published artifact in a completely independent project with no monorepo ancestor.
+2. Run `ucf doctor` against projects with missing and present formatter binaries.
+3. Install the generated VSIX into a disposable VS Code profile.
+4. Verify document formatting, `editor.formatOnSave`, Prettier range formatting, diagnostics, multi-root workspaces, and cleanup of temporary files.
 
 ## Packaging
 
@@ -44,4 +47,4 @@ Build and package locally; do not publish a release as part of this validation:
 pnpm --filter vscode package
 ```
 
-The CLI and adapter package manifests expose their compiled `dist` entry points. A registry publish is deliberately outside this validation and requires explicit approval.
+CI verifies that the generated VSIX contains `extension/package.json` and `extension/dist/extension.js`. This is a packaging smoke test, not a full VS Code runtime test. The CLI and adapter package manifests expose their compiled `dist` entry points. A registry publish is deliberately outside this validation and requires explicit approval.
