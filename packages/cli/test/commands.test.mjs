@@ -48,6 +48,30 @@ test("CLI rejects invalid concurrency values", async (t) => {
   assert.match(result.stderr, /between 1 and 32/);
 });
 
+test("init creates a valid JSON starter config", async (t) => {
+  const { readFile } = await import("node:fs/promises");
+  const cwd = await mkdtemp(join(tmpdir(), "unify-cli-init-starter-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+
+  const result = spawnSync(process.execPath, [cli, "init"], {
+    cwd,
+    encoding: "utf8",
+    timeout: 30_000,
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  const source = await readFile(join(cwd, ".unifyrc.json"), "utf8");
+  const config = JSON.parse(source);
+  assert.ok(Object.keys(config.languages).length > 0);
+  assert.deepEqual(config.ignore, [
+    "node_modules/**",
+    "vendor/**",
+    "dist/**",
+    "build/**",
+  ]);
+  assert.match(source, /\\n$/);
+});
+
 test("init --autodetect configures only detected languages and frameworks", async (t) => {
   const { writeFile } = await import("node:fs/promises");
   const cwd = await mkdtemp(join(tmpdir(), "unify-cli-init-"));
