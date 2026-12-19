@@ -1,31 +1,31 @@
-import type { FormatterAdapter } from "@ucf/core";
-import { PrettierAdapter } from "@ucf/adapter-prettier";
+import type { FormatterAdapter } from "@unify/core";
+import { PrettierAdapter } from "@unify/adapter-prettier";
 import {
   PhpCsFixerAdapter,
   PintAdapter,
   PhpcsAdapter,
-} from "@ucf/adapter-php-tools";
-import { RustfmtAdapter } from "@ucf/adapter-rustfmt";
-import { GofmtAdapter } from "@ucf/adapter-gofmt";
-import { RuffAdapter } from "@ucf/adapter-ruff";
-import { ClangFormatAdapter } from "@ucf/adapter-clang-format";
-import { JavaAdapter } from "@ucf/adapter-java";
-import { RubyAdapter } from "@ucf/adapter-ruby";
-import { SqlAdapter } from "@ucf/adapter-sql";
-import { KotlinAdapter } from "@ucf/adapter-kotlin";
+} from "@unify/adapter-php-tools";
+import { RustfmtAdapter } from "@unify/adapter-rustfmt";
+import { GofmtAdapter } from "@unify/adapter-gofmt";
+import { RuffAdapter } from "@unify/adapter-ruff";
+import { ClangFormatAdapter } from "@unify/adapter-clang-format";
+import { JavaAdapter } from "@unify/adapter-java";
+import { RubyAdapter } from "@unify/adapter-ruby";
+import { SqlAdapter } from "@unify/adapter-sql";
+import { KotlinAdapter } from "@unify/adapter-kotlin";
 import {
   BiomeAdapter,
   EslintAdapter,
   ShfmtAdapter,
   TaploAdapter,
-} from "@ucf/adapter-extra-tools";
+} from "@unify/adapter-extra-tools";
 
 export interface BundledAdapterOptions {
   /** Extra directories searched for an installed Prettier (e.g. an editor extension). */
   prettierExtensionDirs?: () => string[];
 }
 
-/** The single source of truth for which adapters ship with UCF. */
+/** The single source of truth for which adapters ship with Unify. */
 export function createBundledAdapters(
   options: BundledAdapterOptions = {}
 ): FormatterAdapter[] {

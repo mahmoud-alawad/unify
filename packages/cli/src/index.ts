@@ -17,22 +17,22 @@ import {
   type FormatterAdapter,
   type FormatResult,
   runProcess,
-} from "@ucf/core";
-import { createBundledAdapters } from "@ucf/bundled";
+} from "@unify/core";
+import { createBundledAdapters } from "@unify/bundled";
 
 const VERSION = "0.1.0";
 
 function printHelp(): void {
-  console.log(`Universal Code Formatter v${VERSION}
+  console.log(`Unify v${VERSION}
 
 Usage:
-  ucf <command> [path] [options]
+  unify <command> [path] [options]
 
 Commands:
-  init [--autodetect]  Create .ucfrc.json (autodetect: from project files and frameworks)
+  init [--autodetect]  Create .unifyrc.json (autodetect: from project files and frameworks)
   list              List registered formatter adapters
   languages         List languages and file types supported by adapters
-  config [validate] Show or validate the active .ucfrc.json
+  config [validate] Show or validate the active .unifyrc.json
   scan [path]       Detect supported files in a workspace
   format [path]     Format supported files in a workspace
   check [path]      Check whether supported files are formatted
@@ -189,7 +189,7 @@ async function main(): Promise<void> {
     if (json) output(data, true);
     else if (!loaded.path)
       console.log(
-        "No .ucfrc.json found. UCF is using its default configuration."
+        "No .unifyrc.json found. Unify is using its default configuration."
       );
     else {
       console.log(`Configuration: ${loaded.path}`);
@@ -204,7 +204,7 @@ async function main(): Promise<void> {
       (item) => !item.startsWith("-") && item !== command
     );
     if (!requested) {
-      console.error("Usage: ucf install <prettier|php-cs-fixer> [--yes]");
+      console.error("Usage: unify install <prettier|php-cs-fixer> [--yes]");
       process.exitCode = 2;
       return;
     }
@@ -256,7 +256,7 @@ async function main(): Promise<void> {
         "Install PHP-CS-Fixer as a Composer development dependency.";
     } else {
       console.error(
-        `UCF cannot install '${requested}' automatically yet. Install it with its official package manager and ensure it is available to the project.`
+        `Unify cannot install '${requested}' automatically yet. Install it with its official package manager and ensure it is available to the project.`
       );
       process.exitCode = 2;
       return;
@@ -311,7 +311,7 @@ async function main(): Promise<void> {
       }),
       (error: unknown) => ({
         valid: false as const,
-        loaded: { config: {} as import("@ucf/core").UcfConfig, path: null },
+        loaded: { config: {} as import("@unify/core").UnifyConfig, path: null },
         error: error instanceof Error ? error.message : String(error),
       })
     );
@@ -427,7 +427,7 @@ async function main(): Promise<void> {
       !hasRequiredPluginMissing;
     if (json) output({ ...report, success }, true);
     else {
-      console.log("UCF diagnostics");
+      console.log("Unify diagnostics");
       console.log(`  Node.js: ${process.version}`);
       console.log(`  Platform: ${process.platform} ${process.arch}`);
       console.log(
@@ -465,10 +465,10 @@ async function main(): Promise<void> {
 
   if (command === "init") {
     const { writeFile, access } = await import("node:fs/promises");
-    const path = resolve(".ucfrc.json");
+    const path = resolve(".unifyrc.json");
     try {
       await access(path);
-      console.error("A .ucfrc.json file already exists.");
+      console.error("A .unifyrc.json file already exists.");
       process.exitCode = 1;
       return;
     } catch {
@@ -486,8 +486,8 @@ async function main(): Promise<void> {
             ...(detected && { frameworks: detected.frameworks }),
           }
         : detected
-          ? `Created .ucfrc.json (${detected.languages.join(", ") || "no supported languages"}${detected.frameworks.length ? `; ${detected.frameworks.join(", ")}` : ""})`
-          : "Created .ucfrc.json",
+          ? `Created .unifyrc.json (${detected.languages.join(", ") || "no supported languages"}${detected.frameworks.length ? `; ${detected.frameworks.join(", ")}` : ""})`
+          : "Created .unifyrc.json",
       json
     );
     if (!json)

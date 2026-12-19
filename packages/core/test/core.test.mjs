@@ -38,7 +38,7 @@ function adapter(name, extensions) {
 }
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-core-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-core-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   return cwd;
 }
@@ -46,7 +46,7 @@ async function fixture(t) {
 test("loads nearest config and validates its schema", async (t) => {
   const cwd = await fixture(t);
   await writeFile(
-    join(cwd, ".ucfrc.json"),
+    join(cwd, ".unifyrc.json"),
     JSON.stringify({
       languages: { typescript: { formatter: "prettier" } },
       ignore: ["generated/**"],
@@ -55,15 +55,15 @@ test("loads nearest config and validates its schema", async (t) => {
   const loaded = await loadConfig({ cwd });
   assert.equal(loaded.config.languages?.typescript?.formatter, "prettier");
   assert.deepEqual(loaded.config.ignore, ["generated/**"]);
-  assert.ok(loaded.path?.endsWith(".ucfrc.json"));
+  assert.ok(loaded.path?.endsWith(".unifyrc.json"));
 });
 
 test("reports malformed JSON and invalid config fields", async (t) => {
   const cwd = await fixture(t);
-  await writeFile(join(cwd, ".ucfrc.json"), "{");
+  await writeFile(join(cwd, ".unifyrc.json"), "{");
   await assert.rejects(loadConfig({ cwd }), /Invalid JSON/);
   await writeFile(
-    join(cwd, ".ucfrc.json"),
+    join(cwd, ".unifyrc.json"),
     JSON.stringify({ languages: { php: { formatter: "" } } })
   );
   await assert.rejects(

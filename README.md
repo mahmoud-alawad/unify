@@ -1,10 +1,10 @@
  <div align="center">
-  <img src="./assets/ucf-logo.svg" alt="UCF — Universal Code Formatter" width="180" />
-  <h1>Universal Code Formatter</h1>
+  <img src="./assets/unify-logo.svg" alt="Unify — Unify" width="180" />
+  <h1>Unify</h1>
   <p><strong>One formatter interface for every language and project.</strong></p>
 </div>
 
-UCF is a language-agnostic formatting orchestrator. It detects files, resolves a configured formatter adapter, and runs the underlying tool without reimplementing its formatting rules.
+Unify is a language-agnostic formatting orchestrator. It detects files, resolves a configured formatter adapter, and runs the underlying tool without reimplementing its formatting rules.
 
 ## Project goals
 
@@ -25,9 +25,9 @@ Requirements: Node.js 20+ and pnpm 9+.
 ```bash
 pnpm install
 pnpm build
-pnpm --filter @ucf/cli dev -- --help
+pnpm --filter @unify/cli dev -- --help
 pnpm add -D prettier
-pnpm --filter @ucf/cli dev -- format .
+pnpm --filter @unify/cli dev -- format .
 ```
 
 ## Workspace layout
@@ -48,7 +48,7 @@ pnpm --filter @ucf/cli dev -- format .
 
 ## Configuration
 
-Create `.ucfrc.json` in the project root. UCF loads the nearest config while walking up from the target directory. The explicit language-to-formatter mapping takes precedence over automatic adapter capability detection. If more than one adapter supports a file and no mapping is configured, UCF reports a conflict rather than choosing arbitrarily:
+Create `.unifyrc.json` in the project root. Unify loads the nearest config while walking up from the target directory. The explicit language-to-formatter mapping takes precedence over automatic adapter capability detection. If more than one adapter supports a file and no mapping is configured, Unify reports a conflict rather than choosing arbitrarily:
 
 ```json
 {
@@ -85,27 +85,27 @@ SVG, Twig, and Laravel Blade use optional Prettier plugins. The XML plugin handl
 pnpm add -D @prettier/plugin-xml @zackad/prettier-plugin-twig @shufo/prettier-plugin-blade
 ```
 
-Install only the plugin(s) used by your project. External formatter processes use a 30-second default timeout (configurable through the Core runner API) and can be cancelled with an `AbortSignal`. Prettier runs in-process, so its timeout limits how long UCF waits for a formatting operation but cannot forcibly terminate JavaScript work already running. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. On Windows, the adapter invokes the Composer-installed PHP proxy through `php`, so both PHP and the project-local Composer dependency must be available. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. For C and C++, install clang-format and ensure `clang-format` is on your `PATH`. For Java, install google-java-format and a compatible JDK, then make `google-java-format` available on your `PATH`. For Ruby, install Rufo (`gem install rufo`). For SQL, install SQLFluff (`python -m pip install sqlfluff`). For Kotlin, install the ktfmt CLI and make `ktfmt` available on your `PATH`. For Python, install Ruff in your environment (for example, `python -m pip install ruff`) and ensure `ruff` is on your `PATH`. UCF never installs formatter tools or plugins automatically during normal formatting. The explicit `ucf install <tool>` command currently supports project-local Prettier and Composer-local PHP-CS-Fixer, asks for confirmation, and accepts `--yes` only as an explicit approval. Other tools must currently be installed through their native package managers. Each adapter uses the project's local formatter and native configuration. PHP tools (`php-cs-fixer`, `pint`, `phpcs`) are looked up in the project's `vendor/bin` first, then fall back to a global install (Composer global bin directory or `PATH`).
+Install only the plugin(s) used by your project. External formatter processes use a 30-second default timeout (configurable through the Core runner API) and can be cancelled with an `AbortSignal`. Prettier runs in-process, so its timeout limits how long Unify waits for a formatting operation but cannot forcibly terminate JavaScript work already running. For PHP, install PHP-CS-Fixer with `composer require --dev friendsofphp/php-cs-fixer`. On Windows, the adapter invokes the Composer-installed PHP proxy through `php`, so both PHP and the project-local Composer dependency must be available. For Rust, install the formatter component with `rustup component add rustfmt` if it is not already available. For Go, install the Go toolchain and ensure `gofmt` is on your `PATH`. For C and C++, install clang-format and ensure `clang-format` is on your `PATH`. For Java, install google-java-format and a compatible JDK, then make `google-java-format` available on your `PATH`. For Ruby, install Rufo (`gem install rufo`). For SQL, install SQLFluff (`python -m pip install sqlfluff`). For Kotlin, install the ktfmt CLI and make `ktfmt` available on your `PATH`. For Python, install Ruff in your environment (for example, `python -m pip install ruff`) and ensure `ruff` is on your `PATH`. Unify never installs formatter tools or plugins automatically during normal formatting. The explicit `unify install <tool>` command currently supports project-local Prettier and Composer-local PHP-CS-Fixer, asks for confirmation, and accepts `--yes` only as an explicit approval. Other tools must currently be installed through their native package managers. Each adapter uses the project's local formatter and native configuration. PHP tools (`php-cs-fixer`, `pint`, `phpcs`) are looked up in the project's `vendor/bin` first, then fall back to a global install (Composer global bin directory or `PATH`).
 
 ## CLI
 
 ```bash
-ucf list
-ucf languages
-ucf config
-ucf config validate
-ucf scan .
-ucf format .
-ucf check .
-ucf check . --json
-ucf check . --concurrency 4 --progress
-ucf doctor
-ucf doctor --json
-ucf install prettier
-ucf install php-cs-fixer
+unify list
+unify languages
+unify config
+unify config validate
+unify scan .
+unify format .
+unify check .
+unify check . --json
+unify check . --concurrency 4 --progress
+unify doctor
+unify doctor --json
+unify install prettier
+unify install php-cs-fixer
 ```
 
-`ucf doctor` reports the active configuration status, configured and missing formatters, detected formatter versions, and optional Prettier plugins. Use `ucf doctor --json` for machine-readable diagnostics. Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `ucf config` displays the nearest configuration; `ucf config validate` also validates it and reports success. `ucf check --diff` displays formatter differences without modifying files; `--diff --json` includes them in the JSON response. Use `--concurrency N` (1–32) to run independent adapter groups concurrently and `--progress` to write progress events to stderr. Concurrency defaults to 1.
+`unify doctor` reports the active configuration status, configured and missing formatters, detected formatter versions, and optional Prettier plugins. Use `unify doctor --json` for machine-readable diagnostics. Use `--json` with `list`, `languages`, `config`, `doctor`, `scan`, `format`, and `check` for machine-readable output. `unify config` displays the nearest configuration; `unify config validate` also validates it and reports success. `unify check --diff` displays formatter differences without modifying files; `--diff --json` includes them in the JSON response. Use `--concurrency N` (1–32) to run independent adapter groups concurrently and `--progress` to write progress events to stderr. Concurrency defaults to 1.
 
 ## Visual Studio Code
 
@@ -126,9 +126,9 @@ See [the architecture guide](docs/architecture.md), [adapter reference](docs/ada
 
 ## Design principles
 
-1. UCF orchestrates formatters; it does not replace them.
+1. Unify orchestrates formatters; it does not replace them.
 2. Formatter execution is explicit and configurable.
-3. Missing tools produce actionable diagnostics; UCF does not silently install tools.
+3. Missing tools produce actionable diagnostics; Unify does not silently install tools.
 4. File paths and arguments are passed to child processes without invoking a shell.
 5. The core stays independent of any specific editor or build tool.
 
@@ -137,23 +137,23 @@ See [the architecture guide](docs/architecture.md), [adapter reference](docs/ada
 The Core package exposes a small programmatic API. Supply the adapters your application wants to make available; Core does not import concrete formatter packages itself:
 
 ```ts
-import { createUcf } from "@ucf/core";
-import { PrettierAdapter } from "@ucf/adapter-prettier";
+import { createUnify } from "@unify/core";
+import { PrettierAdapter } from "@unify/adapter-prettier";
 
-const ucf = createUcf({
+const unify = createUnify({
   cwd: process.cwd(),
   adapters: [new PrettierAdapter()],
 });
 
-const scan = await ucf.scan();
+const scan = await unify.scan();
 console.log(scan.files);
 
-const check = await ucf.check();
+const check = await unify.check();
 if (!check.success) {
   console.error(check.diffs, check.errors);
 }
 
-await ucf.format();
+await unify.format();
 ```
 
 The API supports `scan`, `format`, and `check`, accepts a target path, and passes optional `AbortSignal`, timeout, concurrency, and progress callback settings through to the Core runner.

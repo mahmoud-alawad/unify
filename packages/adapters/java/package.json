@@ -1,7 +1,7 @@
 {
-  "name": "@ucf/adapter-java",
+  "name": "@unify/adapter-java",
   "version": "0.1.0",
-  "description": "google-java-format adapter for Universal Code Formatter.",
+  "description": "google-java-format adapter for Unify.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,6 +22,6 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ucf/core": "workspace:*"
+    "@unify/core": "workspace:*"
   }
 }

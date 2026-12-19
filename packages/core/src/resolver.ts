@@ -1,6 +1,6 @@
 import { extname } from "node:path";
 import { CommandAdapter } from "./command.js";
-import type { FormatterAdapter, UcfConfig } from "./types.js";
+import type { FormatterAdapter, UnifyConfig } from "./types.js";
 
 export interface ResolutionIssue {
   file?: string;
@@ -158,12 +158,12 @@ async function adapterSupports(
 
 /**
  * Resolve each file to exactly one adapter. Explicit language configuration wins;
- * otherwise UCF uses capability detection and reports ambiguous matches.
+ * otherwise Unify uses capability detection and reports ambiguous matches.
  */
 export async function resolveFiles(
   files: readonly string[],
   adapters: readonly FormatterAdapter[],
-  config: UcfConfig,
+  config: UnifyConfig,
   cwd: string
 ): Promise<ResolvedFiles> {
   const byAdapter = new Map<FormatterAdapter, string[]>();

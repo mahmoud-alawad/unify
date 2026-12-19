@@ -3,15 +3,15 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import {
-  createUcf,
+  createUnify,
   detectConfig,
   starterConfig,
   fileExtension,
   type FormatterAdapter,
   type FormatterRange,
-  type Ucf,
-} from "@ucf/core";
-import { createBundledAdapters } from "@ucf/bundled";
+  type Unify,
+} from "@unify/core";
+import { createBundledAdapters } from "@unify/bundled";
 
 function prettierExtensionDirs(): string[] {
   const extension = vscode.extensions.getExtension("esbenp.prettier-vscode");
@@ -27,15 +27,15 @@ interface TemporaryFile {
   file: string;
 }
 
-const instances = new Map<string, Ucf>();
+const instances = new Map<string, Unify>();
 let output: vscode.OutputChannel;
 let diagnostics: vscode.DiagnosticCollection;
 let status: vscode.StatusBarItem;
 
-function ucfFor(root: string): Ucf {
+function unifyFor(root: string): Unify {
   let instance = instances.get(root);
   if (!instance) {
-    instance = createUcf({ cwd: root, adapters });
+    instance = createUnify({ cwd: root, adapters });
     instances.set(root, instance);
   }
   return instance;
@@ -46,8 +46,8 @@ async function makeTemporaryFile(
 ): Promise<TemporaryFile> {
   const source = document.fileName;
   const suffix = fileExtension(source) || ".txt";
-  const directory = await mkdtemp(join(dirname(source), ".ucf-vscode-")).catch(
-    () => mkdtemp(join(tmpdir(), "ucf-vscode-"))
+  const directory = await mkdtemp(join(dirname(source), ".unify-vscode-")).catch(
+    () => mkdtemp(join(tmpdir(), "unify-vscode-"))
   );
   const file = join(directory, `buffer${suffix}`);
   await writeFile(file, document.getText(), "utf8");
@@ -68,11 +68,11 @@ function setDiagnostic(
     message,
     vscode.DiagnosticSeverity.Error
   );
-  diagnostic.source = "UCF";
+  diagnostic.source = "Unify";
   diagnostics.set(document.uri, [diagnostic]);
   if (!notify) return;
   void vscode.window
-    .showErrorMessage(`UCF: ${message}`, "Show Output")
+    .showErrorMessage(`Unify: ${message}`, "Show Output")
     .then((choice) => {
       if (choice === "Show Output") output.show();
     });
@@ -112,16 +112,16 @@ function minimalEdit(
 }
 
 async function resolveFormatter(
-  ucf: Ucf,
+  unify: Unify,
   file: string
 ): Promise<{ adapter?: FormatterAdapter; name?: string; issues: string[] }> {
-  const scan = await ucf.scan(file);
+  const scan = await unify.scan(file);
   const match = scan.files.find(
     (entry) => resolve(entry.file) === resolve(file)
   );
   return {
     adapter: match
-      ? ucf.adapters.find((item) => item.name === match.formatter)
+      ? unify.adapters.find((item) => item.name === match.formatter)
       : undefined,
     name: match?.formatter,
     issues: scan.issues.map((issue) => issue.message),
@@ -134,10 +134,10 @@ async function formatDocument(
   const folder = vscode.workspace.getWorkspaceFolder(document.uri);
   if (
     !folder ||
-    !vscode.workspace.getConfiguration("ucf").get<boolean>("enable", true)
+    !vscode.workspace.getConfiguration("unify").get<boolean>("enable", true)
   ) {
     output.appendLine(
-      `${document.fileName}: skipped (${folder ? "ucf.enable is false" : "file is not inside a workspace folder"}).`
+      `${document.fileName}: skipped (${folder ? "unify.enable is false" : "file is not inside a workspace folder"}).`
     );
     return [];
   }
@@ -145,9 +145,9 @@ async function formatDocument(
   let temporary: TemporaryFile | undefined;
   try {
     temporary = await makeTemporaryFile(document);
-    const ucf = ucfFor(folder.uri.fsPath);
+    const unify = unifyFor(folder.uri.fsPath);
     const resolved = await resolveFormatter(
-      ucf,
+      unify,
       document.isUntitled ? temporary.file : document.fileName
     );
     if (resolved.issues.length) {
@@ -159,17 +159,17 @@ async function formatDocument(
     if (!resolved.adapter) {
       diagnostics.delete(document.uri);
       output.appendLine(`${document.fileName}: no formatter resolved.`);
-      status.text = "$(symbol-misc) UCF: no formatter";
+      status.text = "$(symbol-misc) Unify: no formatter";
       status.tooltip =
-        "No UCF formatter is configured or available for this file.";
+        "No Unify formatter is configured or available for this file.";
       return [];
     }
     output.appendLine(
       `${document.fileName}: formatting with ${resolved.name} (workspace ${folder.uri.fsPath}).`
     );
-    status.text = `$(check) UCF: ${resolved.name}`;
-    status.tooltip = `Formatter selected by UCF: ${resolved.name}`;
-    const result = await ucf.format(temporary.file);
+    status.text = `$(check) Unify: ${resolved.name}`;
+    status.tooltip = `Formatter selected by Unify: ${resolved.name}`;
+    const result = await unify.format(temporary.file);
     if (!result.success) {
       const message =
         result.errors.map((error) => error.message).join("\n") ||
@@ -210,16 +210,16 @@ async function formatRange(
   const folder = vscode.workspace.getWorkspaceFolder(document.uri);
   if (
     !folder ||
-    !vscode.workspace.getConfiguration("ucf").get<boolean>("enable", true)
+    !vscode.workspace.getConfiguration("unify").get<boolean>("enable", true)
   )
     return [];
   const version = document.version;
   let temporary: TemporaryFile | undefined;
   try {
     temporary = await makeTemporaryFile(document);
-    const ucf = ucfFor(folder.uri.fsPath);
+    const unify = unifyFor(folder.uri.fsPath);
     const resolved = await resolveFormatter(
-      ucf,
+      unify,
       document.isUntitled ? temporary.file : document.fileName
     );
     if (resolved.issues.length) {
@@ -266,40 +266,40 @@ async function updateStatus(
   editor: vscode.TextEditor | undefined
 ): Promise<void> {
   if (!editor || editor.document.isUntitled) {
-    status.text = "$(symbol-misc) UCF";
-    status.tooltip = "Universal Code Formatter";
+    status.text = "$(symbol-misc) Unify";
+    status.tooltip = "Unify";
     return;
   }
   const folder = vscode.workspace.getWorkspaceFolder(editor.document.uri);
   if (!folder) return;
   try {
-    const ucf = ucfFor(folder.uri.fsPath);
-    const resolved = await resolveFormatter(ucf, editor.document.fileName);
+    const unify = unifyFor(folder.uri.fsPath);
+    const resolved = await resolveFormatter(unify, editor.document.fileName);
     if (resolved.issues.length) {
-      status.text = "$(warning) UCF: config";
+      status.text = "$(warning) Unify: config";
       status.tooltip = resolved.issues.join("\n");
       setDiagnostic(editor.document, status.tooltip);
       return;
     }
     diagnostics.delete(editor.document.uri);
     status.text = resolved.name
-      ? `$(check) UCF: ${resolved.name}`
-      : "$(symbol-misc) UCF: no formatter";
+      ? `$(check) Unify: ${resolved.name}`
+      : "$(symbol-misc) Unify: no formatter";
     status.tooltip = resolved.name
-      ? `Formatter selected by UCF: ${resolved.name}`
+      ? `Formatter selected by Unify: ${resolved.name}`
       : "No formatter detected for this file.";
   } catch (error) {
-    status.text = "$(warning) UCF: config";
+    status.text = "$(warning) Unify: config";
     status.tooltip = error instanceof Error ? error.message : String(error);
     setDiagnostic(editor.document, status.tooltip);
     output.appendLine(`${editor.document.fileName}: ${status.tooltip}`);
   }
 }
 
-/** Keys set from `ucf.environment`, mapped to the value they replaced (undefined = was unset). */
+/** Keys set from `unify.environment`, mapped to the value they replaced (undefined = was unset). */
 const appliedEnvironment = new Map<string, string | undefined>();
 
-/** Apply `ucf.environment` to the extension host so formatter tools (java, ktfmt, ...) can find their runtimes. */
+/** Apply `unify.environment` to the extension host so formatter tools (java, ktfmt, ...) can find their runtimes. */
 function applyEnvironment(): void {
   for (const [key, original] of appliedEnvironment) {
     if (original === undefined) delete process.env[key];
@@ -307,7 +307,7 @@ function applyEnvironment(): void {
   }
   appliedEnvironment.clear();
   const values = vscode.workspace
-    .getConfiguration("ucf")
+    .getConfiguration("unify")
     .get<Record<string, string>>("environment", {});
   const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "";
   for (const [key, value] of Object.entries(values)) {
@@ -323,16 +323,16 @@ async function initConfig(): Promise<void> {
       ? await vscode.window.showWorkspaceFolderPick()
       : folders[0];
   if (!folder) {
-    void vscode.window.showErrorMessage("UCF: open a folder first.");
+    void vscode.window.showErrorMessage("Unify: open a folder first.");
     return;
   }
-  const target = vscode.Uri.joinPath(folder.uri, ".ucfrc.json");
+  const target = vscode.Uri.joinPath(folder.uri, ".unifyrc.json");
   const exists = await vscode.workspace.fs.stat(target).then(
     () => true,
     () => false
   );
   if (exists) {
-    void vscode.window.showWarningMessage("UCF: .ucfrc.json already exists.");
+    void vscode.window.showWarningMessage("Unify: .unifyrc.json already exists.");
     await vscode.window.showTextDocument(target);
     return;
   }
@@ -349,7 +349,7 @@ async function initConfig(): Promise<void> {
         autodetect: false,
       },
     ],
-    { placeHolder: "How should .ucfrc.json be generated?" }
+    { placeHolder: "How should .unifyrc.json be generated?" }
   );
   if (!mode) return;
   const detected = mode.autodetect
@@ -364,10 +364,10 @@ async function initConfig(): Promise<void> {
   await vscode.window.showTextDocument(target);
   if (detected) {
     void vscode.window.showInformationMessage(
-      `UCF: configured ${detected.languages.join(", ") || "no languages"}${detected.frameworks.length ? ` (${detected.frameworks.join(", ")})` : ""}.`
+      `Unify: configured ${detected.languages.join(", ") || "no languages"}${detected.frameworks.length ? ` (${detected.frameworks.join(", ")})` : ""}.`
     );
     for (const hint of detected.hints)
-      void vscode.window.showWarningMessage(`UCF: ${hint}`);
+      void vscode.window.showWarningMessage(`Unify: ${hint}`);
   }
 }
 
@@ -375,28 +375,28 @@ export function activate(context: vscode.ExtensionContext): void {
   applyEnvironment();
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("ucf.environment")) applyEnvironment();
+      if (event.affectsConfiguration("unify.environment")) applyEnvironment();
     })
   );
-  output = vscode.window.createOutputChannel("Universal Code Formatter");
-  output.appendLine("UCF activated.");
-  diagnostics = vscode.languages.createDiagnosticCollection("ucf");
+  output = vscode.window.createOutputChannel("Unify");
+  output.appendLine("Unify activated.");
+  diagnostics = vscode.languages.createDiagnosticCollection("unify");
   status = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Right,
     20
   );
-  status.command = "ucf.showDiagnostics";
+  status.command = "unify.showDiagnostics";
   status.show();
 
   context.subscriptions.push(output, diagnostics, status);
   context.subscriptions.push(
-    vscode.commands.registerCommand("ucf.showDiagnostics", () => output.show())
+    vscode.commands.registerCommand("unify.showDiagnostics", () => output.show())
   );
   context.subscriptions.push(
-    vscode.commands.registerCommand("ucf.init", initConfig)
+    vscode.commands.registerCommand("unify.init", initConfig)
   );
   context.subscriptions.push(
-    vscode.commands.registerCommand("ucf.formatDocument", () =>
+    vscode.commands.registerCommand("unify.formatDocument", () =>
       vscode.commands.executeCommand("editor.action.formatDocument")
     )
   );
@@ -423,11 +423,11 @@ export function activate(context: vscode.ExtensionContext): void {
   );
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("ucf"))
+      if (event.affectsConfiguration("unify"))
         void updateStatus(vscode.window.activeTextEditor);
     }),
     vscode.workspace.onDidSaveTextDocument((document) => {
-      if (document.fileName.endsWith(".ucfrc.json")) {
+      if (document.fileName.endsWith(".unifyrc.json")) {
         instances.clear();
         void updateStatus(vscode.window.activeTextEditor);
       }

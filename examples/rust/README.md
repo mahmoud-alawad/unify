@@ -10,5 +10,5 @@ source .tools/env.sh          # sets RUSTUP_HOME, CARGO_HOME and PATH for this s
 node packages/cli/dist/index.js check examples/rust --diff
 ```
 
-UCF runs `$CARGO_HOME/bin/rustfmt` when `CARGO_HOME` is set, which is how the VS Code extension finds
-the local toolchain (`ucf.environment` in `.vscode/settings.json`). `src/main.rs` is intentionally unformatted.
+Unify runs `$CARGO_HOME/bin/rustfmt` when `CARGO_HOME` is set, which is how the VS Code extension finds
+the local toolchain (`unify.environment` in `.vscode/settings.json`). `src/main.rs` is intentionally unformatted.

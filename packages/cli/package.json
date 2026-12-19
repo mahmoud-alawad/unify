@@ -1,11 +1,11 @@
 {
-  "name": "@ucf/cli",
+  "name": "@unify/cli",
   "version": "0.1.0",
-  "description": "Command-line interface for Universal Code Formatter.",
+  "description": "Command-line interface for Unify.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "ucf": "./dist/index.js"
+    "unify": "./dist/index.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -15,7 +15,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ucf/core": "workspace:*",
-    "@ucf/bundled": "workspace:*"
+    "@unify/core": "workspace:*",
+    "@unify/bundled": "workspace:*"
   }
 }

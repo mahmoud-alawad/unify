@@ -15,7 +15,7 @@ import { ClangFormatAdapter } from "../dist/index.js";
 const testPosix = process.platform === "win32" ? test.skip : test;
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-clang-format-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-clang-format-"));
   const bin = join(cwd, "bin");
   await mkdir(bin, { recursive: true });
   const executable = join(bin, "clang-format");

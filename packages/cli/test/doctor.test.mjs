@@ -8,10 +8,10 @@ import { spawnSync } from "node:child_process";
 const cli = resolve("dist/index.js");
 
 async function runDoctor(t, config) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-cli-doctor-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-cli-doctor-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   if (config !== undefined)
-    await writeFile(join(cwd, ".ucfrc.json"), JSON.stringify(config), "utf8");
+    await writeFile(join(cwd, ".unifyrc.json"), JSON.stringify(config), "utf8");
   const result = spawnSync(process.execPath, [cli, "doctor", "--json"], {
     cwd,
     encoding: "utf8",
@@ -42,9 +42,9 @@ test("doctor identifies unknown formatter mappings", async (t) => {
 });
 
 test("doctor reports invalid configuration without crashing", async (t) => {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-cli-doctor-invalid-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-cli-doctor-invalid-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
-  await writeFile(join(cwd, ".ucfrc.json"), "{", "utf8");
+  await writeFile(join(cwd, ".unifyrc.json"), "{", "utf8");
   const result = spawnSync(process.execPath, [cli, "doctor", "--json"], {
     cwd,
     encoding: "utf8",

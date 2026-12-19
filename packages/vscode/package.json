@@ -1,16 +1,16 @@
 {
   "name": "vscode",
-  "displayName": "Universal Code Formatter",
-  "description": "Multi-language formatting powered by the UCF core and existing formatter tools.",
+  "displayName": "Unify",
+  "description": "Multi-language formatting powered by the Unify core and existing formatter tools.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mahmoud-alawad/ucf.git",
+    "url": "https://github.com/mahmoud-alawad/unify.git",
     "directory": "packages/vscode"
   },
   "bugs": {
-    "url": "https://github.com/mahmoud-alawad/ucf/issues"
+    "url": "https://github.com/mahmoud-alawad/unify/issues"
   },
-  "homepage": "https://github.com/mahmoud-alawad/ucf#readme",
+  "homepage": "https://github.com/mahmoud-alawad/unify#readme",
   "keywords": [
     "formatter",
     "format",
@@ -41,27 +41,27 @@
   "contributes": {
     "commands": [
       {
-        "command": "ucf.showDiagnostics",
-        "title": "UCF: Show Diagnostics"
+        "command": "unify.showDiagnostics",
+        "title": "Unify: Show Diagnostics"
       },
       {
-        "command": "ucf.init",
-        "title": "UCF: Init"
+        "command": "unify.init",
+        "title": "Unify: Init"
       },
       {
-        "command": "ucf.formatDocument",
-        "title": "UCF: Format Document"
+        "command": "unify.formatDocument",
+        "title": "Unify: Format Document"
       }
     ],
     "configuration": {
-      "title": "Universal Code Formatter",
+      "title": "Unify",
       "properties": {
-        "ucf.enable": {
+        "unify.enable": {
           "type": "boolean",
           "default": true,
-          "description": "Enable UCF formatting providers."
+          "description": "Enable Unify formatting providers."
         },
-        "ucf.environment": {
+        "unify.environment": {
           "type": "object",
           "default": {},
           "additionalProperties": {
@@ -74,30 +74,30 @@
     },
     "languages": [
       {
-        "id": "ucf-config",
+        "id": "unify-config",
         "aliases": [
-          "UCF Config"
+          "Unify Config"
         ],
         "filenames": [
-          ".ucfrc.json"
+          ".unifyrc.json"
         ],
         "configuration": "./language-configuration.json",
         "icon": {
-          "light": "./media/ucf-file.svg",
-          "dark": "./media/ucf-file.svg"
+          "light": "./media/unify-file.svg",
+          "dark": "./media/unify-file.svg"
         }
       }
     ],
     "grammars": [
       {
-        "language": "ucf-config",
-        "scopeName": "source.ucf-config",
-        "path": "./syntaxes/ucf-config.tmLanguage.json"
+        "language": "unify-config",
+        "scopeName": "source.unify-config",
+        "path": "./syntaxes/unify-config.tmLanguage.json"
       }
     ]
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs --alias:@ucf/core=../core/src/index.ts --alias:@ucf/adapter-prettier=../adapters/prettier/src/index.ts --alias:@ucf/adapter-php-tools=../adapters/php-tools/src/index.ts --alias:@ucf/adapter-rustfmt=../adapters/rustfmt/src/index.ts --alias:@ucf/adapter-gofmt=../adapters/gofmt/src/index.ts --alias:@ucf/adapter-ruff=../adapters/ruff/src/index.ts --alias:@ucf/adapter-clang-format=../adapters/clang-format/src/index.ts --alias:@ucf/adapter-java=../adapters/java/src/index.ts --alias:@ucf/adapter-ruby=../adapters/ruby/src/index.ts --alias:@ucf/adapter-sql=../adapters/sql/src/index.ts --alias:@ucf/adapter-kotlin=../adapters/kotlin/src/index.ts --alias:@ucf/adapter-extra-tools=../adapters/extra-tools/src/index.ts --alias:@ucf/bundled=../bundled/src/index.ts",
+    "build": "esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --format=cjs --alias:@unify/core=../core/src/index.ts --alias:@unify/adapter-prettier=../adapters/prettier/src/index.ts --alias:@unify/adapter-php-tools=../adapters/php-tools/src/index.ts --alias:@unify/adapter-rustfmt=../adapters/rustfmt/src/index.ts --alias:@unify/adapter-gofmt=../adapters/gofmt/src/index.ts --alias:@unify/adapter-ruff=../adapters/ruff/src/index.ts --alias:@unify/adapter-clang-format=../adapters/clang-format/src/index.ts --alias:@unify/adapter-java=../adapters/java/src/index.ts --alias:@unify/adapter-ruby=../adapters/ruby/src/index.ts --alias:@unify/adapter-sql=../adapters/sql/src/index.ts --alias:@unify/adapter-kotlin=../adapters/kotlin/src/index.ts --alias:@unify/adapter-extra-tools=../adapters/extra-tools/src/index.ts --alias:@unify/bundled=../bundled/src/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "vscode:prepublish": "pnpm clean && pnpm build",
     "package": "vsce package --no-dependencies",
@@ -106,22 +106,22 @@
     "prepackage": "pnpm typecheck"
   },
   "devDependencies": {
-    "@ucf/core": "workspace:*",
+    "@unify/core": "workspace:*",
     "@types/vscode": "^1.94.0",
     "@vscode/vsce": "^3.2.1",
     "typescript": "^5.7.3",
     "esbuild": "^0.24.2",
     "@types/node": "^22.13.4",
-    "@ucf/bundled": "workspace:*"
+    "@unify/bundled": "workspace:*"
   },
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "UCF runs formatter tools and configuration from the workspace (node_modules, .ucfrc.json, toolchains); it is disabled in untrusted workspaces."
+      "description": "Unify runs formatter tools and configuration from the workspace (node_modules, .unifyrc.json, toolchains); it is disabled in untrusted workspaces."
     },
     "virtualWorkspaces": {
       "supported": false,
-      "description": "UCF requires a real file system to run formatter tools."
+      "description": "Unify requires a real file system to run formatter tools."
     }
   }
 }

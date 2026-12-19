@@ -1,25 +1,25 @@
 import { access, readFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import type { UcfConfig } from "./types.js";
+import type { UnifyConfig } from "./types.js";
 
 export interface LoadedConfig {
-  config: UcfConfig;
+  config: UnifyConfig;
   path: string | null;
 }
 
-export class UcfConfigError extends Error {
+export class UnifyConfigError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = "UcfConfigError";
+    this.name = "UnifyConfigError";
   }
 }
 
-const CONFIG_NAMES = [".ucfrc.json"] as const;
+const CONFIG_NAMES = [".unifyrc.json"] as const;
 
-function validateConfig(value: unknown, filePath: string): UcfConfig {
+function validateConfig(value: unknown, filePath: string): UnifyConfig {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new UcfConfigError(
-      `Invalid UCF config at ${filePath}: expected a JSON object.`
+    throw new UnifyConfigError(
+      `Invalid Unify config at ${filePath}: expected a JSON object.`
     );
   }
 
@@ -28,34 +28,34 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
     (key) => !["languages", "ignore"].includes(key)
   );
   if (unknownKeys.length) {
-    throw new UcfConfigError(
-      `Invalid UCF config at ${filePath}: unknown top-level field(s): ${unknownKeys.join(", ")}.`
+    throw new UnifyConfigError(
+      `Invalid Unify config at ${filePath}: unknown top-level field(s): ${unknownKeys.join(", ")}.`
     );
   }
 
-  const config: UcfConfig = {};
+  const config: UnifyConfig = {};
   if (input.languages !== undefined) {
     if (
       !input.languages ||
       typeof input.languages !== "object" ||
       Array.isArray(input.languages)
     ) {
-      throw new UcfConfigError(
-        `Invalid UCF config at ${filePath}: "languages" must be an object.`
+      throw new UnifyConfigError(
+        `Invalid Unify config at ${filePath}: "languages" must be an object.`
       );
     }
-    const languages: NonNullable<UcfConfig["languages"]> = {};
+    const languages: NonNullable<UnifyConfig["languages"]> = {};
     for (const [language, rawRule] of Object.entries(
       input.languages as Record<string, unknown>
     )) {
       if (!/^[a-z][a-z0-9_-]*$/i.test(language)) {
-        throw new UcfConfigError(
-          `Invalid UCF config at ${filePath}: invalid language key "${language}".`
+        throw new UnifyConfigError(
+          `Invalid Unify config at ${filePath}: invalid language key "${language}".`
         );
       }
       if (!rawRule || typeof rawRule !== "object" || Array.isArray(rawRule)) {
-        throw new UcfConfigError(
-          `Invalid UCF config at ${filePath}: languages.${language} must be an object.`
+        throw new UnifyConfigError(
+          `Invalid Unify config at ${filePath}: languages.${language} must be an object.`
         );
       }
       const rule = rawRule as Record<string, unknown>;
@@ -64,8 +64,8 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
           (key) => !["formatter", "command", "args", "fix"].includes(key)
         )
       ) {
-        throw new UcfConfigError(
-          `Invalid UCF config at ${filePath}: languages.${language} only supports "formatter", "command", "args" and "fix".`
+        throw new UnifyConfigError(
+          `Invalid Unify config at ${filePath}: languages.${language} only supports "formatter", "command", "args" and "fix".`
         );
       }
       if (
@@ -73,16 +73,16 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
         (!Array.isArray(rule.fix) ||
           rule.fix.some((item) => typeof item !== "string" || !item.trim()))
       ) {
-        throw new UcfConfigError(
-          `Invalid UCF config at ${filePath}: languages.${language}.fix must be an array of non-empty strings.`
+        throw new UnifyConfigError(
+          `Invalid Unify config at ${filePath}: languages.${language}.fix must be an array of non-empty strings.`
         );
       }
       const nonEmpty = (item: unknown) =>
         typeof item === "string" && item.trim() !== "";
       if (rule.command !== undefined) {
         if (rule.formatter !== undefined || !nonEmpty(rule.command)) {
-          throw new UcfConfigError(
-            `Invalid UCF config at ${filePath}: languages.${language}.command must be a non-empty string and cannot be combined with "formatter".`
+          throw new UnifyConfigError(
+            `Invalid Unify config at ${filePath}: languages.${language}.command must be a non-empty string and cannot be combined with "formatter".`
           );
         }
         if (
@@ -90,8 +90,8 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
           (!Array.isArray(rule.args) ||
             rule.args.some((item) => typeof item !== "string"))
         ) {
-          throw new UcfConfigError(
-            `Invalid UCF config at ${filePath}: languages.${language}.args must be an array of strings.`
+          throw new UnifyConfigError(
+            `Invalid Unify config at ${filePath}: languages.${language}.args must be an array of strings.`
           );
         }
         languages[language.toLowerCase()] = {
@@ -105,13 +105,13 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
         continue;
       }
       if (rule.args !== undefined) {
-        throw new UcfConfigError(
-          `Invalid UCF config at ${filePath}: languages.${language}.args requires "command".`
+        throw new UnifyConfigError(
+          `Invalid Unify config at ${filePath}: languages.${language}.args requires "command".`
         );
       }
       if (!nonEmpty(rule.formatter)) {
-        throw new UcfConfigError(
-          `Invalid UCF config at ${filePath}: languages.${language}.formatter must be a non-empty string.`
+        throw new UnifyConfigError(
+          `Invalid Unify config at ${filePath}: languages.${language}.formatter must be a non-empty string.`
         );
       }
       languages[language.toLowerCase()] = {
@@ -129,8 +129,8 @@ function validateConfig(value: unknown, filePath: string): UcfConfig {
       !Array.isArray(input.ignore) ||
       input.ignore.some((item) => typeof item !== "string" || !item.trim())
     ) {
-      throw new UcfConfigError(
-        `Invalid UCF config at ${filePath}: "ignore" must be an array of non-empty strings.`
+      throw new UnifyConfigError(
+        `Invalid Unify config at ${filePath}: "ignore" must be an array of non-empty strings.`
       );
     }
     config.ignore = input.ignore as string[];
@@ -147,7 +147,7 @@ async function exists(path: string): Promise<boolean> {
   }
 }
 
-/** Find the nearest .ucfrc.json by walking from cwd toward the filesystem root. */
+/** Find the nearest .unifyrc.json by walking from cwd toward the filesystem root. */
 export async function findConfigFile(cwd: string): Promise<string | null> {
   let directory = resolve(cwd);
   while (true) {
@@ -161,7 +161,7 @@ export async function findConfigFile(cwd: string): Promise<string | null> {
   }
 }
 
-/** Load and validate UCF configuration. Missing configuration is a valid empty config. */
+/** Load and validate Unify configuration. Missing configuration is a valid empty config. */
 export async function loadConfig(options: {
   cwd: string;
   configPath?: string;
@@ -177,8 +177,8 @@ export async function loadConfig(options: {
   try {
     source = await readFile(path, "utf8");
   } catch (error) {
-    throw new UcfConfigError(
-      `Cannot read UCF config at ${path}: ${error instanceof Error ? error.message : String(error)}`,
+    throw new UnifyConfigError(
+      `Cannot read Unify config at ${path}: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error }
     );
   }
@@ -186,8 +186,8 @@ export async function loadConfig(options: {
   try {
     parsed = JSON.parse(source);
   } catch (error) {
-    throw new UcfConfigError(
-      `Invalid JSON in UCF config at ${path}: ${error instanceof Error ? error.message : String(error)}`,
+    throw new UnifyConfigError(
+      `Invalid JSON in Unify config at ${path}: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error }
     );
   }

@@ -4,13 +4,13 @@ import type {
   FormatOptions,
   FormatResult,
   ProcessResult,
-} from "@ucf/core";
+} from "@unify/core";
 import {
   composerInvocation,
   fileExtension,
   findPhpTool,
   runProcess,
-} from "@ucf/core";
+} from "@unify/core";
 
 type Verdict =
   | { kind: "ok" }

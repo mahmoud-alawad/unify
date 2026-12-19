@@ -52,7 +52,7 @@ const fixtures = [
 
 let passed = 0;
 let skipped = 0;
-const tempRoot = await mkdtemp(join(tmpdir(), "ucf real formatter tests "));
+const tempRoot = await mkdtemp(join(tmpdir(), "unify real formatter tests "));
 
 try {
   for (const fixture of fixtures) {

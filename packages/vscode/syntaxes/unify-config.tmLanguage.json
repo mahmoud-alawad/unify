@@ -1,4 +1,4 @@
 {
-  "scopeName": "source.ucf-config",
+  "scopeName": "source.unify-config",
   "patterns": [{ "include": "source.json" }]
 }

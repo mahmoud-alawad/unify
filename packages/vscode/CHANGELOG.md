@@ -2,4 +2,4 @@
 
 ## 0.1.0
 
-- Initial release: document and range formatting through UCF adapters, status bar formatter indicator, `ucf.environment` setting.
+- Initial release: document and range formatting through Unify adapters, status bar formatter indicator, `unify.environment` setting.

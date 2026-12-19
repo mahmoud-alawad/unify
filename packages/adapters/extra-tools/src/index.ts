@@ -5,8 +5,8 @@ import type {
   FormatOptions,
   FormatResult,
   ProcessResult,
-} from "@ucf/core";
-import { fileExtension, runProcess } from "@ucf/core";
+} from "@unify/core";
+import { fileExtension, runProcess } from "@unify/core";
 
 type Verdict =
   | { kind: "ok" }
@@ -32,7 +32,7 @@ async function findNodeBin(cwd: string, name: string): Promise<string | null> {
 /**
  * Shared behavior for single-executable tools that process one file per call.
  * These adapters are opt-in (`implicit = false`): they overlap with other adapters
- * or may not be installed, so they only run when `.ucfrc.json` names them.
+ * or may not be installed, so they only run when `.unifyrc.json` names them.
  */
 abstract class ToolAdapter implements FormatterAdapter {
   abstract readonly name: string;
@@ -254,7 +254,7 @@ export class TaploAdapter extends ToolAdapter {
 
 /**
  * ESLint as a fixer (`"fix": ["eslint"]`): applies autofixable rule fixes only.
- * Remaining lint problems are not UCF's concern — only a failed run (config or crash) is an error.
+ * Remaining lint problems are not Unify's concern — only a failed run (config or crash) is an error.
  */
 export class EslintAdapter extends ToolAdapter {
   readonly name = "eslint";

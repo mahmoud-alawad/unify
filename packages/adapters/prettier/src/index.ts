@@ -10,7 +10,7 @@ import {
   type FormatterRange,
   type FormatOptions,
   type FormatResult,
-} from "@ucf/core";
+} from "@unify/core";
 
 type PrettierApi = {
   format(source: string, options: Record<string, unknown>): Promise<string>;
@@ -236,7 +236,7 @@ export class PrettierAdapter implements FormatterAdapter {
     cwd: string,
     file?: string
   ): Promise<unknown> {
-    // Prettier resolves string plugins from process.cwd(), which is wrong when UCF runs
+    // Prettier resolves string plugins from process.cwd(), which is wrong when Unify runs
     // inside an editor host. Resolve from the file's project instead.
     const bases = [...(file ? [dirname(resolve(cwd, file))] : []), cwd];
     const entry =

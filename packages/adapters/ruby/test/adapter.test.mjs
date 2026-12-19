@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { RubyAdapter } from "../dist/index.js";
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-rufo-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-rufo-"));
   const mock = join(cwd, "mock.cjs");
   await writeFile(
     mock,

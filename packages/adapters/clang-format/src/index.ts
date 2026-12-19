@@ -5,7 +5,7 @@ import {
   type FormatterAdapter,
   type FormatOptions,
   type FormatResult,
-} from "@ucf/core";
+} from "@unify/core";
 
 export class ClangFormatAdapter implements FormatterAdapter {
   readonly name = "clang-format";

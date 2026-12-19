@@ -1,7 +1,7 @@
 {
-  "name": "@ucf/bundled",
+  "name": "@unify/bundled",
   "version": "0.1.0",
-  "description": "Bundled formatter adapter set shared by the UCF CLI and editor integrations.",
+  "description": "Bundled formatter adapter set shared by the Unify CLI and editor integrations.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,17 +22,17 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ucf/core": "workspace:*",
-    "@ucf/adapter-prettier": "workspace:*",
-    "@ucf/adapter-php-tools": "workspace:*",
-    "@ucf/adapter-rustfmt": "workspace:*",
-    "@ucf/adapter-gofmt": "workspace:*",
-    "@ucf/adapter-ruff": "workspace:*",
-    "@ucf/adapter-clang-format": "workspace:*",
-    "@ucf/adapter-java": "workspace:*",
-    "@ucf/adapter-ruby": "workspace:*",
-    "@ucf/adapter-sql": "workspace:*",
-    "@ucf/adapter-kotlin": "workspace:*",
-    "@ucf/adapter-extra-tools": "workspace:*"
+    "@unify/core": "workspace:*",
+    "@unify/adapter-prettier": "workspace:*",
+    "@unify/adapter-php-tools": "workspace:*",
+    "@unify/adapter-rustfmt": "workspace:*",
+    "@unify/adapter-gofmt": "workspace:*",
+    "@unify/adapter-ruff": "workspace:*",
+    "@unify/adapter-clang-format": "workspace:*",
+    "@unify/adapter-java": "workspace:*",
+    "@unify/adapter-ruby": "workspace:*",
+    "@unify/adapter-sql": "workspace:*",
+    "@unify/adapter-kotlin": "workspace:*",
+    "@unify/adapter-extra-tools": "workspace:*"
   }
 }

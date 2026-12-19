@@ -1,5 +1,5 @@
 {
-  "name": "universal-code-formatter",
+  "name": "unify",
   "version": "0.1.0",
   "private": true,
   "description": "A universal formatting orchestrator for multi-language projects.",
@@ -18,10 +18,10 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
-    "@ucf/prettier-config": "workspace:*",
+    "@unify/prettier-config": "workspace:*",
     "prettier": "^3.10.2",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
   },
-  "prettier": "@ucf/prettier-config"
+  "prettier": "@unify/prettier-config"
 }

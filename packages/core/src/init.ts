@@ -2,11 +2,11 @@ import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { detectLanguage } from "./resolver.js";
 import { scanFiles } from "./scanner.js";
-import type { UcfConfig } from "./types.js";
+import type { UnifyConfig } from "./types.js";
 
 const DEFAULT_IGNORE = ["node_modules/**", "vendor/**", "dist/**", "build/**"];
 
-/** Default formatter per language; the starter config for `ucf init`. */
+/** Default formatter per language; the starter config for `unify init`. */
 export const DEFAULT_FORMATTERS: Readonly<Record<string, string>> = {
   html: "prettier",
   css: "prettier",
@@ -133,7 +133,7 @@ const FRAMEWORKS: readonly Framework[] = [
 ];
 
 export interface DetectedConfig {
-  config: UcfConfig;
+  config: UnifyConfig;
   languages: string[];
   frameworks: string[];
   /** Follow-up actions, e.g. a Prettier plugin the project still needs. */
@@ -141,7 +141,7 @@ export interface DetectedConfig {
 }
 
 /**
- * Build a `.ucfrc.json` from what the project contains: only languages that
+ * Build a `.unifyrc.json` from what the project contains: only languages that
  * have files get a rule, and frameworks adjust formatter choice and ignores.
  */
 export async function detectConfig(cwd: string): Promise<DetectedConfig> {
@@ -204,7 +204,7 @@ export async function detectConfig(cwd: string): Promise<DetectedConfig> {
 }
 
 /** The full starter config (every supported language), used without autodetection. */
-export function starterConfig(): UcfConfig {
+export function starterConfig(): UnifyConfig {
   return {
     languages: Object.fromEntries(
       Object.entries(DEFAULT_FORMATTERS).map(([language, formatter]) => [

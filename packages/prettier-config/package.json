@@ -1,7 +1,7 @@
 {
-  "name": "@ucf/prettier-config",
+  "name": "@unify/prettier-config",
   "version": "0.1.0",
-  "description": "Shared Prettier configuration for the UCF repository.",
+  "description": "Shared Prettier configuration for the Unify repository.",
   "license": "MIT",
   "type": "module",
   "main": "./index.json",

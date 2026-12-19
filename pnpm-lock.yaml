@@ -11,7 +11,7 @@ importers:
       '@types/node':
         specifier: ^22.13.4
         version: 22.20.7
-      '@ucf/prettier-config':
+      '@unify/prettier-config':
         specifier: workspace:*
         version: link:packages/prettier-config
       prettier:
@@ -26,43 +26,43 @@ importers:
 
   packages/adapters/clang-format:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/adapters/extra-tools:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/adapters/gofmt:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/adapters/java:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/adapters/kotlin:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/adapters/php-tools:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/adapters/prettier:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
       prettier:
@@ -71,73 +71,73 @@ importers:
 
   packages/adapters/ruby:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/adapters/ruff:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/adapters/rustfmt:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/adapters/sql:
     dependencies:
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/bundled:
     dependencies:
-      '@ucf/adapter-clang-format':
+      '@unify/adapter-clang-format':
         specifier: workspace:*
         version: link:../adapters/clang-format
-      '@ucf/adapter-extra-tools':
+      '@unify/adapter-extra-tools':
         specifier: workspace:*
         version: link:../adapters/extra-tools
-      '@ucf/adapter-gofmt':
+      '@unify/adapter-gofmt':
         specifier: workspace:*
         version: link:../adapters/gofmt
-      '@ucf/adapter-java':
+      '@unify/adapter-java':
         specifier: workspace:*
         version: link:../adapters/java
-      '@ucf/adapter-kotlin':
+      '@unify/adapter-kotlin':
         specifier: workspace:*
         version: link:../adapters/kotlin
-      '@ucf/adapter-php-tools':
+      '@unify/adapter-php-tools':
         specifier: workspace:*
         version: link:../adapters/php-tools
-      '@ucf/adapter-prettier':
+      '@unify/adapter-prettier':
         specifier: workspace:*
         version: link:../adapters/prettier
-      '@ucf/adapter-ruby':
+      '@unify/adapter-ruby':
         specifier: workspace:*
         version: link:../adapters/ruby
-      '@ucf/adapter-ruff':
+      '@unify/adapter-ruff':
         specifier: workspace:*
         version: link:../adapters/ruff
-      '@ucf/adapter-rustfmt':
+      '@unify/adapter-rustfmt':
         specifier: workspace:*
         version: link:../adapters/rustfmt
-      '@ucf/adapter-sql':
+      '@unify/adapter-sql':
         specifier: workspace:*
         version: link:../adapters/sql
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../core
 
   packages/cli:
     dependencies:
-      '@ucf/bundled':
+      '@unify/bundled':
         specifier: workspace:*
         version: link:../bundled
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../core
 
@@ -153,10 +153,10 @@ importers:
       '@types/vscode':
         specifier: ^1.94.0
         version: 1.146.0
-      '@ucf/bundled':
+      '@unify/bundled':
         specifier: workspace:*
         version: link:../bundled
-      '@ucf/core':
+      '@unify/core':
         specifier: workspace:*
         version: link:../core
       '@vscode/vsce':
@@ -840,7 +840,7 @@ packages:
     engines: {node: '>=18'}
 
   default-browser@5.5.1:
-    resolution: {integrity: sha512-m1pAzaJgZ/gssEqlOhJkPJp8Xly7QyW6xcrkUa2KKcDeDSEMP7X8xipU3snUcfisTQx0w1AGae+9UtJSfVnXGw==}
+    resolution: {integrity: sha512-m1pAzaJgZ/gssEqlOhJkPJp8Xly7QyW6xcrkUa2KKcDeDSEMP7X8xipU3snUnifyisTQx0w1AGae+9UtJSfVnXGw==}
     engines: {node: '>=18'}
 
   define-lazy-prop@3.0.0:

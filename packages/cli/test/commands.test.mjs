@@ -33,7 +33,7 @@ test("CLI documents concurrency and progress options", () => {
 });
 
 test("CLI rejects invalid concurrency values", async (t) => {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-cli-concurrency-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-cli-concurrency-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const result = spawnSync(
     process.execPath,
@@ -50,7 +50,7 @@ test("CLI rejects invalid concurrency values", async (t) => {
 
 test("init --autodetect configures only detected languages and frameworks", async (t) => {
   const { writeFile } = await import("node:fs/promises");
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-cli-init-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-cli-init-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   await writeFile(join(cwd, "artisan"), "");
   await writeFile(join(cwd, "a.php"), "<?php\n");
@@ -62,7 +62,7 @@ test("init --autodetect configures only detected languages and frameworks", asyn
   });
   assert.equal(result.status, 0, result.stderr);
   const { readFile } = await import("node:fs/promises");
-  const config = JSON.parse(await readFile(join(cwd, ".ucfrc.json"), "utf8"));
+  const config = JSON.parse(await readFile(join(cwd, ".unifyrc.json"), "utf8"));
   assert.deepEqual(config.languages, {
     go: { formatter: "gofmt" },
     php: { formatter: "pint" },
@@ -72,7 +72,7 @@ test("init --autodetect configures only detected languages and frameworks", asyn
 
 test("init --autodetect covers vue/tsx/astro and hints at missing plugins", async (t) => {
   const { writeFile, readFile } = await import("node:fs/promises");
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-cli-init-web-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-cli-init-web-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   for (const name of ["a.vue", "b.tsx", "c.jsx", "d.astro"])
     await writeFile(join(cwd, name), "");
@@ -82,7 +82,7 @@ test("init --autodetect covers vue/tsx/astro and hints at missing plugins", asyn
     timeout: 30_000,
   });
   assert.equal(result.status, 0, result.stderr);
-  const config = JSON.parse(await readFile(join(cwd, ".ucfrc.json"), "utf8"));
+  const config = JSON.parse(await readFile(join(cwd, ".unifyrc.json"), "utf8"));
   assert.deepEqual(Object.keys(config.languages), [
     "astro",
     "javascript",

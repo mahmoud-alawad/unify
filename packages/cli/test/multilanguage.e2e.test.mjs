@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 const cli = resolve("dist/index.js");
 
 test("CLI scans a multi-language workspace with ignored paths and spaces", async (t) => {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf cli multi language "));
+  const cwd = await mkdtemp(join(tmpdir(), "unify cli multi language "));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const files = [
     ["src/Main.java", "class Main {}"],
@@ -24,7 +24,7 @@ test("CLI scans a multi-language workspace with ignored paths and spaces", async
   await mkdir(join(cwd, "generated"), { recursive: true });
   await writeFile(join(cwd, "generated", "skip.sql"), "select 2", "utf8");
   await writeFile(
-    join(cwd, ".ucfrc.json"),
+    join(cwd, ".unifyrc.json"),
     JSON.stringify({
       languages: {
         java: { formatter: "google-java-format" },

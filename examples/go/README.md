@@ -13,4 +13,4 @@ node packages/cli/dist/index.js format examples/go
 node packages/cli/dist/index.js check examples/go
 ```
 
-`main.go` is intentionally unformatted so the first `check --diff` demonstrates the changes UCF delegates to `gofmt`.
+`main.go` is intentionally unformatted so the first `check --diff` demonstrates the changes Unify delegates to `gofmt`.

@@ -78,7 +78,7 @@ export async function runFormatters(
             success: false,
             errors: [
               {
-                message: `Formatter "${adapter.name}" is not available. Install it using the tool's official instructions; UCF never installs formatters automatically.`,
+                message: `Formatter "${adapter.name}" is not available. Install it using the tool's official instructions; Unify never installs formatters automatically.`,
               },
             ],
           };
@@ -130,7 +130,7 @@ export async function runFormatters(
   );
   if (options.signal?.aborted && completed < total) {
     aggregate.success = false;
-    aggregate.errors.push({ message: "UCF execution was cancelled." });
+    aggregate.errors.push({ message: "Unify execution was cancelled." });
     for (let index = 0; index < tasks.length; index++) {
       if (!aggregate.adapterResults[index]) {
         const [adapter] = tasks[index];

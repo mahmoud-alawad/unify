@@ -16,7 +16,7 @@ import { PhpCsFixerAdapter } from "../dist/index.js";
 const testPosix = process.platform === "win32" ? test.skip : test;
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-php-cs-fixer-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-php-cs-fixer-"));
   const bin = join(cwd, "vendor", "bin");
   await mkdir(bin, { recursive: true });
   const log = join(cwd, "calls.jsonl");
@@ -24,7 +24,7 @@ async function fixture(t) {
   const script = `#!/usr/bin/env node
 const fs = require("node:fs");
 const args = process.argv.slice(2);
-fs.appendFileSync(process.env.UCF_TEST_LOG, JSON.stringify(args) + "\\n");
+fs.appendFileSync(process.env.UNIFY_TEST_LOG, JSON.stringify(args) + "\\n");
 const file = args[args.length - 1] || "";
 if (file.endsWith("dirty.php") && args.includes("--dry-run")) process.exit(8);
 if (file.endsWith("broken.php")) { process.stderr.write("invalid PHP"); process.exit(2); }
@@ -32,11 +32,11 @@ process.exit(0);
 `;
   await writeFile(executable, script, "utf8");
   await chmod(executable, 0o755);
-  const original = process.env.UCF_TEST_LOG;
-  process.env.UCF_TEST_LOG = log;
+  const original = process.env.UNIFY_TEST_LOG;
+  process.env.UNIFY_TEST_LOG = log;
   t.after(async () => {
-    if (original === undefined) delete process.env.UCF_TEST_LOG;
-    else process.env.UCF_TEST_LOG = original;
+    if (original === undefined) delete process.env.UNIFY_TEST_LOG;
+    else process.env.UNIFY_TEST_LOG = original;
     await rm(cwd, { recursive: true, force: true });
   });
   return { cwd, log, executable, adapter: new PhpCsFixerAdapter() };

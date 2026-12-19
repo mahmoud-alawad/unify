@@ -16,7 +16,7 @@ import { RuffAdapter } from "../dist/index.js";
 const testPosix = process.platform === "win32" ? test.skip : test;
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-ruff-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-ruff-"));
   const bin = join(cwd, "bin");
   await mkdir(bin, { recursive: true });
   const log = join(cwd, "calls.jsonl");
@@ -24,7 +24,7 @@ async function fixture(t) {
   const script = `#!/usr/bin/env node
 const fs = require("node:fs");
 const args = process.argv.slice(2);
-fs.appendFileSync(process.env.UCF_RUFF_TEST_LOG, JSON.stringify(args) + "\\n");
+fs.appendFileSync(process.env.UNIFY_RUFF_TEST_LOG, JSON.stringify(args) + "\\n");
 if (args.length === 1 && args[0] === "--version") { process.stdout.write("ruff 0.9.0"); process.exit(0); }
 const file = args[args.length - 1] || "";
 if (args.includes("--check") && file.endsWith("dirty.py")) { process.stdout.write("Would reformat: " + file + "\\n"); process.exit(1); }
@@ -34,13 +34,13 @@ process.exit(0);
   await writeFile(executable, script, "utf8");
   await chmod(executable, 0o755);
   const oldPath = process.env.PATH;
-  const oldLog = process.env.UCF_RUFF_TEST_LOG;
+  const oldLog = process.env.UNIFY_RUFF_TEST_LOG;
   process.env.PATH = bin + delimiter + oldPath;
-  process.env.UCF_RUFF_TEST_LOG = log;
+  process.env.UNIFY_RUFF_TEST_LOG = log;
   t.after(async () => {
     process.env.PATH = oldPath;
-    if (oldLog === undefined) delete process.env.UCF_RUFF_TEST_LOG;
-    else process.env.UCF_RUFF_TEST_LOG = oldLog;
+    if (oldLog === undefined) delete process.env.UNIFY_RUFF_TEST_LOG;
+    else process.env.UNIFY_RUFF_TEST_LOG = oldLog;
     await rm(cwd, { recursive: true, force: true });
   });
   return { cwd, log, executable, adapter: new RuffAdapter() };

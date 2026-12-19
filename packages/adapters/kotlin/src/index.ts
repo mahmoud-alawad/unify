@@ -8,7 +8,7 @@ import {
   type FormatterRange,
   type FormatOptions,
   type FormatResult,
-} from "@ucf/core";
+} from "@unify/core";
 
 export class KotlinAdapter implements FormatterAdapter {
   readonly name = "ktfmt";
@@ -171,7 +171,7 @@ export class KotlinAdapter implements FormatterAdapter {
       try {
         const original = checkOnly ? await readFile(file, "utf8") : null;
         if (checkOnly) {
-          tempDir = await mkdtemp(join(dirname(file), ".ucf-ktfmt-"));
+          tempDir = await mkdtemp(join(dirname(file), ".unify-ktfmt-"));
           target = join(tempDir, basename(file));
           await copyFile(file, target);
         }

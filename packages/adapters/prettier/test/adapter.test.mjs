@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { PrettierAdapter } from "../dist/index.js";
 
 async function fixture(t, implementation = {}) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-prettier-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-prettier-"));
   const prettierDir = join(cwd, "node_modules", "prettier");
   await mkdir(prettierDir, { recursive: true });
   await writeFile(join(cwd, "package.json"), JSON.stringify({ private: true }));
@@ -66,7 +66,7 @@ test("check reports files that Prettier would change without writing them", asyn
 });
 
 test("returns a useful diagnostic when project-local Prettier is missing", async (t) => {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-prettier-missing-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-prettier-missing-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const adapter = new PrettierAdapter();
   assert.equal(await adapter.isAvailable(cwd), false);
@@ -97,7 +97,7 @@ test("formats a source range through Prettier's range options", async (t) => {
 
 test("falls back to a shared Prettier only when the project has none", async (t) => {
   const shared = await fixture(t);
-  const empty = await mkdtemp(join(tmpdir(), "ucf-prettier-empty-"));
+  const empty = await mkdtemp(join(tmpdir(), "unify-prettier-empty-"));
   t.after(() => rm(empty, { recursive: true, force: true }));
   await writeFile(
     join(empty, "package.json"),
@@ -109,8 +109,8 @@ test("falls back to a shared Prettier only when the project has none", async (t)
 });
 
 test("falls back to a globally installed Prettier when the project has none", async (t) => {
-  const project = await mkdtemp(join(tmpdir(), "ucf-prettier-noproj-"));
-  const globalParent = await mkdtemp(join(tmpdir(), "ucf-prettier-global-"));
+  const project = await mkdtemp(join(tmpdir(), "unify-prettier-noproj-"));
+  const globalParent = await mkdtemp(join(tmpdir(), "unify-prettier-global-"));
   const globalRoot = join(globalParent, "node_modules");
   t.after(() => rm(project, { recursive: true, force: true }));
   t.after(() => rm(globalParent, { recursive: true, force: true }));
