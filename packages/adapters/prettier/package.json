@@ -1,7 +1,7 @@
 {
-  "name": "@ucf/adapter-prettier",
+  "name": "@unify/adapter-prettier",
   "version": "0.1.0",
-  "description": "Prettier adapter for Universal Code Formatter.",
+  "description": "Prettier adapter for Unify.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,7 +22,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ucf/core": "workspace:*"
+    "@unify/core": "workspace:*"
   },
   "peerDependencies": {
     "prettier": ">=2.8"

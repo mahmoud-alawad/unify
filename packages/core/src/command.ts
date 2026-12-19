@@ -83,7 +83,7 @@ export class CommandAdapter implements FormatterAdapter {
       }
       const original = resolve(options.cwd, file);
       const scratch = checkOnly
-        ? await mkdtemp(join(tmpdir(), "ucf-command-"))
+        ? await mkdtemp(join(tmpdir(), "unify-command-"))
         : undefined;
       try {
         const target = scratch ? join(scratch, basename(original)) : original;

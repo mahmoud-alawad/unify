@@ -1,7 +1,7 @@
 {
-  "name": "@ucf/core",
+  "name": "@unify/core",
   "version": "0.1.0",
-  "description": "Language-agnostic core engine for Universal Code Formatter.",
+  "description": "Language-agnostic core engine for Unify.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

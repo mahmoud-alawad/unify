@@ -1,16 +1,16 @@
 # Developing a formatter adapter
 
-Keep adapters thin: they translate UCF's common contract into the native CLI or API of an existing formatter.
+Keep adapters thin: they translate Unify's common contract into the native CLI or API of an existing formatter.
 
 ## 1. Create a workspace package
 
-Create `packages/adapters/<id>` with a package manifest, TypeScript config, `src/index.ts`, and Node test files. Depend on `@ucf/core` through `workspace:*`.
+Create `packages/adapters/<id>` with a package manifest, TypeScript config, `src/index.ts`, and Node test files. Depend on `@unify/core` through `workspace:*`.
 
 ## 2. Implement the contract
 
 Implement `FormatterAdapter`:
 
-- `name`: stable identifier used in `.ucfrc.json`.
+- `name`: stable identifier used in `.unifyrc.json`.
 - `languages` and `extensions`: supported language IDs and suffixes. Use empty arrays only when discovery is genuinely dynamic.
 - `isAvailable(cwd)`: detect the project-local executable or command.
 - `getVersion(cwd)`: return a useful version string when the formatter exposes one.
@@ -44,7 +44,7 @@ For portable process mocks, allow the executable and prefix arguments to be inje
 ## 5. Register and document
 
 - Add the adapter dependency and registration in `packages/cli`.
-- Add its language mapping to `ucf init`.
+- Add its language mapping to `unify init`.
 - Add or verify language detection in Core's resolver.
 - Add installation, supported file, configuration, and limitation notes to `docs/adapters.md`.
 - Add a CLI end-to-end fixture when the adapter can be selected without requiring the real formatter binary.

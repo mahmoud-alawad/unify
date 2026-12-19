@@ -6,7 +6,7 @@ import {
   type FormatterAdapter,
   type FormatOptions,
   type FormatResult,
-} from "@ucf/core";
+} from "@unify/core";
 
 /** `$CARGO_HOME/bin/rustfmt` when CARGO_HOME is set (e.g. a project-local toolchain), otherwise `rustfmt` from PATH. */
 function rustfmtExecutable(): string {

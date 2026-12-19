@@ -50,9 +50,9 @@ function adapter(
 }
 
 async function project(t, config, files = { "a.js": "" }) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-fix-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-fix-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
-  await writeFile(join(cwd, ".ucfrc.json"), JSON.stringify(config));
+  await writeFile(join(cwd, ".unifyrc.json"), JSON.stringify(config));
   for (const [name, content] of Object.entries(files))
     await writeFile(join(cwd, name), content);
   return cwd;

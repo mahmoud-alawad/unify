@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { JavaAdapter } from "../dist/index.js";
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-java-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-java-"));
   const mock = join(cwd, "mock.cjs");
   await writeFile(
     mock,

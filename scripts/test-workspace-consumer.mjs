@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const fixture = join(root, "packages", "ucf-pnpm-consumer-fixture");
+const fixture = join(root, "packages", "unify-pnpm-consumer-fixture");
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -30,11 +30,11 @@ try {
   await writeFile(
     join(fixture, "package.json"),
     JSON.stringify({
-      name: "ucf-p2-consumer-fixture",
+      name: "unify-p2-consumer-fixture",
       private: true,
       version: "1.0.0",
       packageManager: "pnpm@9.15.0",
-      devDependencies: { "@ucf/cli": "workspace:*" },
+      devDependencies: { "@unify/cli": "workspace:*" },
     }, null, 2) + "\n"
   );
   await writeFile(
@@ -47,19 +47,19 @@ try {
     "install",
     "--no-frozen-lockfile",
     "--filter",
-    "./packages/ucf-pnpm-consumer-fixture...",
+    "./packages/unify-pnpm-consumer-fixture...",
   ]);
-  const version = run("pnpm", ["exec", "ucf", "--version"], { cwd: fixture });
+  const version = run("pnpm", ["exec", "unify", "--version"], { cwd: fixture });
   assert.equal(version, "0.1.0");
 
-  run("pnpm", ["exec", "ucf", "init"], { cwd: fixture });
-  const config = JSON.parse(await readFile(join(fixture, ".ucfrc.json"), "utf8"));
-  assert.ok(config && typeof config === "object", "ucf init must create valid JSON config");
+  run("pnpm", ["exec", "unify", "init"], { cwd: fixture });
+  const config = JSON.parse(await readFile(join(fixture, ".unifyrc.json"), "utf8"));
+  assert.ok(config && typeof config === "object", "unify init must create valid JSON config");
 
-  const scan = run("pnpm", ["exec", "ucf", "scan", "."], { cwd: fixture });
+  const scan = run("pnpm", ["exec", "unify", "scan", "."], { cwd: fixture });
   assert.match(scan, /sample\.js/, "scan must discover the consumer source file");
-  run("pnpm", ["exec", "ucf", "format", "."], { cwd: fixture });
-  run("pnpm", ["exec", "ucf", "check", "."], { cwd: fixture });
+  run("pnpm", ["exec", "unify", "format", "."], { cwd: fixture });
+  run("pnpm", ["exec", "unify", "check", "."], { cwd: fixture });
   console.log("pnpm workspace consumer smoke test passed.");
 } finally {
   await rm(fixture, { recursive: true, force: true });

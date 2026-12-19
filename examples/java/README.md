@@ -10,5 +10,5 @@ source .tools/env.sh          # sets JAVA_HOME, PATH and GOOGLE_JAVA_FORMAT_JAR 
 node packages/cli/dist/index.js check examples/java --diff
 ```
 
-In VS Code, `ucf.environment` in the repository's `.vscode/settings.json` provides the same variables.
+In VS Code, `unify.environment` in the repository's `.vscode/settings.json` provides the same variables.
 `src/main/java/demo/Main.java` is intentionally unformatted.

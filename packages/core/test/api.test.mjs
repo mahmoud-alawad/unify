@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { createUcf } from "../dist/index.js";
+import { createUnify } from "../dist/index.js";
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-api-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-api-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const file = join(cwd, "main.ts");
   await writeFile(file, "const answer=42;\n", "utf8");
   await writeFile(
-    join(cwd, ".ucfrc.json"),
+    join(cwd, ".unifyrc.json"),
     JSON.stringify({
       languages: { typescript: { formatter: "test-formatter" } },
     }),
@@ -36,25 +36,25 @@ async function fixture(t) {
       errors: [],
     }),
   };
-  return { cwd, file, ucf: createUcf({ cwd, adapters: [adapter] }) };
+  return { cwd, file, unify: createUnify({ cwd, adapters: [adapter] }) };
 }
 
 test("high-level API scans and resolves files using the project config", async (t) => {
   const f = await fixture(t);
-  const result = await f.ucf.scan();
+  const result = await f.unify.scan();
   assert.deepEqual(result.files, [
     { file: f.file, formatter: "test-formatter" },
   ]);
   assert.deepEqual(result.issues, []);
-  assert.equal(result.config.path, join(f.cwd, ".ucfrc.json"));
+  assert.equal(result.config.path, join(f.cwd, ".unifyrc.json"));
 });
 
 test("high-level API supports format, check, and single-file targets", async (t) => {
   const f = await fixture(t);
-  const formatted = await f.ucf.format();
+  const formatted = await f.unify.format();
   assert.equal(formatted.success, true);
   assert.deepEqual(formatted.formattedFiles, [f.file]);
-  const checked = await f.ucf.check(f.file);
+  const checked = await f.unify.check(f.file);
   assert.equal(checked.success, true);
   assert.deepEqual(checked.unchangedFiles, [f.file]);
 });
@@ -62,18 +62,18 @@ test("high-level API supports format, check, and single-file targets", async (t)
 test("high-level API surfaces unknown formatter configuration as an issue", async (t) => {
   const f = await fixture(t);
   await writeFile(
-    join(f.cwd, ".ucfrc.json"),
+    join(f.cwd, ".unifyrc.json"),
     JSON.stringify({
       languages: { typescript: { formatter: "not-installed" } },
     }),
     "utf8"
   );
-  const result = await f.ucf.scan();
+  const result = await f.unify.scan();
   assert.equal(result.issues[0].code, "UNKNOWN_FORMATTER");
 });
 
 test("API resolves a multi-language workspace, ignores configured paths, and handles spaces and empty files", async (t) => {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf api multi language "));
+  const cwd = await mkdtemp(join(tmpdir(), "unify api multi language "));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const files = [
     join(cwd, "src", "empty file.ts"),
@@ -88,7 +88,7 @@ test("API resolves a multi-language workspace, ignores configured paths, and han
   await mkdir(join(cwd, "generated"), { recursive: true });
   await writeFile(ignored, "select 1", "utf8");
   await writeFile(
-    join(cwd, ".ucfrc.json"),
+    join(cwd, ".unifyrc.json"),
     JSON.stringify({
       languages: {
         typescript: { formatter: "test-ts" },
@@ -118,7 +118,7 @@ test("API resolves a multi-language workspace, ignores configured paths, and han
       errors: [],
     }),
   });
-  const ucf = createUcf({
+  const unify = createUnify({
     cwd,
     adapters: [
       makeAdapter("test-ts", ".ts"),
@@ -126,7 +126,7 @@ test("API resolves a multi-language workspace, ignores configured paths, and han
       makeAdapter("test-sql", ".sql"),
     ],
   });
-  const result = await ucf.scan();
+  const result = await unify.scan();
   assert.equal(result.files.length, 3);
   assert.deepEqual(result.files.map((item) => item.formatter).sort(), [
     "test-python",
@@ -138,21 +138,21 @@ test("API resolves a multi-language workspace, ignores configured paths, and han
 });
 
 test("single-file API calls use the nearest config while keeping the workspace execution root", async (t) => {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-api-nested-config-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-api-nested-config-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const nested = join(cwd, "packages", "app");
   await mkdir(join(nested, "src"), { recursive: true });
   const file = join(nested, "src", "app.ts");
   await writeFile(file, "const x=1;", "utf8");
   await writeFile(
-    join(cwd, ".ucfrc.json"),
+    join(cwd, ".unifyrc.json"),
     JSON.stringify({
       languages: { typescript: { formatter: "root-formatter" } },
     }),
     "utf8"
   );
   await writeFile(
-    join(nested, ".ucfrc.json"),
+    join(nested, ".unifyrc.json"),
     JSON.stringify({
       languages: { typescript: { formatter: "nested-formatter" } },
     }),
@@ -177,15 +177,15 @@ test("single-file API calls use the nearest config while keeping the workspace e
       errors: [],
     }),
   });
-  const ucf = createUcf({
+  const unify = createUnify({
     cwd,
     adapters: [makeAdapter("root-formatter"), makeAdapter("nested-formatter")],
   });
-  const result = await ucf.scan(file);
+  const result = await unify.scan(file);
   assert.equal(result.cwd, dirname(file));
-  assert.equal(result.config.path, join(nested, ".ucfrc.json"));
+  assert.equal(result.config.path, join(nested, ".unifyrc.json"));
   assert.deepEqual(result.files, [{ file, formatter: "nested-formatter" }]);
-  const formatted = await ucf.format(file);
+  const formatted = await unify.format(file);
   assert.equal(formatted.success, true);
   assert.deepEqual(formatted.formattedFiles, [file]);
 });

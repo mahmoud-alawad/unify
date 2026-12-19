@@ -7,7 +7,7 @@ import {
   type FormatterRange,
   type FormatOptions,
   type FormatResult,
-} from "@ucf/core";
+} from "@unify/core";
 
 export class JavaAdapter implements FormatterAdapter {
   readonly name = "google-java-format";

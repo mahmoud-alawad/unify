@@ -16,7 +16,7 @@ import { RustfmtAdapter } from "../dist/index.js";
 const testPosix = process.platform === "win32" ? test.skip : test;
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-rustfmt-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-rustfmt-"));
   const bin = join(cwd, "bin");
   await mkdir(bin, { recursive: true });
   const log = join(cwd, "calls.jsonl");
@@ -24,7 +24,7 @@ async function fixture(t) {
   const script = `#!${process.execPath}
 const fs = require("node:fs");
 const args = process.argv.slice(2);
-fs.appendFileSync(process.env.UCF_RUSTFMT_TEST_LOG, JSON.stringify(args) + "\\n");
+fs.appendFileSync(process.env.UNIFY_RUSTFMT_TEST_LOG, JSON.stringify(args) + "\\n");
 const file = args[args.length - 1] || "";
 if (args.length === 1 && args[0] === "--version") { process.stdout.write("rustfmt 1.8.0"); process.exit(0); }
 if (file.endsWith("dirty.rs") && args.includes("--check")) process.exit(1);
@@ -35,17 +35,17 @@ process.exit(0);
   await chmod(executable, 0o755);
   const oldPath = process.env.PATH;
   const oldCargoHome = process.env.CARGO_HOME;
-  const oldLog = process.env.UCF_RUSTFMT_TEST_LOG;
+  const oldLog = process.env.UNIFY_RUSTFMT_TEST_LOG;
   delete process.env.CARGO_HOME;
   process.env.PATH = bin;
-  process.env.UCF_RUSTFMT_TEST_LOG = log;
+  process.env.UNIFY_RUSTFMT_TEST_LOG = log;
   t.after(async () => {
     if (oldPath === undefined) delete process.env.PATH;
     else process.env.PATH = oldPath;
     if (oldCargoHome === undefined) delete process.env.CARGO_HOME;
     else process.env.CARGO_HOME = oldCargoHome;
-    if (oldLog === undefined) delete process.env.UCF_RUSTFMT_TEST_LOG;
-    else process.env.UCF_RUSTFMT_TEST_LOG = oldLog;
+    if (oldLog === undefined) delete process.env.UNIFY_RUSTFMT_TEST_LOG;
+    else process.env.UNIFY_RUSTFMT_TEST_LOG = oldLog;
     await rm(cwd, { recursive: true, force: true });
   });
   return { cwd, log, executable, adapter: new RustfmtAdapter() };

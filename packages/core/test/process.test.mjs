@@ -8,7 +8,7 @@ import { runProcess } from "../dist/index.js";
 const testPosix = process.platform === "win32" ? test.skip : test;
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-process-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-process-"));
   const bin = join(cwd, "bin");
   await mkdir(bin, { recursive: true });
   const executable = join(bin, "fake-formatter");

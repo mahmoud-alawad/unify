@@ -30,7 +30,7 @@ export interface FormatterRange {
 }
 
 export interface FormatterAdapter {
-  /** Stable adapter identifier used in .ucfrc.json. */
+  /** Stable adapter identifier used in .unifyrc.json. */
   readonly name: string;
   /** Language identifiers handled by this adapter. An empty array means dynamic language detection. */
   readonly languages: readonly string[];
@@ -58,14 +58,14 @@ export interface FormatterAdapter {
   supportsFile?(file: string, cwd: string): Promise<boolean>;
   /**
    * When false, the adapter is never picked automatically for a file; it only runs when
-   * `.ucfrc.json` names it. Use for tools that overlap with another adapter or that a project may not have.
+   * `.unifyrc.json` names it. Use for tools that overlap with another adapter or that a project may not have.
    */
   readonly implicit?: boolean;
   /** Optional: true when the tool's own ignore file (e.g. .prettierignore) excludes the file. Such files are skipped silently. */
   isIgnored?(file: string, cwd: string): Promise<boolean>;
 }
 
-export interface UcfConfig {
+export interface UnifyConfig {
   languages?: Record<
     string,
     {

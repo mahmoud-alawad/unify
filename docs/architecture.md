@@ -1,17 +1,17 @@
-# UCF architecture
+# Unify architecture
 
-UCF is an orchestration layer. It delegates formatting to existing tools and does not implement language-specific formatting rules.
+Unify is an orchestration layer. It delegates formatting to existing tools and does not implement language-specific formatting rules.
 
 ## Packages
 
-- `@ucf/core`: configuration loading, scanning, ignore matching, language detection, adapter resolution, process execution, diff generation, bounded runner, and the public `createUcf()` API.
-- `@ucf/cli`: command-line interface. It registers the bundled adapters and delegates discovery and execution to Core.
-- `@ucf/adapter-*`: thin integrations around external formatter CLIs or libraries.
+- `@unify/core`: configuration loading, scanning, ignore matching, language detection, adapter resolution, process execution, diff generation, bounded runner, and the public `createUnify()` API.
+- `@unify/cli`: command-line interface. It registers the bundled adapters and delegates discovery and execution to Core.
+- `@unify/adapter-*`: thin integrations around external formatter CLIs or libraries.
 - `vscode`: editor integration. It uses the Core API and the same adapter packages; it does not duplicate language detection or formatter selection.
 
 ## Formatting flow
 
-1. Resolve the target and load the nearest `.ucfrc.json`.
+1. Resolve the target and load the nearest `.unifyrc.json`.
 2. Scan candidate files while applying default and project ignore patterns.
 3. Detect each file's language.
 4. Apply an explicit `languages.<language>.formatter` mapping when configured. Otherwise ask adapters whether they support the file.

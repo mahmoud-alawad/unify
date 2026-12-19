@@ -14,7 +14,7 @@ const testPosix = process.platform === "win32" ? test.skip : test;
 
 /** Install fake executables on PATH; each script body sees `args`, `file`. */
 async function fixture(t, bins) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-extra-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-extra-"));
   const bin = join(cwd, "bin");
   await mkdir(bin, { recursive: true });
   for (const [name, body] of Object.entries(bins)) {

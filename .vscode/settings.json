@@ -35,10 +35,10 @@
   "[php]": {
     "editor.defaultFormatter": "ucf.vscode"
   },
-  "[ucf-config]": {
+  "[unify-config]": {
     "editor.defaultFormatter": "ucf.vscode"
   },
-  "ucf.environment": {
+  "unify.environment": {
     "JAVA_HOME": "${workspaceFolder}/.tools/jdk",
     "KTFMT_JAR": "${workspaceFolder}/.tools/ktfmt-0.64-with-dependencies.jar",
     "GOOGLE_JAVA_FORMAT_JAR": "${workspaceFolder}/.tools/google-java-format-2.0.0-all-deps.jar",

@@ -1,6 +1,6 @@
 # Bundled adapters
 
-UCF delegates formatting to the tools below. Install each formatter in the environment or project where UCF runs; UCF does not silently download formatter binaries.
+Unify delegates formatting to the tools below. Install each formatter in the environment or project where Unify runs; Unify does not silently download formatter binaries.
 
 | Adapter              | Languages                 | Files                                                    | Formatter installation                                                                                                                | Check behavior                                                                                |
 | -------------------- | ------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -19,7 +19,7 @@ UCF delegates formatting to the tools below. Install each formatter in the envir
 
 ## Opt-in tools
 
-These adapters never run automatically; name them in `.ucfrc.json`. `ucf init --autodetect` does so when it finds `biome.json` or `@biomejs/biome`, `eslint` in `package.json`, or `.sh` / `.toml` files.
+These adapters never run automatically; name them in `.unifyrc.json`. `unify init --autodetect` does so when it finds `biome.json` or `@biomejs/biome`, `eslint` in `package.json`, or `.sh` / `.toml` files.
 
 | Adapter  | Languages                         | Files                                                     | Installation                                                        |
 | -------- | --------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ A language may list extra tools that run **before** the formatter, so the format
 }
 ```
 
-- `ucf format` runs `eslint --fix`, then Prettier. `ucf check` runs both without writing and fails if either would change the file.
+- `unify format` runs `eslint --fix`, then Prettier. `unify check` runs both without writing and fails if either would change the file.
 - Only autofixable rule fixes are applied. Remaining lint problems are not reported or treated as errors; a failed ESLint run (bad config, crash) is.
 - ESLint is not a linter integration: use ESLint's own editor extension for diagnostics.
 - In VS Code, fixers run on a temporary copy of the buffer, so ESLint rules that depend on the exact file name may not apply.
@@ -62,7 +62,7 @@ Adapters intentionally preserve each formatter's native configuration model. For
 
 Rufo and ktfmt do not currently expose a version string through the documented CLI interfaces, so `doctor` checks each tool's documented help command for availability and leaves their version fields empty.
 
-Some tools do not expose a stable native diff. For Rufo, SQLFluff, and ktfmt, UCF formats a temporary copy in the same parent directory and compares the resulting text. This preserves project-level config discovery and leaves the original source untouched during `check`.
+Some tools do not expose a stable native diff. For Rufo, SQLFluff, and ktfmt, Unify formats a temporary copy in the same parent directory and compares the resulting text. This preserves project-level config discovery and leaves the original source untouched during `check`.
 
 ## Windows notes
 

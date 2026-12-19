@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 const cli = resolve("dist/index.js");
 
 test("CLI resolves the workspace-root config when invoked from a pnpm package", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "ucf pnpm workspace "));
+  const root = await mkdtemp(join(tmpdir(), "unify pnpm workspace "));
   t.after(() => rm(root, { recursive: true, force: true }));
   const packageDir = join(root, "packages", "api");
   const sourceDir = join(packageDir, "src");
@@ -28,7 +28,7 @@ test("CLI resolves the workspace-root config when invoked from a pnpm package", 
     "utf8"
   );
   await writeFile(
-    join(root, ".ucfrc.json"),
+    join(root, ".unifyrc.json"),
     JSON.stringify({
       languages: { java: { formatter: "google-java-format" } },
     }),

@@ -6,7 +6,7 @@ import {
   type FormatterAdapter,
   type FormatOptions,
   type FormatResult,
-} from "@ucf/core";
+} from "@unify/core";
 
 export class SqlAdapter implements FormatterAdapter {
   readonly name = "sqlfluff";
@@ -74,7 +74,7 @@ export class SqlAdapter implements FormatterAdapter {
       try {
         const original = checkOnly ? await readFile(file, "utf8") : null;
         if (checkOnly) {
-          tempDir = await mkdtemp(join(dirname(file), ".ucf-sqlfluff-"));
+          tempDir = await mkdtemp(join(dirname(file), ".unify-sqlfluff-"));
           target = join(tempDir, basename(file));
           await copyFile(file, target);
         }

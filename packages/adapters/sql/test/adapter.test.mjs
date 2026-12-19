@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { SqlAdapter } from "../dist/index.js";
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-sqlfluff-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-sqlfluff-"));
   const mock = join(cwd, "mock.cjs");
   await writeFile(
     mock,

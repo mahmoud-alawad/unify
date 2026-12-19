@@ -8,7 +8,7 @@ import { PintAdapter, PhpcsAdapter } from "../dist/index.js";
 const testPosix = process.platform === "win32" ? test.skip : test;
 
 async function fixture(t, bins) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-php-tools-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-php-tools-"));
   await mkdir(join(cwd, "vendor", "bin"), { recursive: true });
   for (const [name, code] of Object.entries(bins)) {
     const path = join(cwd, "vendor", "bin", name);
@@ -74,8 +74,8 @@ testPosix("reports missing executable", async (t) => {
 testPosix(
   "falls back to a global binary on PATH when vendor/bin lacks it",
   async (t) => {
-    const cwd = await mkdtemp(join(tmpdir(), "ucf-php-empty-"));
-    const globalDir = await mkdtemp(join(tmpdir(), "ucf-php-global-"));
+    const cwd = await mkdtemp(join(tmpdir(), "unify-php-empty-"));
+    const globalDir = await mkdtemp(join(tmpdir(), "unify-php-global-"));
     t.after(() => rm(cwd, { recursive: true, force: true }));
     t.after(() => rm(globalDir, { recursive: true, force: true }));
     const path = join(globalDir, "pint");

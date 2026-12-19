@@ -1,5 +1,5 @@
-import type { FormatterAdapter, FormatOptions, FormatResult } from "@ucf/core";
-import { runProcess } from "@ucf/core";
+import type { FormatterAdapter, FormatOptions, FormatResult } from "@unify/core";
+import { runProcess } from "@unify/core";
 
 export class GofmtAdapter implements FormatterAdapter {
   readonly name = "gofmt";

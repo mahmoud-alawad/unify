@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="t d" xmlns:c2pa="http://c2pa.org/manifest">
-  <title id="t">UCF — Universal Code Formatter</title>
-  <desc id="d">Coloured strands (languages) pass through a single glass lens (the UCF engine) and leave as neatly aligned code lines.</desc>
+  <title id="t">Unify — Universal Formatter</title>
+  <desc id="d">Coloured strands (languages) pass through a single glass lens (the Unify engine) and leave as neatly aligned code lines.</desc>
   <defs>
     <radialGradient id="ga" cx="120" cy="90" r="520" gradientUnits="userSpaceOnUse"><stop stop-color="#3D2B99"/><stop offset="1" stop-color="#3D2B99" stop-opacity="0"/></radialGradient>
     <radialGradient id="gb" cx="600" cy="620" r="460" gradientUnits="userSpaceOnUse"><stop stop-color="#0B6680"/><stop offset="1" stop-color="#0B6680" stop-opacity="0"/></radialGradient>

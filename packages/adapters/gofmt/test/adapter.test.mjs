@@ -16,7 +16,7 @@ import { GofmtAdapter } from "../dist/index.js";
 const testPosix = process.platform === "win32" ? test.skip : test;
 
 async function fixture(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "ucf-gofmt-"));
+  const cwd = await mkdtemp(join(tmpdir(), "unify-gofmt-"));
   const bin = join(cwd, "bin");
   await mkdir(bin, { recursive: true });
   const log = join(cwd, "calls.jsonl");
@@ -24,7 +24,7 @@ async function fixture(t) {
   const script = `#!${process.execPath}
 const fs = require("node:fs");
 const args = process.argv.slice(2);
-fs.appendFileSync(process.env.UCF_GOFMT_TEST_LOG, JSON.stringify(args) + "\\n");
+fs.appendFileSync(process.env.UNIFY_GOFMT_TEST_LOG, JSON.stringify(args) + "\\n");
 if (args.length === 1 && args[0] === "-h") { process.stderr.write("usage: gofmt [flags] [path ...]\\n"); process.exit(2); }
 const file = args[args.length - 1] || "";
 if (args[0] === "-d" && file.endsWith("dirty.go")) { process.stdout.write("diff " + file + "\\n"); process.exit(0); }
@@ -34,14 +34,14 @@ process.exit(0);
   await writeFile(executable, script, "utf8");
   await chmod(executable, 0o755);
   const oldPath = process.env.PATH;
-  const oldLog = process.env.UCF_GOFMT_TEST_LOG;
+  const oldLog = process.env.UNIFY_GOFMT_TEST_LOG;
   process.env.PATH = bin;
-  process.env.UCF_GOFMT_TEST_LOG = log;
+  process.env.UNIFY_GOFMT_TEST_LOG = log;
   t.after(async () => {
     if (oldPath === undefined) delete process.env.PATH;
     else process.env.PATH = oldPath;
-    if (oldLog === undefined) delete process.env.UCF_GOFMT_TEST_LOG;
-    else process.env.UCF_GOFMT_TEST_LOG = oldLog;
+    if (oldLog === undefined) delete process.env.UNIFY_GOFMT_TEST_LOG;
+    else process.env.UNIFY_GOFMT_TEST_LOG = oldLog;
     await rm(cwd, { recursive: true, force: true });
   });
   return { cwd, log, executable, adapter: new GofmtAdapter() };

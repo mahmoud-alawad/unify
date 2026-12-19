@@ -1,6 +1,6 @@
 # Testing and compatibility matrix
 
-UCF requires Node.js 20 or newer. The GitHub Actions workflow verifies the monorepo on Windows, macOS, and Linux with Node.js 20, 22, and 24. A separate Ubuntu job runs the integration suite against real formatter executables. A distribution job builds the workspace, exercises the CLI from a separate pnpm workspace consumer package, packages the VS Code extension, and verifies that the VSIX contains its manifest and bundled entry point. A green CI run is the evidence that a matrix cell passed; local/manual checks are not represented as CI results.
+Unify requires Node.js 20 or newer. The GitHub Actions workflow verifies the monorepo on Windows, macOS, and Linux with Node.js 20, 22, and 24. A separate Ubuntu job runs the integration suite against real formatter executables. A distribution job builds the workspace, exercises the CLI from a separate pnpm workspace consumer package, packages the VS Code extension, and verifies that the VSIX contains its manifest and bundled entry point. A green CI run is the evidence that a matrix cell passed; local/manual checks are not represented as CI results.
 
 ## Automated checks
 
@@ -35,7 +35,7 @@ The dedicated Ubuntu CI job installs Node dependencies, Python/Ruff, Go/gofmt, R
 The automated consumer smoke test covers CLI installation through the pnpm workspace protocol and the main project bootstrap/formatting commands. The following broader scenarios remain manual follow-up coverage:
 
 1. Install the CLI from a packed/published artifact in a completely independent project with no monorepo ancestor.
-2. Run `ucf doctor` against projects with missing and present formatter binaries.
+2. Run `unify doctor` against projects with missing and present formatter binaries.
 3. Install the generated VSIX into a disposable VS Code profile.
 4. Verify document formatting, `editor.formatOnSave`, Prettier range formatting, diagnostics, multi-root workspaces, and cleanup of temporary files.
 

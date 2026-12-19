@@ -1,7 +1,7 @@
 {
-  "name": "@ucf/adapter-extra-tools",
+  "name": "@unify/adapter-extra-tools",
   "version": "0.1.0",
-  "description": "Biome, shfmt, Taplo and ESLint adapters for Universal Code Formatter.",
+  "description": "Biome, shfmt, Taplo and ESLint adapters for Unify.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,6 +22,6 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ucf/core": "workspace:*"
+    "@unify/core": "workspace:*"
   }
 }

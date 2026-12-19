@@ -6,16 +6,16 @@ import { isIgnoredPath, scanFiles } from "./scanner.js";
 import { runResolved } from "./runner.js";
 import type { FormatResult, FormatterAdapter } from "./types.js";
 
-export interface UcfOptions {
+export interface UnifyOptions {
   /** Project or workspace root. Defaults to process.cwd(). */
   cwd?: string;
-  /** Formatter adapters available to this UCF instance. */
+  /** Formatter adapters available to this Unify instance. */
   adapters: readonly FormatterAdapter[];
-  /** Optional explicit path to a .ucfrc.json file. */
+  /** Optional explicit path to a .unifyrc.json file. */
   configPath?: string;
 }
 
-export interface UcfScanResult {
+export interface UnifyScanResult {
   path: string;
   cwd: string;
   config: LoadedConfig;
@@ -25,7 +25,7 @@ export interface UcfScanResult {
   fixers: Map<FormatterAdapter, string[]>;
 }
 
-export interface UcfOperationOptions {
+export interface UnifyOperationOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
   concurrency?: number;
@@ -33,21 +33,21 @@ export interface UcfOperationOptions {
 }
 
 /**
- * High-level programmatic UCF API. The caller supplies adapters so Core remains
+ * High-level programmatic Unify API. The caller supplies adapters so Core remains
  * independent of concrete formatter packages.
  */
-export class Ucf {
+export class Unify {
   readonly cwd: string;
   readonly adapters: readonly FormatterAdapter[];
   private readonly configPath?: string;
 
-  constructor(options: UcfOptions) {
+  constructor(options: UnifyOptions) {
     this.cwd = resolve(options.cwd ?? process.cwd());
     this.adapters = [...options.adapters];
     this.configPath = options.configPath;
   }
 
-  async scan(target: string = this.cwd): Promise<UcfScanResult> {
+  async scan(target: string = this.cwd): Promise<UnifyScanResult> {
     const absolute = resolve(this.cwd, target);
     const info = await stat(absolute);
     const cwd = info.isDirectory() ? absolute : dirname(absolute);
@@ -87,7 +87,7 @@ export class Ucf {
 
   async format(
     target: string = this.cwd,
-    options: UcfOperationOptions = {}
+    options: UnifyOperationOptions = {}
   ): Promise<FormatResult> {
     const scanned = await this.scan(target);
     return runResolved(scanned, {
@@ -102,7 +102,7 @@ export class Ucf {
 
   async check(
     target: string = this.cwd,
-    options: UcfOperationOptions = {}
+    options: UnifyOperationOptions = {}
   ): Promise<FormatResult> {
     const scanned = await this.scan(target);
     return runResolved(scanned, {
@@ -116,6 +116,6 @@ export class Ucf {
   }
 }
 
-export function createUcf(options: UcfOptions): Ucf {
-  return new Ucf(options);
+export function createUnify(options: UnifyOptions): Unify {
+  return new Unify(options);
 }
