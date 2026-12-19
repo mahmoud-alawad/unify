@@ -69,7 +69,7 @@ test("init creates a valid JSON starter config", async (t) => {
     "dist/**",
     "build/**",
   ]);
-  assert.match(source, /\\n$/);
+  assert.match(source, /\n$/);
 });
 
 test("init --autodetect configures only detected languages and frameworks", async (t) => {
