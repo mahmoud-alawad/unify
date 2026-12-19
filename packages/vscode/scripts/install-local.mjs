@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { cp, mkdir, readdir, rm } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const extensionDir = path.resolve(scriptDir, "..");
-const packageJson = await import(path.join(extensionDir, "package.json"), {
-  with: { type: "json" },
-}).then((module) => module.default);
+const packageJson = JSON.parse(
+  await readFile(path.join(extensionDir, "package.json"), "utf8"),
+);
 
 const extensionId = `${packageJson.publisher}.${packageJson.name}`;
 const version = packageJson.version;
