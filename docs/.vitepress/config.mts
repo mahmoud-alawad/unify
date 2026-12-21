@@ -6,7 +6,6 @@ export default defineConfig({
   base: "/unify/",
   cleanUrls: true,
   themeConfig: {
-    logo: "/unify-logo.svg",
     nav: [
       { text: "Guide", link: "/getting-started" },
       { text: "CLI", link: "/cli" },
@@ -19,7 +18,8 @@ export default defineConfig({
         text: "Introduction",
         items: [
           { text: "Overview", link: "/" },
-          { text: "Getting started", link: "/getting-started" }
+          { text: "Getting started", link: "/getting-started" },
+          { text: "Architecture", link: "/architecture" }
         ]
       },
       {
@@ -27,12 +27,15 @@ export default defineConfig({
         items: [
           { text: "CLI reference", link: "/cli" },
           { text: "Configuration", link: "/configuration" },
-          { text: "VS Code extension", link: "/vscode-extension" }
+          { text: "VS Code extension", link: "/vscode-extension" },
+          { text: "Formatter adapters", link: "/adapters" }
         ]
       },
       {
         text: "Help",
-        items: [{ text: "Troubleshooting", link: "/troubleshooting" }]
+        items: [{ text: "Troubleshooting", link: "/troubleshooting" },
+          { text: "Testing", link: "/testing" },
+          { text: "Developing adapters", link: "/developing-adapters" }]
       }
     ],
     socialLinks: [
