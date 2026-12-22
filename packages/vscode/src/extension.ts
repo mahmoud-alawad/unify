@@ -114,7 +114,12 @@ function minimalEdit(
 async function resolveFormatter(
   unify: Unify,
   file: string
-): Promise<{ adapter?: FormatterAdapter; name?: string; issues: string[] }> {
+): Promise<{
+  adapter?: FormatterAdapter;
+  name?: string;
+  issues: string[];
+  configured: boolean;
+}> {
   const scan = await unify.scan(file);
   const match = scan.files.find(
     (entry) => resolve(entry.file) === resolve(file)
@@ -125,7 +130,18 @@ async function resolveFormatter(
       : undefined,
     name: match?.formatter,
     issues: scan.issues.map((issue) => issue.message),
+    configured: scan.config.path !== null,
   };
+}
+
+/**
+ * A project without `.unifyrc.json` has not opted in to Unify, so resolution
+ * issues are only hinted in the status bar and output, never reported as problems.
+ */
+function showUnconfigured(document: vscode.TextDocument, message: string): void {
+  diagnostics.delete(document.uri);
+  status.text = "$(symbol-misc) Unify: no config";
+  status.tooltip = `${message}\nRun "Unify: Init" to create .unifyrc.json.`;
 }
 
 async function formatDocument(
@@ -152,7 +168,8 @@ async function formatDocument(
     );
     if (resolved.issues.length) {
       const message = resolved.issues.join("\n");
-      setDiagnostic(document, message, true);
+      if (resolved.configured) setDiagnostic(document, message, true);
+      else showUnconfigured(document, message);
       output.appendLine(`${document.fileName}: ${message}`);
       return [];
     }
@@ -224,7 +241,8 @@ async function formatRange(
     );
     if (resolved.issues.length) {
       const message = resolved.issues.join("\n");
-      setDiagnostic(document, message, true);
+      if (resolved.configured) setDiagnostic(document, message, true);
+      else showUnconfigured(document, message);
       output.appendLine(`${document.fileName}: ${message}`);
       return [];
     }
@@ -275,6 +293,10 @@ async function updateStatus(
   try {
     const unify = unifyFor(folder.uri.fsPath);
     const resolved = await resolveFormatter(unify, editor.document.fileName);
+    if (resolved.issues.length && !resolved.configured) {
+      showUnconfigured(editor.document, resolved.issues.join("\n"));
+      return;
+    }
     if (resolved.issues.length) {
       status.text = "$(warning) Unify: config";
       status.tooltip = resolved.issues.join("\n");
